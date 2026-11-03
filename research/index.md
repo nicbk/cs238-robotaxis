@@ -28,25 +28,41 @@ experiments.
 
 ## Categories
 
-Status: **proposed by the agent (2026-11-03), awaiting the author's
-confirmation.** Started: `simulation/`, `agent-interface/`,
-`learning-methods/`, `compute-infrastructure/`.
+The category list was proposed by the agent (2026-11-03) and the order of
+work was accepted by the author (2026-11-03). Each index says what is
+decided and what is still a proposal.
 
-- [simulation/index.md](./simulation/index.md): which simulator, at which
-  level of detail (per vehicle or per road segment), and how a Python
-  learner connects to it. Started first because it constrains every other
-  category.
-- `documentation-conventions/`: format of research, feature, and
-  experiment documents.
-- `scenario-and-data/`: the San Francisco road network, adding tunnels and
-  their entry and exit points, and travel-demand data.
-- [agent-interface/index.md](./agent-interface/index.md): observations
-  and actions for robotaxi and human agents.
-- `evaluation/`: metrics (route travel times by time of day), seeds, and
-  how training and evaluation scenarios are kept apart.
+### Conventions
+
+- [documentation-conventions/index.md](./documentation-conventions/index.md):
+  format of research, feature, and experiment documents. *Proposed.*
+
+### The model
+
+- [simulation/index.md](./simulation/index.md): the simulator, its world
+  model, demand, the road network, and the engine. *Mostly decided.*
+- [agent-interface/index.md](./agent-interface/index.md): observations and
+  actions for robotaxi and human agents. *Mostly decided.*
 - [learning-methods/index.md](./learning-methods/index.md): rewards, the
   scripted robotaxi policy, tree search, and the training schedule.
+  *Mostly decided.*
+- `scenario-and-data/`: tunnel routes and their entry and exit points,
+  depots, fleet size, and fitting the demand mixtures to data. *Not
+  started.*
+- `evaluation/`: metrics (route travel times by time of day), seeds, and
+  keeping training and evaluation days apart. *Not started.*
+
+### Infrastructure and engineering practice
+
 - [compute-infrastructure/index.md](./compute-infrastructure/index.md): the
   compute budget (300 Colab Pro units), free compute, and the cost model.
-- `experiment-tracking/`, `coding-conventions/`, `testing-qa/`,
-  `project-management-conventions/`, `licensing/`: engineering practice.
+- [experiment-tracking/index.md](./experiment-tracking/index.md): configs,
+  cache keys, run records, and hard stops. *Proposed.*
+- [coding-conventions/index.md](./coding-conventions/index.md): Python 3.12,
+  uv, PyTorch, Ruff, basedpyright, jaxtyping. *Proposed.*
+- [testing-qa/index.md](./testing-qa/index.md): test tiers and checks with
+  known answers. *Proposed.*
+- [project-management-conventions/index.md](./project-management-conventions/index.md):
+  feature folders, commits, and the schedule. *Proposed.*
+- `licensing/`: what OSM (ODbL) and the other components require. *Not
+  started.*
