@@ -66,6 +66,11 @@ training phase is in
 15. **Per-robotaxi reward** (2026-11-03). Each robotaxi has its own reward,
     not a shared fleet reward. See
     [../learning-methods/rewards.md](../learning-methods/rewards.md).
+16. **The conflict resolver is trained on the sum of the competing
+    robotaxis' rewards** (2026-11-03).
+17. **Cancellation frees the robotaxi** (2026-11-03). If its passenger
+    cancels before boarding, the robotaxi becomes free again: it can accept
+    new passengers, set its destination back to a depot, or keep roaming.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -85,11 +90,6 @@ training phase is in
   per decision round (*illustrative fleet size*). Limiting it to
   acceptance rounds every few seconds, or to the nearest robotaxis, would
   bound it.
-- **Which reward trains the conflict resolver?** With per-robotaxi rewards
-  (item 15), each competing robotaxi gains from winning. The resolver is
-  one shared component. Candidates: the sum of the competing robotaxis'
-  rewards, or the fleet total. Training it on the winner's reward alone
-  gives it no signal about what the losers forgo.
 - **Meaning of "one-way" in item 12.** Is the visited-segment memory kept
   for the current trip only (cleared at each new acceptance), or does it
   accumulate across trips?

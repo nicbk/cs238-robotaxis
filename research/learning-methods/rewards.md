@@ -21,7 +21,12 @@ Nothing here is built yet.
    40%, requests served 20%. Each component must be scaled appropriately
    so that the weights mean what they say.
 7. **Per-robotaxi reward** (2026-11-03): each robotaxi has its own reward,
-   not a shared fleet reward.
+   not a shared fleet reward. The conflict resolver is trained on the sum
+   of the competing robotaxis' rewards.
+8. **Scaling** (agent's proposal, accepted by the author 2026-11-03):
+   each component is put in comparable units before weighting. Passenger
+   travel time is divided by the trip's free-flow travel time, and the fare
+   and the time-on-road cost are expressed in one shared unit.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -33,16 +38,14 @@ Nothing here is built yet.
 - **"Total travel time"** runs from the passenger's request to their
   arrival at the destination, and counts for the robotaxi that served
   them.
-- **Scaling** means putting each component in comparable units before
-  weighting. For example: travel time divided by the trip's free-flow
-  travel time, fare and road time in one currency-like unit, and requests
-  served as a count per step. The method is not yet chosen.
+- **Requests served** is counted per completed trip, so its scale is a
+  count of trips.
 
 ## Open questions (nobody has decided)
 
-- **How each component is scaled** (see the interpretation above), and the
-  exchange rate inside the profit term between the fare and the
-  time-on-road cost.
+- **The exchange rate** inside the profit term: how much fare per unit of
+  straight-line distance, against how much cost per unit of robotaxi time
+  on the road.
 - **Travel time of passengers a robotaxi did not serve.** With per-robotaxi
   rewards, a robotaxi is only charged for its own passengers' travel time.
   Nothing charges it for a request it left unserved. The 20% requests-served

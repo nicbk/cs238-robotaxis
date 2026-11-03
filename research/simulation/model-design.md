@@ -52,13 +52,13 @@ Related canonical statements:
 13. **Trip lifecycle** (2026-11-03):
     1. A human is spawned at an origin with a destination (see
        [demand-model.md](./demand-model.md)) and requests a robotaxi.
-    2. The human may cancel the request while no robotaxi has accepted
-       them yet (2026-11-03). The human may accept or deny the robotaxi
-       based on its initial pickup time estimate (ETA), on the same time
-       step that the robotaxi accepts. Whether the human can still cancel
-       after accepting is in conflict between two statements; see the
-       open questions. A human who denies or cancels spawns their private
-       vehicle and drives (item 6).
+    2. The human may accept or deny the robotaxi based on its initial
+       pickup time estimate (ETA), on the same time step that the robotaxi
+       accepts. The human may cancel at any point before boarding: both
+       while no robotaxi has accepted them, and after accepting one. This
+       lets the human react to the ETA and decide when to cancel and
+       travel themself (confirmed 2026-11-03). A human who denies or
+       cancels spawns their private vehicle and drives (item 6).
     3. A robotaxi that accepts a passenger is committed to picking them up.
        It has no action for reneging on an acceptance.
     4. The human automatically boards once the robotaxi is within a very
@@ -80,6 +80,10 @@ Related canonical statements:
     turn leads to comes from the road map, which is realistic because
     static city maps are common. Live traffic is not known everywhere (see
     [../agent-interface/robotaxi-policy.md](../agent-interface/robotaxi-policy.md)).
+18. **A cancellation releases the robotaxi** (2026-11-03). If a human
+    cancels, the committed robotaxi becomes free again: it can accept new
+    passengers, set its destination back to a depot, or keep roaming. The
+    no-reneging rule (item 13.3) binds the robotaxi, not the human.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -97,9 +101,6 @@ Related canonical statements:
   ([MATSim signals API](https://matsim.org/apidocs/signals/12.0/org/matsim/contrib/signals/package-summary.html)).
 - **One passenger per robotaxi** (no ride pooling): a robotaxi accepts a
   passenger only when it is not carrying or committed to one.
-- **A cancelled reservation releases the robotaxi.** A human cancelling
-  frees the committed robotaxi to accept another passenger. The
-  no-reneging rule (item 13.3) binds the robotaxi, not the human.
 - Superseded by item 8: "in time" was read as a fixed random patience per
   human. Accepting and giving up are now learned decisions. Fixed-patience
   models from the ride-hailing literature
@@ -111,14 +112,6 @@ Related canonical statements:
 
 ## Open questions (nobody has decided)
 
-- **Can a human cancel after accepting a robotaxi?** Earlier
-  (2026-11-03) the author stated that the human can cancel a reservation
-  at any point before boarding, so the policy can react to an ETA that
-  stalls because of congestion. Later the same day the author stated that
-  cancelling happens while no robotaxi has accepted the human, and that
-  "that is the time period when the human is able to cancel". Read
-  literally, the later statement removes cancelling after acceptance, and
-  with it the stalled-ETA reaction. Which is intended?
 - **The 30.7% no-vehicle figure** (behind item 12's 69.3%) is from ACS
   2008–2012 data, cited by an SFMTA fact sheet that could not be opened
   from this session. It is a share of households, not of trips. It only
