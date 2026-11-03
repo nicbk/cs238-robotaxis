@@ -17,7 +17,9 @@ learns. Nothing here is built yet.
    robotaxi policy frozen.
 4. **Phase 4, robotaxi.** The robotaxi policy is trained once more, with
    the human policy frozen.
-5. Phase 1 relies on every human owning a car (see
+5. **The goal is a pair of policies that perform well enough**
+   (2026-11-03), not a proven equilibrium.
+6. Phase 1 relies on every human owning a car (see
    [../simulation/model-design.md](../simulation/model-design.md), item 12).
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
@@ -30,10 +32,11 @@ learns. Nothing here is built yet.
 
 ## Open questions (nobody has decided)
 
-- **Convergence.** Alternating best response between two populations with
-  different rewards is not guaranteed to settle. The policies can cycle.
-  Measuring each phase's result on the same evaluation scenarios shows
-  whether phases 3 and 4 still change much.
+- **Checking each phase.** Alternating training is not guaranteed to
+  settle, so each phase's result is measured on the same evaluation
+  scenarios. That shows whether phases 3 and 4 still improve things, and
+  catches a phase that makes them worse. What counts as "well enough" is
+  not yet stated.
 - **Which policies are compared at the end.** For example: humans only (all
   drive), scripted robotaxis, and learned robotaxis, each with and without
   tunnels. Which human policy is used in each comparison?

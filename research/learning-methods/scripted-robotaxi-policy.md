@@ -9,9 +9,10 @@ first trained (phase 1 of
 1. **Start of day.** Robotaxis start in their depots (storage facilities).
 2. **Assignment.** When a human requests a ride, either:
    - the nearest robotaxi is assigned; or
-   - if a depot is closer to the human and has an idle robotaxi, a new
-     robotaxi leaves that depot to serve the human;
-   - otherwise, if the nearest depot is empty, the human must wait for a
+   - if the nearest depot *that has an idle robotaxi* is closer to the
+     human, a robotaxi leaves that depot to serve the human (clarified
+     2026-11-03);
+   - otherwise, if no depot has an idle robotaxi, the human must wait for a
      robotaxi to become available.
 3. **Routing.** The robotaxi follows an exact A* shortest path, computed
    with the Euclidean distance heuristic. Edge weights take into account
@@ -37,13 +38,13 @@ first trained (phase 1 of
 
 ## Open questions (nobody has decided)
 
-- **Only the nearest depot is checked.** Read literally, a human waits if
-  the nearest depot is empty, even if another depot has an idle robotaxi
-  and no robotaxi is on the road. Is that intended?
 - **Waiting humans.** When a robotaxi becomes available, which waiting
   human does it serve: the longest waiting, or the nearest?
-- **After a drop-off.** Does the robotaxi return to a depot, wait in place,
-  or stay where it is until assigned?
+- **After a drop-off.** A learned robotaxi keeps driving and can choose to
+  return to a depot (see
+  [../agent-interface/robotaxi-policy.md](../agent-interface/robotaxi-policy.md),
+  item 11). The scripted policy still needs a rule: return to the nearest
+  depot, or wait in place until assigned?
 - **This policy is also the natural baseline** for the learned robotaxi
   policy (see
   [../agent-interface/robotaxi-policy.md](../agent-interface/robotaxi-policy.md)

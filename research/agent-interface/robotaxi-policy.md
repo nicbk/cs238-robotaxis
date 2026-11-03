@@ -24,7 +24,9 @@ training phase is in
    variable-width classifier with one category per competing robotaxi. The
    output is a distribution, and the robotaxi with the highest probability
    wins the passenger. This network is trained end-to-end with the robotaxi
-   policy.
+   policy. *Updated 2026-11-03:* the winner is **sampled** from the
+   distribution (not the maximum), and the resolver is trained as a
+   stochastic action.
 6. **Commitment.** A robotaxi that accepts a passenger is committed to
    picking them up. It has no action for reneging.
 7. **Routing.** The policy learns to find routes itself, instead of
@@ -40,6 +42,16 @@ training phase is in
    depot and idle there, where it does not drive around but can still
    accept passengers. Leaving and returning to depots, as part of the
    POMDP, lets the policy optimise the profit (cost) part of its reward.
+10. **Requests are citywide** (2026-11-03). Every free robotaxi observes
+    every open request, so the cost scales as robotaxis × requests.
+11. **A free robotaxi keeps driving** (2026-11-03). A robotaxi with no
+    passenger continues down the road it is on and takes some road at each
+    junction (its turn actions). It can also take the action to return to
+    a depot.
+12. **Visited segments** (author's proposal, 2026-11-03, "what if"). The
+    robotaxi's state contains the segments it has visited while executing a
+    trip one-way, so that it retains knowledge of previously visited areas
+    of the map. Aimed at the information gap with the scripted policy.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -53,23 +65,21 @@ training phase is in
 
 ## Open questions (nobody has decided)
 
-- **Which requests a robotaxi sees.** All open requests citywide, or only
-  those within some distance? At peak there may be thousands of open
-  requests and tens of thousands of robotaxis, and every robotaxi
-  attending over every request scales as their product.
 - **Do robotaxis observe each other's communicable state in general,** as
   in the proposal, or only inside the conflict resolver?
-- **Training the conflict resolver.** Taking the maximum of a distribution
-  is not differentiable, so it cannot be trained end-to-end by plain
-  backpropagation. A standard alternative is to *sample* the winner from
-  the distribution and train the resolver as a stochastic action with the
-  fleet's policy-gradient signal. Another is a Gumbel-softmax relaxation.
-  Which one, and what reward does the resolver see: the fleet's total?
 - **Shared or individual reward.** A conflict resolver that hands passengers
   to the best-placed robotaxi implies the robotaxis cooperate on one fleet
-  reward. Is the reward shared across the fleet, or per robotaxi?
+  reward. Is the reward shared across the fleet, or per robotaxi? This also
+  decides which reward trains the resolver.
+- **Meaning of "one-way" in item 12.** Is the visited-segment memory kept
+  for the current trip only (cleared at each new acceptance), or does it
+  accumulate across trips?
+- **Freshness of remembered congestion.** Remembered segments describe
+  congestion as it was when visited, while the scripted A* uses current
+  speeds everywhere. Memory narrows the gap but does not close it.
 - **Fair comparison with the scripted policy.** The scripted policy's A*
   uses average speeds on every segment in the city. The learned policy only
   sees congestion within its sensing radius. That information gap
   disadvantages the learned policy against its baseline, and should be
-  stated whenever the two are compared.
+  stated whenever the two are compared. Item 12 is the author's first
+  proposal to narrow it.

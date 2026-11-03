@@ -33,14 +33,11 @@ The scripted robotaxi policy used in the first training phase is in
 
 ## Open questions (nobody has decided)
 
-- **What model does MCTS search over?** A tree search needs a model of
-  where each action leads. For a turn, that means knowing which roads
-  follow which junctions, i.e. the road map, at least as far ahead as the
-  search looks. So MCTS implies that agents know the map, which also
-  settles the earlier question about map knowledge. Is the search over
-  (a) the static road graph with estimated travel times, (b) a learned
-  model, or (c) the full simulator state? Option (c) means copying the
-  whole city for every decision, which is far too expensive at this scale.
+- **What model does MCTS search over?** The author has decided the search
+  uses a learned value function with UCB1 exploration. The proposal for
+  where tree transitions come from (the known road graph, so agents know
+  the map) is in
+  [../learning-methods/index.md](../learning-methods/index.md).
 - **How route memory is represented.** A growing subgraph does not fit a
   fixed-size observation. Options include a fixed-size set of recently
   visited junctions, a recurrent state, or a graph encoder. Decided

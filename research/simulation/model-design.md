@@ -52,7 +52,8 @@ Related canonical statements:
     1. A human is spawned at an origin with a destination (see
        [demand-model.md](./demand-model.md)) and requests a robotaxi.
     2. The human may accept or deny the robotaxi based on its initial
-       pickup time estimate (ETA). While waiting, the human may cancel the
+       pickup time estimate (ETA), on the same time step that the robotaxi
+       accepts. While waiting, the human may cancel the
        reservation. A human who denies or cancels spawns their private
        vehicle and drives (item 6).
     3. A robotaxi that accepts a passenger is committed to picking them up.
@@ -65,6 +66,9 @@ Related canonical statements:
     depots ("storage facilities"). A robotaxi can commit to travelling to
     the nearest depot and idling there. It can still accept passengers
     while travelling there or idling.
+15. **A robotaxi with no passenger keeps driving** (2026-11-03): it
+    continues down its current road and takes turns at junctions, and can
+    choose to return to a depot.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -100,8 +104,6 @@ Related canonical statements:
   2008–2012 data, cited by an SFMTA fact sheet that could not be opened
   from this session. It is a share of households, not of trips. It only
   matters if a car-ownership share is reintroduced.
-- **What a robotaxi does after a drop-off** when it accepts no new
-  passenger: wait in place, keep driving, or something else.
 - Fleet size, the number and locations of depots, the tunnel layout and its
   entry and exit points, signal timings, and the boarding radius are all
   still to be chosen.

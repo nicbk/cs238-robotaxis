@@ -28,6 +28,12 @@ One learned policy, shared by every human. Nothing here is built yet.
    of the robotaxi's A* shortest path from its position to the human, with
    edge weights from average segment speeds. See
    [../learning-methods/scripted-robotaxi-policy.md](../learning-methods/scripted-robotaxi-policy.md).
+8. **ETA with learned robotaxis** (2026-11-03): the simulator continues to
+   report the A* path cost from the robotaxi to the human, even though a
+   learned robotaxi does not follow A*.
+9. **Accept or deny happens immediately** (2026-11-03): the human decides
+   on the same time step that the robotaxi accepts the passenger, given the
+   initial ETA.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -39,17 +45,11 @@ One learned policy, shared by every human. Nothing here is built yet.
 
 ## Open questions (nobody has decided)
 
-- **ETA once robotaxis are learned.** A learned robotaxi does not compute
-  A*. Does the human still see the A* path cost from the robotaxi to the
-  human, computed by the simulator as an "ETA service", even though the
-  robotaxi may not follow that path? If so, the ETA becomes biased by how
-  learned robotaxis actually drive. The human retraining phase (see
-  [../learning-methods/training-schedule.md](../learning-methods/training-schedule.md))
-  can learn to correct for that.
+- **ETA bias with learned robotaxis.** Under item 8, the reported ETA no
+  longer matches how the robotaxi actually drives. Phase 3 of
+  [../learning-methods/training-schedule.md](../learning-methods/training-schedule.md)
+  retrains the human policy, and can learn how far to trust it.
 - **Waiting with no robotaxi assigned.** In the scripted policy a human may
   wait because no robotaxi is available, and with learned robotaxis, until
   one accepts. What ETA does the human see then, and can they cancel during
   that time?
-- **When the initial accept/deny happens with learned robotaxis.** A
-  robotaxi accepting moves the human straight to the waiting phase. Does
-  the human then still get an accept/deny decision on the first ETA?

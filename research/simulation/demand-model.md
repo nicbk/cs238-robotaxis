@@ -16,7 +16,9 @@ generated over the simulated day. Nothing here is built yet.
    Gaussians over the map, giving the expected number of humans who wish to
    travel from each point. It is a continuous distribution over the map
    that can be sampled from.
-4. **Spawning.** Simulation time steps are much finer than the spacing
+4. ~~**Spawning** by one point and one Bernoulli per step.~~ Superseded by
+   item 6, because it allowed at most one spawn per step. As originally
+   stated: simulation time steps are much finer than the spacing
    between periods. (The author wrote that "timesteps run much slower than
    the time spacing of each different prior distribution". This is read as
    meaning steps are much *shorter* than a period; see interpretations.)
@@ -26,39 +28,34 @@ generated over the simulated day. Nothing here is built yet.
       compute the Poisson CDF up to the actual time-step frequency.
    3. Sample a Bernoulli with success probability equal to that CDF value.
       On success, spawn a human at that point.
-5. **Destination.** For simplicity, the destination is sampled the same way
-   as the origin, from the same distribution. Trips between two areas that
-   are both dense are therefore more likely.
+   (The author confirmed that "CDF" meant the cumulative distribution
+   function.)
+5. ~~**Destination** sampled from the same distribution as the
+   origin.~~ Superseded by item 7, because it made flows symmetric.
+6. **Spawning** (2026-11-03): two distributions. First a Poisson for the
+   number of humans requesting travel across the map in a time step. Then
+   that sampled number of origins is drawn from the period's origin
+   mixture.
+7. **Separate origin and destination mixtures** (2026-11-03) for each
+   period.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
 - **"Time steps much finer than periods."** The demand distribution is
   constant within a period, and a period spans many simulation steps.
-- **The spawn probability is the probability of at least one arrival in
-  one step.** For a Poisson process with rate λ (expected requests per unit
-  time), the probability of at least one arrival in a step of length Δt is
-  `1 − exp(−λ·Δt)`. That is the CDF of the exponential waiting time
-  between arrivals, evaluated at Δt.
-- **Possible equivalent formulation (for discussion).** Per step, draw the
-  number of new humans `N ~ Poisson(Λ·Δt)`, where Λ is the period's total
-  rate across the map. Then draw `N` origins from the mixture. This is the
-  standard way to sample a space-varying Poisson process, and it allows
-  several spawns in one step. See the review notes in the open questions.
+- **The Poisson mean is the period's total rate times the step length:**
+  `N ~ Poisson(Λ·Δt)`, where Λ is the expected number of requests per unit
+  time across the whole map in that period. This is the standard way to
+  sample a space-varying Poisson process.
+- **Each human's destination is drawn independently of their origin,** from
+  the period's destination mixture.
 
 ## Open questions (nobody has decided)
 
-- **Spawn throughput.** If each step samples one point and one Bernoulli,
-  at most one human spawns per step. With the earlier estimate of about 2M
-  vehicle trips per day (about 23 per second on average, more at peak,
-  [vehicle-load-estimate.md](./vehicle-load-estimate.md)), a 0.25 s step
-  can spawn at most 4 per second. The formulation above removes the limit.
-- **Direction of flows.** Drawing origin and destination independently from
-  the same distribution makes flows symmetric within a period. Trips from
-  the Richmond to the Financial District are then exactly as likely as the
-  reverse, even in the morning rush. The proposal's metrics, such as
-  inbound Financial District travel times for 9 AM arrivals, depend on that
-  asymmetry. Separate origin and destination mixtures per period would
-  capture it and stay simple.
+- **Total daily demand.** The earlier estimate of about 2M vehicle trips
+  per day (about 23 per second on average,
+  [vehicle-load-estimate.md](./vehicle-load-estimate.md)) is a starting
+  point for Λ, not a calibrated value.
 - **Very short trips.** Independent draws from the same dense cluster
   produce many trips of a few hundred metres. Many of those would be walked
   in reality. Is a minimum trip length needed?
