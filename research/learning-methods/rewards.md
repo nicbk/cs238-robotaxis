@@ -27,10 +27,20 @@ Nothing here is built yet.
    each component is put in comparable units before weighting. Passenger
    travel time is divided by the trip's free-flow travel time, and the fare
    and the time-on-road cost are expressed in one shared unit.
-9. **Uniform exchange rate** (2026-11-03) inside the profit term, between
-   the fare and the time-on-road cost.
-10. **Unserved requests are charged** (2026-11-03): a robotaxi is charged
-    for requests it leaves unserved, as part of its time-on-road cost.
+9. ~~Uniform exchange rate between fare and time-on-road cost.~~
+   Superseded by item 11.
+10. ~~Unserved requests charged as part of time-on-road cost.~~ Superseded
+    by item 12.
+11. **The fare is much larger than the time-on-road cost** (2026-11-03).
+    The ratio is balanced so that robotaxis prefer to seek passengers,
+    staying on the road near high-demand areas, over hiding in depots that
+    are further away.
+12. **Individual costs and rewards** (2026-11-03). Each free robotaxi is
+    charged only for the time it individually spends driving around. Each
+    robotaxi earns its own reward for successfully delivering a passenger.
+    There is no charge for requests left unserved. The only shared reward
+    is in the conflict resolver (tie-breaker), which is trained on the sum
+    of the competing robotaxis' rewards (item 7).
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -44,24 +54,20 @@ Nothing here is built yet.
   them.
 - **Requests served** is counted per completed trip, so its scale is a
   count of trips.
-- **What "uniform" means across units.** The fare is in straight-line
-  distance and the cost is in time. Proposal: express the fare as time, the
-  straight-line distance divided by a fixed reference speed. Then one unit
-  of fare offsets one unit of robotaxi time on the road.
-- **How unserved requests are charged.** Proposal: at every step, each free
-  robotaxi on the road is charged for the open, unaccepted requests during
-  that step, added to its time-on-road cost.
+- **Common unit for fare and cost.** The fare is in straight-line distance
+  and the cost is in time. Proposal: express the fare as time, the
+  straight-line distance divided by a fixed reference speed, then multiply
+  it by the fare-to-cost ratio of item 11.
 
 ## Open questions (nobody has decided)
 
-- **Depot robotaxis and the unserved-request charge.** If the charge is
-  part of time *on the road*, a robotaxi idling in a depot escapes it. At
-  peak demand, a depot would then be a place to hide from open requests.
-  Should free robotaxis in depots also be charged?
-- **Which requests count for which robotaxi.** All open requests citywide
-  for every free robotaxi (matching what it observes), or only those near
-  it? Charging every robotaxi for every open request makes this term act
-  much like a shared fleet reward.
+- **The fare-to-cost ratio** (item 11) is a tuning value, awaiting review.
+  It must be high enough that robotaxis do not hide in depots at peak
+  demand, and low enough that idling in a depot still pays off when demand
+  is low. Otherwise the fleet roams all night and the depot decision has no
+  effect. Proposed check, stated as an outcome: the share of the fleet
+  idling in depots is high in the early morning and low at the rush-hour
+  peaks.
 - **Overlap between terms.** "Requests served" and the per-trip fare both
   reward completed trips. Are both needed?
 - **Cancellations.** Does the robotaxi objective penalise a passenger who
