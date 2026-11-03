@@ -167,11 +167,11 @@ explanations are their own.
 
 ## Spending money is a decision
 
-The project's compute budget is a small personal budget plus course cloud
-credits (see [DESIGN.md](./high-level-research/DESIGN.md), "Compute").
-Credits are money too: every paid action draws from the budget
-irreversibly, so spending is treated like any other hard-to-reverse
-action.
+The project's compute budget and resources are decided during the research
+stage and recorded under [research/](./research/index.md). Whatever form the
+budget takes, personal funds or course cloud credits, credits are money too:
+every paid action draws from the budget irreversibly, so spending is treated
+like any other hard-to-reverse action.
 
 - **Ask before every paid launch.** Before starting anything billed (a
   rented GPU, a cloud volume, a paid API), state the estimated cost: rate ×
@@ -263,11 +263,12 @@ worker finished first, which call happened to come earlier in a loop.
 ## Code that runs elsewhere does not share your state
 
 When a library runs part of your code somewhere else — a subprocess, a forked
-worker, a separate JVM, a rented machine — the code you read stops describing
-the state that code sees. This project is built on such splits. Vectorized
-environments step in subprocesses, the Minecraft client runs as its own
-process, data-loading workers are copies of the training process, and
-training runs on machines other than the laptop.
+worker, a separate simulator process, a rented machine — the code you read
+stops describing the state that code sees. Research code is commonly built on
+such splits. Vectorized or multi-agent environments may step in
+subprocesses, a simulator may run as its own process, data-loading workers
+are copies of the training process, and training may run on machines other
+than the laptop.
 
 - **Do not reason about state from where the code sits in the file.** A
   counter, cache, or curriculum level mutated inside a worker changes a
@@ -294,7 +295,7 @@ When a guard already excludes certain cases — inputs, states, tasks, seeds —
 those exclusions are precisely where a bug in that guard **cannot** show.
 Probing them proves nothing while feeling like a thorough check.
 
-- **Test the complement.** A method checked on the tasks, seeds, or worlds it
+- **Test the complement.** A method checked on the tasks, seeds, or scenarios it
   was tuned on has only been checked where it was already made to work. The
   evidence is on held-out ones. A data filter checked by looking at what it
   keeps has not been checked: look at what it drops, and at what it keeps
@@ -366,7 +367,7 @@ this section is the standard that tooling must meet.
 - **Compare like with like.** Baseline and candidate share the evaluation
   harness, tasks, seeds, and episode budget. A number copied from a paper
   is a baseline only if its protocol matches (see "Research over recall").
-- **Keep training and evaluation apart.** Seeds, worlds, and demonstrations
+- **Keep training and evaluation apart.** Seeds, scenarios, and demonstrations
   used in training never appear in evaluation.
 - **Report spread, not just the best case.** Run several seeds where the
   budget allows, and say how many. Never silently report the best seed.
@@ -460,7 +461,7 @@ never written to look for.
   known to score. A scripted or oracle policy should succeed where success
   is possible. A check that cannot fail is not a check.
 - **Check across the conditions the claim covers:** several seeds, every
-  task in scope, varied worlds, and both CPU and GPU paths if both are used.
+  task in scope, varied scenarios, and both CPU and GPU paths if both are used.
   Behaviour is frequently condition-dependent and invisible in the one
   setting you happened to test.
 - **Whatever the code leaves to a default, state explicitly.** Libraries
