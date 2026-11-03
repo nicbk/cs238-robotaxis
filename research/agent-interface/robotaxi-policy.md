@@ -44,6 +44,8 @@ training phase is in
    POMDP, lets the policy optimise the profit (cost) part of its reward.
 10. **Requests are citywide** (2026-11-03). Every free robotaxi observes
     every open request, so the cost scales as robotaxis × requests.
+    Acceptance decisions are made only every few seconds (2026-11-03), not
+    every simulation step, to keep that cost down.
 11. **A free robotaxi keeps driving** (2026-11-03). A robotaxi with no
     passenger continues down the road it is on and takes some road at each
     junction (its turn actions). It can also take the action to return to
@@ -52,6 +54,18 @@ training phase is in
     robotaxi's state contains the segments it has visited while executing a
     trip one-way, so that it retains knowledge of previously visited areas
     of the map. Aimed at the information gap with the scripted policy.
+13. **No omniscient traffic knowledge** (2026-11-03). Robotaxis cannot know
+    traffic everywhere, and an information gap with the scripted A*
+    remains by design.
+14. **Fleet-wide information sharing through communicable states**
+    (2026-11-03). Each robotaxi shares information in its communicable
+    state, and other robotaxis attend to it as part of their observation.
+    No bias is added to make that state represent congestion seen
+    elsewhere. Whether that information is learned as important is left
+    to be seen.
+15. **Per-robotaxi reward** (2026-11-03). Each robotaxi has its own reward,
+    not a shared fleet reward. See
+    [../learning-methods/rewards.md](../learning-methods/rewards.md).
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -65,12 +79,17 @@ training phase is in
 
 ## Open questions (nobody has decided)
 
-- **Do robotaxis observe each other's communicable state in general,** as
-  in the proposal, or only inside the conflict resolver?
-- **Shared or individual reward.** A conflict resolver that hands passengers
-  to the best-placed robotaxi implies the robotaxis cooperate on one fleet
-  reward. Is the reward shared across the fleet, or per robotaxi? This also
-  decides which reward trains the resolver.
+- **Cost of attending to every robotaxi's state** (item 14). If every
+  robotaxi attends to every other robotaxi's state at every decision, the
+  cost scales as robotaxis². For 10,000 robotaxis that is about 10⁸ pairs
+  per decision round (*illustrative fleet size*). Limiting it to
+  acceptance rounds every few seconds, or to the nearest robotaxis, would
+  bound it.
+- **Which reward trains the conflict resolver?** With per-robotaxi rewards
+  (item 15), each competing robotaxi gains from winning. The resolver is
+  one shared component. Candidates: the sum of the competing robotaxis'
+  rewards, or the fleet total. Training it on the winner's reward alone
+  gives it no signal about what the losers forgo.
 - **Meaning of "one-way" in item 12.** Is the visited-segment memory kept
   for the current trip only (cleared at each new acceptance), or does it
   accumulate across trips?
@@ -81,5 +100,5 @@ training phase is in
   uses average speeds on every segment in the city. The learned policy only
   sees congestion within its sensing radius. That information gap
   disadvantages the learned policy against its baseline, and should be
-  stated whenever the two are compared. Item 12 is the author's first
-  proposal to narrow it.
+  stated whenever the two are compared. Items 12 and 14 narrow it, and
+  item 13 accepts that it remains.

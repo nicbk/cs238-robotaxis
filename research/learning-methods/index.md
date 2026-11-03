@@ -21,20 +21,20 @@ review.** Nothing here is built yet.
    each action from samples along the tree, explores with UCB1, and chooses
    the action at the current state that maximises utility.
 
+3. **The tree is expanded over the static road map** (confirmed
+   2026-11-03). The junction each turn leads to comes from the road map.
+   The value function scores nodes, but does not supply those transitions.
+
 ### Agent's interpretation (proposal, awaiting the author's confirmation)
 
-- **The tree is expanded over the known road graph.** Expanding a child
-  node needs to know where an action leads: which junction a turn reaches,
-  and roughly how long it takes. The value function scores the nodes, but
-  it does not supply those transitions. The proposal is: transitions come
-  from the static road map; travel times come from observed congestion
-  where it is visible and free-flow speeds elsewhere; and leaf nodes are
-  scored by the learned value function. This means agents know the road
-  map.
+- **Travel times inside the search** come from observed congestion where it
+  is visible, and from free-flow speeds (speed limits) elsewhere. Leaf
+  nodes are scored by the learned value function.
 
 ## Open questions (nobody has decided)
 
-- **The search model.** The interpretation above needs confirmation.
+- **Travel times inside the search.** The interpretation above needs
+  confirmation.
 - **Search cost at scale.** Roughly 2M trips per day, each passing on the
   order of tens of junctions (*assumption*), gives tens of millions of turn
   decisions per simulated day. With tens of search simulations per

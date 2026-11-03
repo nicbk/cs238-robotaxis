@@ -14,7 +14,8 @@ Related canonical statements:
 
 ## Stated by the author (2026-11-03)
 
-1. **Traffic model: road-segment queues** ("inclined to", not yet final).
+1. **Traffic model: road-segment queues** ("inclined to"; see
+   [index.md](./index.md) for the own-simulator decision).
    Each road segment is a queue with a capacity and a travel time, not a
    per-vehicle driving simulation. Evidence:
    [vehicle-load-estimate.md](./vehicle-load-estimate.md).
@@ -51,10 +52,12 @@ Related canonical statements:
 13. **Trip lifecycle** (2026-11-03):
     1. A human is spawned at an origin with a destination (see
        [demand-model.md](./demand-model.md)) and requests a robotaxi.
-    2. The human may accept or deny the robotaxi based on its initial
-       pickup time estimate (ETA), on the same time step that the robotaxi
-       accepts. While waiting, the human may cancel the
-       reservation. A human who denies or cancels spawns their private
+    2. The human may cancel the request while no robotaxi has accepted
+       them yet (2026-11-03). The human may accept or deny the robotaxi
+       based on its initial pickup time estimate (ETA), on the same time
+       step that the robotaxi accepts. Whether the human can still cancel
+       after accepting is in conflict between two statements; see the
+       open questions. A human who denies or cancels spawns their private
        vehicle and drives (item 6).
     3. A robotaxi that accepts a passenger is committed to picking them up.
        It has no action for reneging on an acceptance.
@@ -69,6 +72,14 @@ Related canonical statements:
 15. **A robotaxi with no passenger keeps driving** (2026-11-03): it
     continues down its current road and takes turns at junctions, and can
     choose to return to a depot.
+16. **Vehicles move along a segment automatically** (2026-11-03): every
+    vehicle continues along its current road segment (queue) at the
+    segment's speed limit. Policies act only at junctions and for the
+    non-driving decisions.
+17. **Agents know the static road map** (2026-11-03): the junction each
+    turn leads to comes from the road map, which is realistic because
+    static city maps are common. Live traffic is not known everywhere (see
+    [../agent-interface/robotaxi-policy.md](../agent-interface/robotaxi-policy.md)).
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -100,6 +111,14 @@ Related canonical statements:
 
 ## Open questions (nobody has decided)
 
+- **Can a human cancel after accepting a robotaxi?** Earlier
+  (2026-11-03) the author stated that the human can cancel a reservation
+  at any point before boarding, so the policy can react to an ETA that
+  stalls because of congestion. Later the same day the author stated that
+  cancelling happens while no robotaxi has accepted the human, and that
+  "that is the time period when the human is able to cancel". Read
+  literally, the later statement removes cancelling after acceptance, and
+  with it the stalled-ETA reaction. Which is intended?
 - **The 30.7% no-vehicle figure** (behind item 12's 69.3%) is from ACS
   2008–2012 data, cited by an SFMTA fact sheet that could not be opened
   from this session. It is a share of households, not of trips. It only

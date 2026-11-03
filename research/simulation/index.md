@@ -3,10 +3,13 @@
 Decides which simulator the project uses, at which level of detail, and
 how a Python learner connects to it.
 
-Status: **leaning.** The author is inclined to use a road-segment queue
-model (2026-11-03). The model's components are stated in
-[model-design.md](./model-design.md). Still open: building our own
-Python simulator or using MATSim.
+Status: **decided (author, 2026-11-03): we write our own Python
+simulator**, not MATSim. It implements the road-segment queue model the
+author was inclined to (2026-11-03). The agent reads the own-simulator
+decision as settling the queue model too; this awaits the author's
+confirmation. The model's components are stated in
+[model-design.md](./model-design.md). Still open: how the simulator is
+built (road network source, vectorisation, performance).
 
 ## The question
 

@@ -7,7 +7,9 @@ One learned policy, shared by every human. Nothing here is built yet.
 1. **Objective:** each human minimises their own total travel time.
 2. **Decisions, executed jointly by one policy:**
    1. whether to accept or deny the robotaxi, given its initial ETA;
-   2. while waiting, whether to cancel the reservation;
+   2. whether to cancel the request. It can cancel while no robotaxi has
+      accepted them (2026-11-03). Whether it can also cancel after
+      accepting is an open question (see below);
    3. when driving their own car, which turn to take at each junction.
 3. **Observations:**
    - the robotaxi's ETA, which updates as the robotaxi travels, so the
@@ -49,7 +51,10 @@ One learned policy, shared by every human. Nothing here is built yet.
   longer matches how the robotaxi actually drives. Phase 3 of
   [../learning-methods/training-schedule.md](../learning-methods/training-schedule.md)
   retrains the human policy, and can learn how far to trust it.
-- **Waiting with no robotaxi assigned.** In the scripted policy a human may
-  wait because no robotaxi is available, and with learned robotaxis, until
-  one accepts. What ETA does the human see then, and can they cancel during
-  that time?
+- **Cancelling after accepting.** Two statements conflict. See
+  [../simulation/model-design.md](../simulation/model-design.md), open
+  questions. If cancelling stops at acceptance, the stalling-ETA
+  observation (item 3) can only inform the accept/deny decision. It would
+  no longer inform a later cancel.
+- **ETA while no robotaxi has accepted.** What does the human observe while
+  waiting unassigned: nothing, the time waited so far, or an estimate?

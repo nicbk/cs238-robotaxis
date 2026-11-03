@@ -33,11 +33,10 @@ The scripted robotaxi policy used in the first training phase is in
 
 ## Open questions (nobody has decided)
 
-- **What model does MCTS search over?** The author has decided the search
-  uses a learned value function with UCB1 exploration. The proposal for
-  where tree transitions come from (the known road graph, so agents know
-  the map) is in
-  [../learning-methods/index.md](../learning-methods/index.md).
+- **Travel times inside MCTS.** The search uses a learned value function
+  with UCB1 over the static road map (decided, see
+  [../learning-methods/index.md](../learning-methods/index.md)). Where
+  travel times inside the search come from is still a proposal there.
 - **How route memory is represented.** A growing subgraph does not fit a
   fixed-size observation. Options include a fixed-size set of recently
   visited junctions, a recurrent state, or a graph encoder. Decided

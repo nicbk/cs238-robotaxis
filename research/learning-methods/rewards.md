@@ -15,6 +15,13 @@ Nothing here is built yet.
 4. **Profit** (2026-11-03): a fare paid once per completed trip, scaled by
    the trip's straight-line distance, minus robotaxi time on the road. The
    fare part of the reward is therefore sparse.
+5. **Total passenger travel time replaces passenger wait time**
+   (2026-11-03): the robotaxi minimises passenger total travel time.
+6. **Weights 40–40–20** (2026-11-03): passenger travel time 40%, profit
+   40%, requests served 20%. Each component must be scaled appropriately
+   so that the weights mean what they say.
+7. **Per-robotaxi reward** (2026-11-03): each robotaxi has its own reward,
+   not a shared fleet reward.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -23,15 +30,24 @@ Nothing here is built yet.
   charged every step, per robotaxi on the road.
 - **The fare is paid at drop-off,** with the straight-line distance taken
   from the passenger's origin to their destination.
+- **"Total travel time"** runs from the passenger's request to their
+  arrival at the destination, and counts for the robotaxi that served
+  them.
+- **Scaling** means putting each component in comparable units before
+  weighting. For example: travel time divided by the trip's free-flow
+  travel time, fare and road time in one currency-like unit, and requests
+  served as a count per step. The method is not yet chosen.
 
 ## Open questions (nobody has decided)
 
-- **Weights** between the three robotaxi terms, and inside the profit term
-  between the fare and the time-on-road cost (the exchange rate between
-  distance served and robotaxi time).
+- **How each component is scaled** (see the interpretation above), and the
+  exchange rate inside the profit term between the fare and the
+  time-on-road cost.
+- **Travel time of passengers a robotaxi did not serve.** With per-robotaxi
+  rewards, a robotaxi is only charged for its own passengers' travel time.
+  Nothing charges it for a request it left unserved. The 20% requests-served
+  term partly covers this.
 - **Overlap between terms.** "Requests served" and the per-trip fare both
   reward completed trips. Are both needed?
-- **Shared or individual robotaxi reward.** See
-  [../agent-interface/robotaxi-policy.md](../agent-interface/robotaxi-policy.md).
 - **Cancellations.** Does the robotaxi objective penalise a passenger who
   cancels and drives instead, beyond the lost service?

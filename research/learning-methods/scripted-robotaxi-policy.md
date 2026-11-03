@@ -20,6 +20,8 @@ first trained (phase 1 of
 4. **ETA.** The ETA the human sees is the cost of that shortest path from
    the robotaxi's position to the human. It updates as the robotaxi
    travels along the path.
+5. **After a drop-off** (2026-11-03), the robotaxi returns to the nearest
+   depot.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -40,11 +42,6 @@ first trained (phase 1 of
 
 - **Waiting humans.** When a robotaxi becomes available, which waiting
   human does it serve: the longest waiting, or the nearest?
-- **After a drop-off.** A learned robotaxi keeps driving and can choose to
-  return to a depot (see
-  [../agent-interface/robotaxi-policy.md](../agent-interface/robotaxi-policy.md),
-  item 11). The scripted policy still needs a rule: return to the nearest
-  depot, or wait in place until assigned?
 - **This policy is also the natural baseline** for the learned robotaxi
   policy (see
   [../agent-interface/robotaxi-policy.md](../agent-interface/robotaxi-policy.md)
