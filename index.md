@@ -6,7 +6,7 @@ documents the current task needs (see [AGENTS.md](./AGENTS.md),
 
 - [AGENTS.md](./AGENTS.md): guidelines every agent follows.
 - [high-level-research/DESIGN.md](./high-level-research/DESIGN.md): the
-  project's goals and stages, written by the team. The project proposal PDF
+  project's goals and stages, written by the author. The project proposal PDF
   sits beside it.
 - [research/index.md](./research/index.md): researched decisions that later
   stages build on, plus project facts and deadlines.
