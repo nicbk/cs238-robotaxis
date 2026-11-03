@@ -115,8 +115,9 @@ days are expensive enough that the scale of training needs deciding (see
 
 ## Open questions (nobody has decided)
 
-- **Search depth and simulations per decision.** "Shallow" is not yet a
-  number.
+- **Search depth and simulations per decision.** The starting values are 8
+  simulations and 2–3 junctions of lookahead (accepted 2026-11-03), to be
+  adjusted once measured.
 - Simulation step length: 1 s is typical for queue models. The proposal's
   0.25 s is far finer than a queue model needs.
 - The scale of training: see

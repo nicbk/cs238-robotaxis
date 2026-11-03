@@ -20,7 +20,12 @@ proposals awaiting review.** The rules for spending are in
    does not take too long and is cheap. That condition is checked with
    measured costs once the simulator exists.
 3. **Shallow search,** with no search at junctions that have one sensible
-   exit.
+   exit. The starting values are 8 search simulations per decision and a
+   lookahead of 2–3 junctions (agent's suggestion, accepted 2026-11-03),
+   to be adjusted once measured.
+4. **Windows start from per-phase snapshots** of a whole-day run (see
+   [../learning-methods/training-schedule.md](../learning-methods/training-schedule.md),
+   item 8).
 
 ## What the units buy (third-party figures, not official)
 
@@ -98,14 +103,6 @@ estimate.
 
 ## Open questions (nobody has decided)
 
-- **How a training window starts.** A window that starts with empty roads
-  underestimates congestion. Options: (a) run a warm-up before each window
-  (for example 30–60 simulated minutes, with no learning and no search);
-  or (b) run the whole day once with the current policies, save snapshots
-  of the simulator state at window start times, and start windows from
-  them. Option (b) reuses one cheap run for many windows, but the
-  snapshots go stale as the policies change, so they are refreshed each
-  training phase.
 - Whether FarmShare is free and has usable GPU availability for this
   project.
 - The cost of one training phase, once the simulator's own speed is

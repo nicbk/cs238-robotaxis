@@ -24,9 +24,39 @@ learns. Nothing here is built yet.
 7. **Training episodes are 1–2 hour windows** of a full-city simulation,
    sampled across the day. Evaluation runs whole days (2026-11-03). See
    [../compute-infrastructure/index.md](../compute-infrastructure/index.md)
-   for cost and the open question of how windows start.
+   for cost.
+8. **Windows start from snapshots** (2026-11-03, the author chose option
+   (b)). Once per training phase, the whole day is run with the current
+   policies, and the simulator state is saved at the window start times.
+   Training windows start from those snapshots. The snapshots are
+   refreshed each phase as the policies change.
+9. **Replay buffer** (author's question, 2026-11-03): can the snapshot run
+   double as a replay buffer, as used in DQN to break temporal
+   correlations? See the agent's proposal below.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
+
+- **Replay buffer (answer to item 9): yes, with three conditions.**
+  - *Store transitions, not snapshots.* A snapshot is a start state for a
+    window. A replay buffer holds decision-level transitions: observation,
+    action, reward, next observation. The snapshot run and every training
+    window can log transitions into the buffer as a by-product. A full day
+    holds 1–2.5 × 10⁸ decisions, so only a sample is kept.
+  - *Flush the buffer at each phase boundary.* In multi-agent learning,
+    replayed data goes stale because the other agents' policies have since
+    changed ([Foerster et al., ICML 2017](https://arxiv.org/abs/1702.08887)).
+    Within one phase the other population is frozen, so its behaviour in
+    the buffer stays current. Across phases it does not, so the buffer is
+    emptied when a phase ends.
+  - *The learning target must allow old data.* Replayed transitions come
+    from earlier versions of the learning policy itself. A Q-learning-style
+    target (value of a state and action, bootstrapped from the next state)
+    is off-policy and can use them, as in DQN
+    ([Mnih et al., Nature 2015](https://www.nature.com/articles/nature14236)).
+    A target that only values states, learned from the policy's own
+    returns, is biased by old data, so it would need a short buffer.
+  - Sampling windows from different times of day, and transitions from
+    many vehicles and windows, already breaks most temporal correlation.
 
 - **The scheme is alternating best response.** Each phase trains one
   population to respond well to the other's frozen policy.
@@ -45,5 +75,7 @@ learns. Nothing here is built yet.
   drive), scripted robotaxis, and learned robotaxis, each with and without
   tunnels. Which human policy is used in each comparison?
 - **Training budget per phase** (simulated days, wall-clock, cost).
+- **Buffer size and sampling,** and whether the value function is a
+  state-action value (which suits replay).
 - **Seeds and held-out evaluation days.** These are decided under
   `evaluation/`.
