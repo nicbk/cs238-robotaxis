@@ -83,6 +83,8 @@ Related canonical statements:
     cancels, the committed robotaxi becomes free again: it can accept new
     passengers, set its destination back to a depot, or keep roaming. The
     no-reneging rule (item 13.3) binds the robotaxi, not the human.
+19. **One-way directions are followed** (2026-11-03), and the whole city's
+    traffic is simulated (see [simulator-engine.md](./simulator-engine.md)).
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 

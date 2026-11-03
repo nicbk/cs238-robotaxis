@@ -11,6 +11,17 @@ proposals awaiting review.** The rules for spending are in
 - The cost of running experiments is paramount, and the author cannot
   afford to spend much money.
 
+## Scale decisions (author, 2026-11-03)
+
+1. **Simulate all traffic in the whole city.** No population sampling,
+   because all traffic together determines congestion.
+2. **Train on batches of 1–2 hour windows** of the day, each a full-city
+   simulation. **Evaluate on the whole day.** This holds as long as it
+   does not take too long and is cheap. That condition is checked with
+   measured costs once the simulator exists.
+3. **Shallow search,** with no search at junctions that have one sensible
+   exit.
+
 ## What the units buy (third-party figures, not official)
 
 Colab does not publish per-hour rates. A table checked in March 2026 lists
@@ -45,14 +56,26 @@ From [../simulation/simulator-engine.md](../simulation/simulator-engine.md):
 | Scale | Turn decisions per simulated day | Value-network evaluations per day (32 searches each) | CPU-hours per day, network only |
 |---|---|---|---|
 | Full (all ~2M trips) | 1–2.5 × 10⁸ | 4–8 × 10⁹ | ~1–2 |
-| 10% sample | 1–2.5 × 10⁷ | 4–8 × 10⁸ | ~0.1–0.2 |
+| 10% sample (rejected) | 1–2.5 × 10⁷ | 4–8 × 10⁸ | ~0.1–0.2 |
 
 These leave out the simulator itself and the training updates. They also
 assume each phase needs many simulated days, and how many is not known.
 
-## Ways to cut cost (for the author to decide)
+## Window cost estimate (agent, 2026-11-03, to be measured)
 
-1. **Simulate a sample of trips.** Agent-based traffic models routinely
+A 2-hour window at peak holds about 60,000 vehicles × 2 h = 120,000
+vehicle-hours, so roughly 2–4 × 10⁷ turn decisions. With 8 search
+simulations per decision (an *illustrative* "shallow" value), that is
+about 1.5–3.5 × 10⁸ network evaluations. At the measured 1.3 M per second
+on this session's CPUs, that is about 2–4.5 minutes. Simulator steps and
+training updates come on top, and a GPU should be faster. How many windows
+a training phase needs is unknown. The first real measurement replaces this
+estimate.
+
+## Ways to cut cost (options considered, 2026-11-03)
+
+1. ~~**Simulate a sample of trips.**~~ Rejected by the author: all traffic
+   is simulated. Agent-based traffic models routinely
    simulate a fraction of the population and scale road capacities to
    match. In MATSim the flow capacity factor is the sample share, and the
    storage factor is the sample share raised to the power 0.75
@@ -65,15 +88,24 @@ assume each phase needs many simulated days, and how many is not known.
    fleet size would be scaled by the same share.
 2. **Train on time windows, evaluate on full days.** Training episodes
    could be windows (for example, one to two simulated hours) sampled
-   across the day. Evaluation still runs whole days.
-3. **Search less.** Use fewer search simulations per decision, or search
+   across the day. Evaluation still runs whole days. *Adopted (scale
+   decision 2).*
+3. **Search less.** *Adopted (scale decision 3).* Use fewer search simulations per decision, or search
    only at junctions with more than one sensible exit.
 4. **Develop on a small district first,** for example the Financial
-   District and SoMa, before running the whole city.
+   District and SoMa, before running the whole city. *Not decided:* a
+   development step only, since experiments run the whole city.
 
 ## Open questions (nobody has decided)
 
-- Which of the options above, and at what sample share.
+- **How a training window starts.** A window that starts with empty roads
+  underestimates congestion. Options: (a) run a warm-up before each window
+  (for example 30–60 simulated minutes, with no learning and no search);
+  or (b) run the whole day once with the current policies, save snapshots
+  of the simulator state at window start times, and start windows from
+  them. Option (b) reuses one cheap run for many windows, but the
+  snapshots go stale as the policies change, so they are refreshed each
+  training phase.
 - Whether FarmShare is free and has usable GPU availability for this
   project.
 - The cost of one training phase, once the simulator's own speed is

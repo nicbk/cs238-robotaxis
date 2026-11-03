@@ -25,6 +25,11 @@ review.** Nothing here is built yet.
    2026-11-03). The junction each turn leads to comes from the road map.
    The value function scores nodes, but does not supply those transitions.
 
+4. **Shallow search** (2026-11-03). At a junction with only one sensible
+   exit, that exit is taken without searching.
+5. **PyTorch** (2026-11-03). The batched UCB1 search is written for the
+   project in PyTorch.
+
 ### Agent's interpretation (proposal, awaiting the author's confirmation)
 
 - **Travel times inside the search** come from observed congestion where it

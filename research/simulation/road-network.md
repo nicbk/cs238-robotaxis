@@ -1,8 +1,9 @@
 # Road network and signals
 
 Where the San Francisco road graph, traffic signals, and speed limits come
-from. Status: **evidence gathered (agent, 2026-11-03), sources proposed,
-awaiting the author's confirmation.** Scripts and inputs are in
+from. Status: **sources confirmed by the author (2026-11-03):** OSM (via
+BBBike) for the road graph, and SFMTA for signals and speed limits. The
+processing details below are still the agent's proposals. Scripts and inputs are in
 [evidence/](./evidence/README.md).
 
 ## Road graph: OpenStreetMap
@@ -81,9 +82,19 @@ It is a one-time step, and the result is cached.
   a secondary source, so the current statute text was not checked). The
   matching rate must be measured, not assumed.
 
+## One-way streets
+
+The author requires one-way directions to be followed (2026-11-03). OSMnx
+encodes them in the graph's direction: a one-way street has a segment only
+in its legal direction, so a vehicle cannot turn into it the wrong way.
+Measured: of 5,333 one-way segments, 30 pairs have a segment in both
+directions on the same OSM way, both flagged one-way. Examples are 12th
+Avenue, Funston Avenue, and the Entrada Court loop. These are to be
+inspected when the network is built, and a test should assert that no
+vehicle traverses a one-way segment against its direction.
+
 ## Open questions (nobody has decided)
 
-- Confirm OSM (via BBBike) for the graph, SFMTA for signals and speed limits.
 - Lane counts: 60% of segments lack them. A default of one lane per
   direction, or a default by road type?
 - Tunnels: their routes, and their entry and exit points

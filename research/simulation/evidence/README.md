@@ -15,6 +15,8 @@ Environment (2026-11-03): this repository's cloud session, with 4 CPUs,
 | `compare_signals.py GRAPHML SIGNALS_JSON` | OSM signal coverage against the SFMTA signal inventory |
 | `bench_uxsim.py GRAPHML DELTAN CPP SIM_S VEH_PER_H SEED [DUO_UPDATE_S]` | UXsim run time on the SF graph |
 | `bench_mlp.py` | Batched small-MLP evaluations per second on CPU |
+| `check_oneway_and_exits.py GRAPHML` | One-way handling, and the number of sensible exits per junction arrival |
+| `oneway_examples.py GRAPHML` | One-way segments that also have a reverse segment on the same OSM way |
 
 Inputs:
 

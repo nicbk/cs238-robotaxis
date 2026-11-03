@@ -1,8 +1,23 @@
 # Simulator engine
 
 How the project's own Python simulator (decided by the author, 2026-11-03)
-is built, and whether it builds on an existing one. Status: **evidence
-gathered (agent, 2026-11-03), awaiting the author's review.**
+is built, and whether it builds on an existing one.
+
+## Decided by the author (2026-11-03)
+
+1. **PyTorch** for the simulator's batched computation, the networks, and
+   the tree search. The author is more familiar with it. This means the
+   batched UCB1 search is written for the project, rather than taken from
+   mctx (JAX).
+2. **All traffic is simulated, across the whole city.** No population
+   sampling, because all traffic together determines congestion.
+3. **Shallow search.** At a junction with only one sensible exit, that exit
+   is taken without searching.
+4. **One-way directions are followed** (see
+   [road-network.md](./road-network.md)).
+
+Everything below is evidence and proposals by the agent (2026-11-03),
+awaiting review.
 
 ## Candidate base: UXsim
 
@@ -75,20 +90,33 @@ days are expensive enough that the scale of training needs deciding (see
 - **Batched decisions.** At each step, every vehicle reaching a junction is
   gathered into one batch, and the policy (with its search) runs once for
   the whole batch.
-- **Batched search with mctx**
-  ([DeepMind mctx](https://github.com/google-deepmind/mctx)), a JAX library
+- ~~**Batched search with mctx**~~ (not used: PyTorch was chosen).
+  [DeepMind mctx](https://github.com/google-deepmind/mctx) is a JAX library
   that runs MCTS over batches with JIT compilation. Its built-in policies
   use a policy prior (MuZero-style selection) or Gumbel sampling, not plain
   UCB1. Its generic `search` function takes `root_action_selection_fn` and
   `interior_action_selection_fn` as arguments, so UCB1 as decided can be
   supplied. This was checked in the source of mctx 0.0.71 from PyPI
   (`mctx/_src/search.py`).
-- **Framework choice** (numpy, PyTorch, or JAX) is still open. If mctx is
-  used, JAX for the search and the networks is the natural fit.
+- mctx's design (batched trees as arrays, selection and expansion run for
+  the whole batch at once) is still a useful reference for writing the
+  PyTorch search.
+- **"Sensible exit"** means any outgoing segment except an immediate U-turn
+  back to where the vehicle came from. Measured on the SF graph, per
+  junction arrival:
+
+  | Sensible exits | 0 (dead end) | 1 | 2 | 3 | 4+ |
+  |---|---|---|---|---|---|
+  | Share of arrivals | 3.3% | 9.9% | 45.1% | 40.9% | 0.8% |
+
+  At a dead end the only move is the U-turn, which must be allowed.
+  Skipping the search at single-exit junctions saves about 10% of
+  searches. A shallow search is the main saving.
 
 ## Open questions (nobody has decided)
 
-- Build on mctx (JAX), or write a batched UCB1 search in PyTorch?
+- **Search depth and simulations per decision.** "Shallow" is not yet a
+  number.
 - Simulation step length: 1 s is typical for queue models. The proposal's
   0.25 s is far finer than a queue model needs.
 - The scale of training: see

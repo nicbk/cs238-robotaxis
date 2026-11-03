@@ -21,6 +21,10 @@ learns. Nothing here is built yet.
    (2026-11-03), not a proven equilibrium.
 6. Phase 1 relies on every human owning a car (see
    [../simulation/model-design.md](../simulation/model-design.md), item 12).
+7. **Training episodes are 1–2 hour windows** of a full-city simulation,
+   sampled across the day. Evaluation runs whole days (2026-11-03). See
+   [../compute-infrastructure/index.md](../compute-infrastructure/index.md)
+   for cost and the open question of how windows start.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
