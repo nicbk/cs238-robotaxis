@@ -1,0 +1,42 @@
+# Training schedule
+
+Training alternates between the two policies, freezing one while the other
+learns. Nothing here is built yet.
+
+## Stated by the author (2026-11-03)
+
+1. **Phase 1, human.** Robotaxis run the
+   [scripted policy](./scripted-robotaxi-policy.md). The human policy is
+   trained over a broad training phase to minimise each human's own total
+   travel time. It acts jointly on whether to accept or deny a robotaxi
+   given its initial ETA, whether to cancel while waiting, and which turns
+   to take at junctions.
+2. **Phase 2, robotaxi.** The human policy is fixed. The robotaxi policy is
+   trained, running simultaneously for all robotaxis on the road.
+3. **Phase 3, human.** The human policy is trained once more, with the
+   robotaxi policy frozen.
+4. **Phase 4, robotaxi.** The robotaxi policy is trained once more, with
+   the human policy frozen.
+5. Phase 1 relies on every human owning a car (see
+   [../simulation/model-design.md](../simulation/model-design.md), item 12).
+
+## Agent's interpretations (proposals, awaiting the author's confirmation)
+
+- **The scheme is alternating best response.** Each phase trains one
+  population to respond well to the other's frozen policy.
+- **Every phase uses the same demand model and tunnel layout.** The
+  no-tunnel comparison runs the same schedule on a network without
+  tunnels.
+
+## Open questions (nobody has decided)
+
+- **Convergence.** Alternating best response between two populations with
+  different rewards is not guaranteed to settle. The policies can cycle.
+  Measuring each phase's result on the same evaluation scenarios shows
+  whether phases 3 and 4 still change much.
+- **Which policies are compared at the end.** For example: humans only (all
+  drive), scripted robotaxis, and learned robotaxis, each with and without
+  tunnels. Which human policy is used in each comparison?
+- **Training budget per phase** (simulated days, wall-clock, cost).
+- **Seeds and held-out evaluation days.** These are decided under
+  `evaluation/`.

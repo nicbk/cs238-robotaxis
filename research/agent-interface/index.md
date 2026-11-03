@@ -1,53 +1,49 @@
 # Agent interface
 
-Decides what each policy observes and what it can do. The simulation model
-these policies act in is in
-[../simulation/model-design.md](../simulation/model-design.md).
+Decides what each policy observes and what it can do. The world these
+policies act in is in
+[../simulation/model-design.md](../simulation/model-design.md). How they
+are trained is in [../learning-methods/index.md](../learning-methods/index.md).
 
-Status: **preliminary.** The author has stated the observations below
-(2026-11-03). A detailed discussion is still to come.
+Status: **stated by the author (2026-11-03), under review.**
 
-## Policies and decisions
+- [human-policy.md](./human-policy.md): the learned human policy:
+  accepting, cancelling, and turns at junctions when driving.
+- [robotaxi-policy.md](./robotaxi-policy.md): the learned robotaxi policy:
+  accepting passengers, resolving conflicts between robotaxis, routing,
+  and depots.
 
-| Policy | Decisions |
-|---|---|
-| Robotaxi | Match requests, choose the turn at each junction (including tunnel use), move to and from depots. |
-| Human | Accept or decline a robotaxi given its quoted pickup time; give up waiting; when driving (only if the human has a private vehicle), choose the turn at each junction on surface streets. |
+The scripted robotaxi policy used in the first training phase is in
+[../learning-methods/scripted-robotaxi-policy.md](../learning-methods/scripted-robotaxi-policy.md).
 
-## Observations stated by the author (2026-11-03)
+## Shared across both policies (stated by the author, 2026-11-03)
 
-- **Robotaxi:** the shared state, or learned message vector, of other
-  robotaxis, and human travel requests.
-- **Human:** the quoted pickup time of the assigned robotaxi, tracked over
-  time, so the policy can learn to react when that time stops improving
-  because of congestion.
-- **Nearby traffic (both, when driving):** average vehicle speed at points
-  on a circle of fixed radius around the vehicle. Once a junction is inside
-  that radius, the vehicle speeds on each road into that junction, which
-  shows which option is least congested.
-- **Route memory (both navigation policies):** the route explored so far,
-  as the subgraph of the road network visited.
-- **Distance to destination (both):** straight-line distance to the
-  destination, like a GPS distance readout. The intent is that the policy
-  has the same information at every step as a heuristic search such as A*.
+- **Nearby traffic.** Average vehicle speed at points on a circle of fixed
+  radius around the vehicle. Once a junction is inside that radius: the
+  vehicle speeds on each road into that junction, which shows which option
+  is least congested.
+- **Available turns** at a junction.
+- **Route memory.** The route explored so far, stored in the policy's state
+  as the explored subgraph of the road network (stated before 2026-11-03's
+  detailed design; still assumed to apply).
+- **MCTS.** Both policies are sampled using Monte Carlo tree search, so
+  that the agent can judge from its state whether the immediate turn is
+  likely to lead to a good path to its destination. See
+  [../learning-methods/index.md](../learning-methods/index.md).
 
-## Open questions
+## Open questions (nobody has decided)
 
-- **Do agents know the road map?** A* searches the full graph, using the
-  straight-line distance only to guide that search. With only the explored
-  subgraph and the straight-line distance, an agent has less information
-  than A*: it is navigating a city whose map it does not know. Real drivers
-  and robotaxis do have GPS maps. If agents know the map, a much
-  stronger per-turn feature becomes available: the free-flow shortest-path
-  distance to the destination through each road out of the junction. The
-  policy would then mainly learn how to deviate from that route because of
-  congestion, which is likely far easier to learn than navigation from
-  scratch.
+- **What model does MCTS search over?** A tree search needs a model of
+  where each action leads. For a turn, that means knowing which roads
+  follow which junctions, i.e. the road map, at least as far ahead as the
+  search looks. So MCTS implies that agents know the map, which also
+  settles the earlier question about map knowledge. Is the search over
+  (a) the static road graph with estimated travel times, (b) a learned
+  model, or (c) the full simulator state? Option (c) means copying the
+  whole city for every decision, which is far too expensive at this scale.
 - **How route memory is represented.** A growing subgraph does not fit a
   fixed-size observation. Options include a fixed-size set of recently
-  visited junctions, a recurrent state, or a graph encoder. This is decided
+  visited junctions, a recurrent state, or a graph encoder. Decided
   together with `learning-methods/`.
-- **How much quoted-pickup-time history the human sees:** a fixed window of
-  past values, or a recurrent state.
-- **Sensing radius, number of sample points, and update rate.** These are
+- **Sensing radius, number of sample points, and decision frequency** are
   not yet chosen.

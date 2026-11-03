@@ -28,7 +28,8 @@ experiments.
 ## Categories
 
 Status: **proposed by the agent (2026-11-03), awaiting the author's
-confirmation.** Started: `simulation/`, `agent-interface/`.
+confirmation.** Started: `simulation/`, `agent-interface/`,
+`learning-methods/`.
 
 - [simulation/index.md](./simulation/index.md): which simulator, at which
   level of detail (per vehicle or per road segment), and how a Python
@@ -42,8 +43,8 @@ confirmation.** Started: `simulation/`, `agent-interface/`.
   and actions for robotaxi and human agents.
 - `evaluation/`: metrics (route travel times by time of day), seeds, and
   how training and evaluation scenarios are kept apart.
-- `learning-methods/`: the multi-agent learning approach, communication
-  between robotaxis, and baselines.
+- [learning-methods/index.md](./learning-methods/index.md): rewards, the
+  scripted robotaxi policy, tree search, and the training schedule.
 - `compute-infrastructure/`: the compute budget and where jobs run.
 - `experiment-tracking/`, `coding-conventions/`, `testing-qa/`,
   `project-management-conventions/`, `licensing/`: engineering practice.

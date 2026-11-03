@@ -1,7 +1,16 @@
 # Simulation model design
 
-Canonical statement of what the simulation models. Each entry says who
+Canonical statement of what the simulated world models: roads, signals,
+tunnels, depots, vehicles, and the trip lifecycle. Each entry says who
 decided it and when. Nothing here is built yet.
+
+Related canonical statements:
+- [demand-model.md](./demand-model.md): how humans and their trips are
+  generated.
+- [../agent-interface/index.md](../agent-interface/index.md): what each
+  policy observes and does.
+- [../learning-methods/index.md](../learning-methods/index.md): rewards,
+  the scripted robotaxi policy, MCTS, and the training schedule.
 
 ## Stated by the author (2026-11-03)
 
@@ -26,17 +35,36 @@ decided it and when. Nothing here is built yet.
    robotaxi; and, when driving, which turn to take at each junction. A
    separate human policy matters because humans cannot use tunnels, and
    sharing a policy with robotaxis would distort the robotaxi policy.
-9. **Only some humans have a private vehicle.** A human without one cannot
-   fall back to driving. The author's figure is 61% of trips with a
-   fallback (from the proposal's LendingTree statistic). See the open
-   question below on the source of this figure.
+9. ~~Only some humans have a private vehicle (61% of trips).~~
+   Superseded by item 12.
 10. **The robotaxi policy is optimised jointly** (2026-11-03) over request
     matching, turns at junctions (including tunnel use), and moving
     robotaxis to and from depots. The goal is high overall performance,
     not isolating the effect of each decision type.
-11. **Policy observations** are recorded in
-    [../agent-interface/index.md](../agent-interface/index.md). The detailed
-    discussion is still to come.
+11. **Policy observations and actions** are recorded in
+    [../agent-interface/index.md](../agent-interface/index.md).
+12. **Every human owns a car** (2026-11-03), so every human can fall back
+    to driving by spawning their private vehicle. This is chosen for
+    modelling simplicity, and can be changed later. If a share is
+    reintroduced, the author's starting figure would be 69.3% with a car,
+    which is 100% minus the 30.7% of SF households with no vehicle.
+13. **Trip lifecycle** (2026-11-03):
+    1. A human is spawned at an origin with a destination (see
+       [demand-model.md](./demand-model.md)) and requests a robotaxi.
+    2. The human may accept or deny the robotaxi based on its initial
+       pickup time estimate (ETA). While waiting, the human may cancel the
+       reservation. A human who denies or cancels spawns their private
+       vehicle and drives (item 6).
+    3. A robotaxi that accepts a passenger is committed to picking them up.
+       It has no action for reneging on an acceptance.
+    4. The human automatically boards once the robotaxi is within a very
+       short radius of them.
+    5. The human cannot leave the robotaxi while riding. They
+       automatically leave it when it reaches their destination.
+14. **Depots** (2026-11-03): all robotaxis start the simulated day in
+    depots ("storage facilities"). A robotaxi can commit to travelling to
+    the nearest depot and idling there. It can still accept passengers
+    while travelling there or idling.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -52,6 +80,11 @@ decided it and when. Nothing here is built yet.
   extension models lights the same way: groups of lights showing the same
   colour, controlled per intersection
   ([MATSim signals API](https://matsim.org/apidocs/signals/12.0/org/matsim/contrib/signals/package-summary.html)).
+- **One passenger per robotaxi** (no ride pooling): a robotaxi accepts a
+  passenger only when it is not carrying or committed to one.
+- **A cancelled reservation releases the robotaxi.** A human cancelling
+  frees the committed robotaxi to accept another passenger. The
+  no-reneging rule (item 13.3) binds the robotaxi, not the human.
 - Superseded by item 8: "in time" was read as a fixed random patience per
   human. Accepting and giving up are now learned decisions. Fixed-patience
   models from the ride-hailing literature
@@ -63,25 +96,12 @@ decided it and when. Nothing here is built yet.
 
 ## Open questions (nobody has decided)
 
-- **Source of the private-vehicle share.** The proposal's LendingTree poll
-  says 39% of Americans find car ownership a financial stretch. That
-  measures affordability, not whether they have a car. The direct measure
-  is the share of SF households with no vehicle (ACS table B08201 for SF
-  County). The latest figure found so far is 30.7%, from ACS 2008–2012
-  data cited by an SFMTA fact sheet. That figure is outdated, and it comes
-  from a search summary because the document could not be opened from this
-  session. A household share is also not a trip share, and commuters from
-  outside SF probably have cars more often.
-- **What each policy is rewarded for.** Humans presumably minimise their
-  own travel time. The robotaxi objective is not yet stated (passenger
-  wait and ride time, requests served, fleet cost?). Two learning
-  populations with different rewards form a general-sum game.
-- **Training schedule.** The proposal trains humans first without tunnels,
-  then freezes them and trains robotaxis. Human accept and give-up
-  decisions only exist once robotaxis exist, so humans must be trained
-  with robotaxis present. Train both at once, alternate, or something
-  else?
-- **Do agents know the road map?** See
-  [../agent-interface/index.md](../agent-interface/index.md).
-- Fleet size, depot locations, tunnel layout,
-  signal timings, and the demand data are all still to be chosen.
+- **The 30.7% no-vehicle figure** (behind item 12's 69.3%) is from ACS
+  2008–2012 data, cited by an SFMTA fact sheet that could not be opened
+  from this session. It is a share of households, not of trips. It only
+  matters if a car-ownership share is reintroduced.
+- **What a robotaxi does after a drop-off** when it accepts no new
+  passenger: wait in place, keep driving, or something else.
+- Fleet size, the number and locations of depots, the tunnel layout and its
+  entry and exit points, signal timings, and the boarding radius are all
+  still to be chosen.
