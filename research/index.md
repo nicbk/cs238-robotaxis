@@ -28,7 +28,7 @@ experiments.
 ## Categories
 
 Status: **proposed by the agent (2026-11-03), awaiting the author's
-confirmation.** Only `simulation/` has been started.
+confirmation.** Started: `simulation/`, `agent-interface/`.
 
 - [simulation/index.md](./simulation/index.md): which simulator, at which
   level of detail (per vehicle or per road segment), and how a Python
@@ -38,8 +38,8 @@ confirmation.** Only `simulation/` has been started.
   experiment documents.
 - `scenario-and-data/`: the San Francisco road network, adding tunnels and
   their entry and exit points, and travel-demand data.
-- `agent-interface/`: observations and actions for robotaxi and human
-  agents.
+- [agent-interface/index.md](./agent-interface/index.md): observations
+  and actions for robotaxi and human agents.
 - `evaluation/`: metrics (route travel times by time of day), seeds, and
   how training and evaluation scenarios are kept apart.
 - `learning-methods/`: the multi-agent learning approach, communication

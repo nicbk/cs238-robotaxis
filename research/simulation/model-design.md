@@ -21,6 +21,22 @@ decided it and when. Nothing here is built yet.
    vehicle is spawned onto the road for that human.
 7. **Tunnels are robotaxi-only.** Private vehicles can only use surface
    streets.
+8. **The human policy learns** (2026-11-03): whether to accept a robotaxi
+   given its quoted pickup time; when to give up waiting for an accepted
+   robotaxi; and, when driving, which turn to take at each junction. A
+   separate human policy matters because humans cannot use tunnels, and
+   sharing a policy with robotaxis would distort the robotaxi policy.
+9. **Only some humans have a private vehicle.** A human without one cannot
+   fall back to driving. The author's figure is 61% of trips with a
+   fallback (from the proposal's LendingTree statistic). See the open
+   question below on the source of this figure.
+10. **The robotaxi policy is optimised jointly** (2026-11-03) over request
+    matching, turns at junctions (including tunnel use), and moving
+    robotaxis to and from depots. The goal is high overall performance,
+    not isolating the effect of each decision type.
+11. **Policy observations** are recorded in
+    [../agent-interface/index.md](../agent-interface/index.md). The detailed
+    discussion is still to come.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -29,32 +45,43 @@ decided it and when. Nothing here is built yet.
   distorts signal effects when an approach has several lanes with
   separately signalled turns
   ([queue-model signal control paper](https://www.academia.edu/15190590/Simulation_of_Urban_Traffic_Control_A_Queue_Model_Approach)).
-  Per-movement queues also fit item 3, because the turn choice then decides
-  which queue a robotaxi joins.
+  Per-movement queues also fit items 3 and 8, because a turn choice then
+  decides which queue the vehicle joins.
 - **Traffic lights gate queue outflow on fixed timing plans.** They are not
   learned, so the comparison varies one thing at a time. MATSim's signals
   extension models lights the same way: groups of lights showing the same
   colour, controlled per intersection
   ([MATSim signals API](https://matsim.org/apidocs/signals/12.0/org/matsim/contrib/signals/package-summary.html)).
-- **"In time" is a random patience per human.** Each human has a maximum
-  willing wait. The ride-hailing literature commonly models this as a
-  random maximum wait or an exponential abandonment clock
+- Superseded by item 8: "in time" was read as a fixed random patience per
+  human. Accepting and giving up are now learned decisions. Fixed-patience
+  models from the ride-hailing literature
   ([mean-field ride-hailing paper](https://arxiv.org/pdf/2504.02346);
-  [reneging bandit paper](https://arxiv.org/pdf/2111.12431)).
+  [reneging bandit paper](https://arxiv.org/pdf/2111.12431)) remain
+  candidates for a scripted human baseline.
 - **A spawned private vehicle appears at the human's origin.** Parking and
   walking to the car are not modelled.
 
 ## Open questions (nobody has decided)
 
-- Does the human decide **up front** from a quoted pickup time, or **wait
-  and then give up** when patience runs out (leaving the robotaxi with a
-  wasted trip)?
-- What does the **human policy learn**, beyond the request-then-fallback
-  rule? Candidates: the driving route on surface streets (adapting to
-  congestion), or nothing (a fixed behavioural model).
-- Which robotaxi decisions are **learned and which are heuristic**:
-  matching requests to robotaxis, turns at junctions (routing, including
-  tunnel use), and moving robotaxis to and from depots or high-demand areas?
-- Does every human have a private vehicle to fall back on?
-- The patience distribution, fleet size, depot locations, tunnel layout,
+- **Source of the private-vehicle share.** The proposal's LendingTree poll
+  says 39% of Americans find car ownership a financial stretch. That
+  measures affordability, not whether they have a car. The direct measure
+  is the share of SF households with no vehicle (ACS table B08201 for SF
+  County). The latest figure found so far is 30.7%, from ACS 2008–2012
+  data cited by an SFMTA fact sheet. That figure is outdated, and it comes
+  from a search summary because the document could not be opened from this
+  session. A household share is also not a trip share, and commuters from
+  outside SF probably have cars more often.
+- **What each policy is rewarded for.** Humans presumably minimise their
+  own travel time. The robotaxi objective is not yet stated (passenger
+  wait and ride time, requests served, fleet cost?). Two learning
+  populations with different rewards form a general-sum game.
+- **Training schedule.** The proposal trains humans first without tunnels,
+  then freezes them and trains robotaxis. Human accept and give-up
+  decisions only exist once robotaxis exist, so humans must be trained
+  with robotaxis present. Train both at once, alternate, or something
+  else?
+- **Do agents know the road map?** See
+  [../agent-interface/index.md](../agent-interface/index.md).
+- Fleet size, depot locations, tunnel layout,
   signal timings, and the demand data are all still to be chosen.
