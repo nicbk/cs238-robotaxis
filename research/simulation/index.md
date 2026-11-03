@@ -3,7 +3,10 @@
 Decides which simulator the project uses, at which level of detail, and
 how a Python learner connects to it.
 
-Status: **open.** Nothing is decided yet.
+Status: **leaning.** The author is inclined to use a road-segment queue
+model (2026-11-03). The model's components are stated in
+[model-design.md](./model-design.md). Still open: building our own
+Python simulator or using MATSim.
 
 ## The question
 
@@ -29,7 +32,11 @@ The options under discussion:
 2. **Per-vehicle simulation** (e.g. SUMO) with vehicle-level control.
 3. **A two-level mix** of the two.
 
-## Evidence
+## Documents
+
+- [model-design.md](./model-design.md): canonical statement of what the
+  simulation models (policies, routing, depots, signals, human fallback),
+  with open questions.
 
 - [vehicle-load-estimate.md](./vehicle-load-estimate.md): how many
   vehicles are on San Francisco roads at once, and what that implies for
