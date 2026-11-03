@@ -149,18 +149,18 @@ implementation during a research/planning discussion.
 - Launching anything that costs money is execution, even in the middle of a
   discussion. See "Spending money is a decision" below.
 
-## Graded writing is the team's own
+## Graded writing is the author's own
 
-This is a course project by a team of two. The person directing an agent is
-one of them. The graded expository writing (the proposal, the milestone
-report, and the blog post) is written by the team by hand, so the
+This is a one-person course project, and the person directing an agent is
+its author. The graded expository writing (the proposal, the project status
+update, and the final report) is written by the author by hand, so the
 explanations are their own.
 
 - **Do not draft graded prose**, even when asked for something "to start
   from", unless the user explicitly asks for that specific text.
 - **Supply what the writing draws on:** results, tables, figures, rollout
   videos, accurate facts with sources, and checks of technical claims the
-  team has written.
+  author has written.
 - **Writing in and about the code is in scope:** docstrings, comments,
   README and how-to documentation, research decision records, experiment
   reports, and notebook cell descriptions.
@@ -392,8 +392,8 @@ All code must be highly readable to a human and well documented.
 
 ## Design interfaces that are simple and pleasant to use
 
-This project's user-facing surfaces are mostly tools for the research team:
-- the Colab notebook that drives experiments and presents their results
+This project's user-facing surfaces are mostly tools for the researcher:
+- any notebook that drives experiments and presents their results
 - the command line that launches and monitors jobs
 - config files
 - the agent–environment interface

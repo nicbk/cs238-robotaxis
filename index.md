@@ -8,6 +8,6 @@ documents the current task needs (see [AGENTS.md](./AGENTS.md),
 - [high-level-research/DESIGN.md](./high-level-research/DESIGN.md): the
   project's goals and stages, written by the team. The project proposal PDF
   sits beside it.
-- `research/`: researched decisions that later stages build on. Not started
-  yet. Its `index.md` is linked here once it exists.
+- [research/index.md](./research/index.md): researched decisions that later
+  stages build on, plus project facts and deadlines.
 - `features/`: concrete tasks planned from the research. Not started yet.
