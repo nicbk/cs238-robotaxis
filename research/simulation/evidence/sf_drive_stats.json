@@ -1,0 +1,12 @@
+{
+ "junctions_simplified": 10048,
+ "directed_segments_simplified": 27749,
+ "total_directed_km": 3156.9,
+ "median_segment_m": 94.3,
+ "mean_out_degree": 2.76,
+ "osm_traffic_signal_nodes_on_drive_graph": 2184,
+ "signal_nodes_kept_as_junctions_after_simplify": 1633,
+ "share_segments_with_maxspeed": 0.262,
+ "share_segments_with_lanes": 0.399,
+ "share_oneway": 0.192
+}

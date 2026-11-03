@@ -1,0 +1,93 @@
+# Road network and signals
+
+Where the San Francisco road graph, traffic signals, and speed limits come
+from. Status: **evidence gathered (agent, 2026-11-03), sources proposed,
+awaiting the author's confirmation.** Scripts and inputs are in
+[evidence/](./evidence/README.md).
+
+## Road graph: OpenStreetMap
+
+- **Source.** The BBBike San Francisco extract of OpenStreetMap
+  ([download page](https://download.bbbike.org/osm/bbbike/SanFrancisco/)).
+  It is a bounding box (lon −122.54 to −122.32, lat 37.54 to 37.93), clipped
+  to the city boundary from Nominatim. The extract is regenerated
+  regularly, so the project keeps its own pinned copy with its checksum
+  (see the evidence README). The Overpass API, which OSMnx normally
+  downloads from, kept resetting connections from this session, which is
+  why the extract is used.
+- **Licence.** OpenStreetMap data is under the Open Database License
+  (ODbL). Using it requires attribution ("© OpenStreetMap contributors"),
+  and a derived database that is published must be shared under the
+  ODbL. Licensing is not yet researched in depth (`licensing/`).
+- **Processing.** Load the extract with OSMnx 2.1.1 and keep OSMnx's "drive"
+  road types (public drivable streets, no service roads). Clip to the city
+  polygon, keep the largest strongly connected component, and simplify so
+  that nodes are junctions and dead ends.
+
+| Measurement (2026-11-03) | Value |
+|---|---|
+| Junctions (graph nodes) | 10,048 |
+| Directed road segments (graph edges) | 27,749 |
+| Total directed length | 3,157 km |
+| Median segment length | 94 m |
+| Mean out-degree (roads leaving a junction) | 2.76 |
+| Segments with an OSM speed limit (`maxspeed`) | 26% |
+| Segments with an OSM lane count | 40% |
+| One-way segments | 19% |
+
+Building the graph took about 6.5 minutes and several GB of RAM on 4 CPUs.
+It is a one-time step, and the result is cached.
+
+## Traffic signals: SFMTA inventory, not OpenStreetMap
+
+- **SFMTA inventory**
+  ([DataSF ybh5-27n2](https://data.sfgov.org/d/ybh5-27n2), updated
+  quarterly, Public Domain Dedication and License). It has 1,507 rows. Of
+  those, 1,290 are type `SIGNAL`, and 15 more are operating signals
+  maintained by Caltrans or a contractor. The rest are beacons, speed signs,
+  and pending or future signals.
+- **OSM coverage**, measured against the 1,305 operating signals:
+
+| Check | Within 30 m | Within 50 m |
+|---|---|---|
+| SFMTA signals with an OSM signal junction nearby | 84.2% | 85.1% |
+| SFMTA signals with any graph junction nearby | 95.9% | 97.3% |
+| OSM signal junctions with an SFMTA signal nearby | 94.5% | 97.1% |
+
+  OSM has 1,633 signal junctions, more than the 1,305 real signals, because
+  a divided-road intersection is several graph junctions. OSM is also
+  missing about 15% of signals.
+- **Proposal:** take signal locations from the SFMTA inventory, and attach
+  each signal to the graph junctions within about 30 m. A signal with no
+  junction nearby (about 4%) is reported and checked by hand, not silently
+  dropped.
+- **Signal timing.** Neither source gives cycle lengths or phase splits.
+  The SFMTA publishes per-intersection signal timing diagrams
+  ([Signal Inventory Diagrams](https://sfmta.com/SignalDiagrams)), but not
+  as a dataset. Proposal: one fixed plan for every signal (two phases, a
+  60–90 s cycle), stated as an assumption.
+
+## Speed limits
+
+- OSM gives a speed limit on only 26% of segments.
+- **SFMTA speed limits per street segment**
+  ([DataSF 3t7b-gebn](https://data.sfgov.org/d/3t7b-gebn), 16,083 rows,
+  Public Domain Dedication and License). It is keyed by the city's street
+  identifier (`cnn`), not by OSM ids, so it has to be matched by geometry.
+- **Proposal:** use SFMTA speed limits where a segment matches, and 25 mph
+  elsewhere. That is California's default limit in business and residence
+  districts under Vehicle Code §22352, unless a local authority sets
+  another ([public.law](https://california.public.law/codes/vehicle_code_section_22352);
+  a secondary source, so the current statute text was not checked). The
+  matching rate must be measured, not assumed.
+
+## Open questions (nobody has decided)
+
+- Confirm OSM (via BBBike) for the graph, SFMTA for signals and speed limits.
+- Lane counts: 60% of segments lack them. A default of one lane per
+  direction, or a default by road type?
+- Tunnels: their routes, and their entry and exit points
+  (`scenario-and-data/`).
+- Bridges and freeways (Bay Bridge, US-101, I-280) carry through traffic.
+  Are they in scope, given that trips leaving or entering the city are not
+  modelled?

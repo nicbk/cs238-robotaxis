@@ -40,6 +40,12 @@ The options under discussion:
   with open questions.
 - [demand-model.md](./demand-model.md): how humans and their trips are
   generated over the day.
+- [road-network.md](./road-network.md): the SF road graph (OpenStreetMap),
+  signals and speed limits (SFMTA), with measured sizes and coverage.
+- [simulator-engine.md](./simulator-engine.md): UXsim measured on the SF
+  graph, the decision load, and the proposed batched design.
+- [evidence/](./evidence/README.md): scripts that produced the
+  measurements.
 - [vehicle-load-estimate.md](./vehicle-load-estimate.md): how many
   vehicles are on San Francisco roads at once, and what that implies for
   the cost of simulating each vehicle individually.

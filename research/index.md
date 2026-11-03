@@ -8,7 +8,8 @@ with linked sources, not from built-in knowledge (AGENTS.md, "Research over
 recall"). Categories are researched and decided incrementally.
 
 The project's goals are in [DESIGN.md](../high-level-research/DESIGN.md) and
-the proposal PDF beside it.
+the proposal PDF beside it. The course's requirements and rubric are in
+[course-requirements.md](./course-requirements.md).
 
 ## Project facts (stated by the author, 2026-11-03)
 
@@ -29,7 +30,7 @@ experiments.
 
 Status: **proposed by the agent (2026-11-03), awaiting the author's
 confirmation.** Started: `simulation/`, `agent-interface/`,
-`learning-methods/`.
+`learning-methods/`, `compute-infrastructure/`.
 
 - [simulation/index.md](./simulation/index.md): which simulator, at which
   level of detail (per vehicle or per road segment), and how a Python
@@ -45,6 +46,7 @@ confirmation.** Started: `simulation/`, `agent-interface/`,
   how training and evaluation scenarios are kept apart.
 - [learning-methods/index.md](./learning-methods/index.md): rewards, the
   scripted robotaxi policy, tree search, and the training schedule.
-- `compute-infrastructure/`: the compute budget and where jobs run.
+- [compute-infrastructure/index.md](./compute-infrastructure/index.md): the
+  compute budget (300 Colab Pro units), free compute, and the cost model.
 - `experiment-tracking/`, `coding-conventions/`, `testing-qa/`,
   `project-management-conventions/`, `licensing/`: engineering practice.
