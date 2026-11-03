@@ -27,6 +27,10 @@ Nothing here is built yet.
    each component is put in comparable units before weighting. Passenger
    travel time is divided by the trip's free-flow travel time, and the fare
    and the time-on-road cost are expressed in one shared unit.
+9. **Uniform exchange rate** (2026-11-03) inside the profit term, between
+   the fare and the time-on-road cost.
+10. **Unserved requests are charged** (2026-11-03): a robotaxi is charged
+    for requests it leaves unserved, as part of its time-on-road cost.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -40,16 +44,24 @@ Nothing here is built yet.
   them.
 - **Requests served** is counted per completed trip, so its scale is a
   count of trips.
+- **What "uniform" means across units.** The fare is in straight-line
+  distance and the cost is in time. Proposal: express the fare as time, the
+  straight-line distance divided by a fixed reference speed. Then one unit
+  of fare offsets one unit of robotaxi time on the road.
+- **How unserved requests are charged.** Proposal: at every step, each free
+  robotaxi on the road is charged for the open, unaccepted requests during
+  that step, added to its time-on-road cost.
 
 ## Open questions (nobody has decided)
 
-- **The exchange rate** inside the profit term: how much fare per unit of
-  straight-line distance, against how much cost per unit of robotaxi time
-  on the road.
-- **Travel time of passengers a robotaxi did not serve.** With per-robotaxi
-  rewards, a robotaxi is only charged for its own passengers' travel time.
-  Nothing charges it for a request it left unserved. The 20% requests-served
-  term partly covers this.
+- **Depot robotaxis and the unserved-request charge.** If the charge is
+  part of time *on the road*, a robotaxi idling in a depot escapes it. At
+  peak demand, a depot would then be a place to hide from open requests.
+  Should free robotaxis in depots also be charged?
+- **Which requests count for which robotaxi.** All open requests citywide
+  for every free robotaxi (matching what it observes), or only those near
+  it? Charging every robotaxi for every open request makes this term act
+  much like a shared fleet reward.
 - **Overlap between terms.** "Requests served" and the per-trip fare both
   reward completed trips. Are both needed?
 - **Cancellations.** Does the robotaxi objective penalise a passenger who

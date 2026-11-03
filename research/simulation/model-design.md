@@ -14,8 +14,7 @@ Related canonical statements:
 
 ## Stated by the author (2026-11-03)
 
-1. **Traffic model: road-segment queues** ("inclined to"; see
-   [index.md](./index.md) for the own-simulator decision).
+1. **Traffic model: road-segment queues** (confirmed 2026-11-03).
    Each road segment is a queue with a capacity and a travel time, not a
    per-vehicle driving simulation. Evidence:
    [vehicle-load-estimate.md](./vehicle-load-estimate.md).
