@@ -37,7 +37,6 @@ The options under discussion:
 - [model-design.md](./model-design.md): canonical statement of what the
   simulation models (policies, routing, depots, signals, human fallback),
   with open questions.
-
 - [vehicle-load-estimate.md](./vehicle-load-estimate.md): how many
   vehicles are on San Francisco roads at once, and what that implies for
   the cost of simulating each vehicle individually.
