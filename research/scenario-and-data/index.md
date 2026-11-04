@@ -9,7 +9,8 @@ to real data, and the fixed signal timing plans. Status: **research started
 ## Documents
 
 - [tunnel-layout.md](./tunnel-layout.md): tunnel routes, how a tunnel is
-  modelled, and its entry and exit points. *Proposal, awaiting the author.*
+  modelled, and its entry and exit points. *Corridor, speed, headway and
+  portals decided (2026-11-04); representation still proposed.*
 - Depots: not started.
 - Fleet size: not started.
 - Fitting the demand mixtures and the total demand rate: not started.

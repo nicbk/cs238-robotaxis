@@ -1,8 +1,9 @@
 # Tunnel layout
 
 Where the robotaxi-only tunnels run, how a tunnel is represented in the
-queue model, and where vehicles enter and leave it. Status: **proposal by
-the agent (2026-11-04), awaiting the author.** Nothing here is decided.
+queue model, and where vehicles enter and leave it. Status: **corridor, speed, headway
+and portal locations decided by the author (2026-11-04).** The tunnel
+representation and the remaining details are still proposals.
 
 Already decided elsewhere, and binding here:
 - tunnels are robotaxi-only ([../simulation/model-design.md](../simulation/model-design.md), item 7);
@@ -20,6 +21,28 @@ Already decided elsewhere, and binding here:
   says the tunnels and their entry and exit points are added by hand
   "along high traffic corridors", using Boring Company tunnels as the
   model of the technology.
+
+## Decided by the author (2026-11-04)
+
+1. **Start with one corridor, Geary Blvd / 19th Ave** ("yes, let's start
+   with geary/19th corridor"), inside the city limits. Proposal 1 below.
+   Not built yet.
+2. **Tunnel speed 35 mph, and vehicles 1–2 seconds apart as seen in
+   testing,** "to assume the ideal configuration". This replaces the
+   6-second safety-analysis headway of proposal 3. Not built yet.
+3. **The six portal locations of proposal 5 are accepted** ("seem
+   reasonable to me"): downtown Geary near Market/Kearny, Geary at Van
+   Ness, Geary at Masonic, Geary at Park Presidio, 19th Ave at Noriega,
+   and 19th Ave at Holloway. They are still to be snapped to graph
+   junctions. Not built yet.
+
+## Agent's interpretation of decision 2 (awaiting the author)
+
+- **Minimum headway 1.0 s**, the ideal end of the observed 1–2 s range,
+  which is 3,600 vehicles per hour per tunnel lane. At 35 mph (15.6 m/s),
+  1 s is a front-to-front spacing of about 15.6 m, or about 11 m of gap
+  behind a 4.7 m Model Y. The headway is a scenario parameter, so 2.0 s
+  (1,800 per hour) can be run as a sensitivity check.
 
 ## Evidence
 
@@ -92,7 +115,7 @@ third of one surface lane.
 
 ## Agent's proposals (awaiting the author's confirmation)
 
-1. **One corridor: Geary Blvd / 19th Ave**, inside the city limits (from
+1. *(Accepted as decision 1.)* **One corridor: Geary Blvd / 19th Ave**, inside the city limits (from
    downtown to the county line near 19th Ave and Junipero Serra Blvd),
    about 9 miles. Reasons: it is the city's own adopted subway corridor;
    its two intersections are the busiest that the CMP counts; and one
@@ -102,16 +125,15 @@ third of one surface lane.
 3. **Represented as ordinary queue segments** in the same graph, flagged
    robotaxi-only, with:
    - speed limit 35 mph (LVCC operating speed);
-   - capacity from a minimum headway, 6 s (600 vehicles per hour), the
-     LVCC safety-analysis figure. 1–2 s was observed, so this is
-     conservative.
+   - ~~capacity from a minimum headway, 6 s (600 vehicles per hour), the
+     LVCC safety-analysis figure.~~ Superseded by decision 2 (1–2 s).
    No signals in the tunnel.
 4. **Entry and exit points are portals**: a ramp segment in each
    direction between a surface junction and a tunnel node. A robotaxi
    enters by choosing the ramp as its turn at that surface junction. At a
    tunnel node, it chooses to continue or to take the exit ramp. This uses
    the junction-turn action already decided, with no new action type.
-5. **5–6 portals**, matching the SFCTA's 5–6 stations, about 1–2 miles
+5. *(Locations accepted as decision 3.)* **5–6 portals**, matching the SFCTA's 5–6 stations, about 1–2 miles
    apart. Candidate locations, to be snapped to graph junctions once the
    network is rebuilt: downtown (Geary near Market/Kearny), Geary at Van
    Ness, Geary at Masonic, Geary at Park Presidio (the turn south),
@@ -122,13 +144,13 @@ third of one surface lane.
 
 ## Open questions (nobody has decided)
 
-- The corridor (proposal 1), and whether to add others, for example Van
-  Ness Ave (US-101) or a north–south route east of Twin Peaks.
+- Whether to add corridors later, for example Van Ness Ave (US-101) or a
+  north–south route east of Twin Peaks (separate experiments).
 - Whether the tunnel crosses Golden Gate Park between Geary and 19th Ave,
   as the SFCTA corridor does (no surface road-for-road equivalent is
   needed, because the tunnel is its own segments).
-- The tunnel speed limit and minimum headway (35 mph and 6 s proposed).
-- The portal locations, their number, and the ramp length and speed.
+- The exact headway within 1–2 s (1.0 s proposed above).
+- The ramp length and speed.
 - Whether a portal is also a surface signal phase (a ramp joining a
   signalled intersection) or a free merge.
 - The surface saturation flow used for comparison is not yet sourced.
