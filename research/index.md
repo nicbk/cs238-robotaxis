@@ -20,11 +20,15 @@ the proposal PDF beside it. The course's requirements and rubric are in
 
 ## Time budget
 
-About four and a half weeks remain from 2026-11-03 to the final deadline,
-with the status update ten days out. Research is held to that budget: a topic is
-decided as soon as there is enough evidence to choose, topics the scope does
-not need are not opened, and most of the time is left for implementation and
-experiments.
+The author works at their own pace (2026-11-04), with no timeline beyond
+the course deadlines. A research topic is decided as soon as there is
+enough evidence to choose, and topics the scope does not need are not
+opened, so that most of the time goes to implementation and experiments.
+
+## Next steps
+
+See [next-steps.md](./next-steps.md) for the current state and what to do
+next.
 
 ## Categories
 
