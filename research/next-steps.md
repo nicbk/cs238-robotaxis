@@ -39,10 +39,9 @@ current step needs.
   [project management](./project-management-conventions/index.md) (work
   directly on `main`, no timeline beyond the course deadlines).
 - **Features planned (2026-11-04)** in [../features/index.md](../features/index.md):
-  six units, built in order. **The project skeleton and the road network
-  build are complete** (2026-11-04); the queue simulator is next, including
-  the stop-sign departure rules of
-  [scenario-and-data/stop-control.md](./scenario-and-data/stop-control.md).
+  six units, built in order. **The project skeleton, the road network build
+  and the queue simulator are complete** (2026-11-04); the demand sampler is
+  next.
 - `other-project/` can be deleted by the author at any time. Everything
   this project took from it is restated under `research/`.
 

@@ -77,9 +77,38 @@ into a mechanism. Each is a choice the code makes.
   until the segment has room. Vehicles that leave are removed at once.
 - **Ties** in arrival order within one step are broken by vehicle index.
 
+## Built and measured (2026-11-04)
+
+Implemented in `src/cs238_robotaxis/simulation/`; checks in
+`tests/simulation/` and `tests/city/`, results in the feature status.
+
+- **Agreement with UXsim 1.15.1** on the same roads (10 m/s, 7.5 m jam
+  spacing, 1,800 per hour per lane; UXsim's reaction time set to 1.25 s,
+  which gives that capacity):
+
+  | Scenario | UXsim | This simulator |
+  |---|---|---|
+  | 900 per hour on a one-lane road | 150.0 s, 150 trips | 152.0 s, 150 trips |
+  | 2,700 per hour into a 2-to-1-lane bottleneck | 300.8 s, 450 trips | 302.4 s, 450 trips |
+
+- **Speed on the full city, 4 CPUs:** about 6 ms per step with 3,600
+  vehicles on the network, and 10-20 ms per step with 30,000-145,000. A
+  simulated day is roughly 15-20 minutes at the expected loads; to be
+  measured properly in feature full-day-cpu-run.
+- **Gridlock under overload.** With 50 new cars per second each taking 60
+  random turns (about 145,000 cars on the network after an hour), almost
+  every car ends up queued and few leave: spillback loops lock the grid.
+  At 15 new cars per second (20 random turns each) traffic stays steady
+  (about 3,600 on the network). This is a known property of queue models
+  with storage; MATSim handles it with a "stuck time" after which a car at
+  the head of a queue is moved on regardless of room downstream.
+
 ## Open questions (nobody has decided)
 
 - The 60 s moving-average time constant for two-way stops, and the 45 degree
   phase-assignment threshold.
 - The tolerance for the agreement with UXsim (also open in
-  [../testing-qa/index.md](../testing-qa/index.md)).
+  [../testing-qa/index.md](../testing-qa/index.md)); 10% is used in the test
+  (agent's choice).
+- **Whether a stuck-time rule is needed.** To be decided with the author if
+  realistic demand gridlocks in the full-day run.

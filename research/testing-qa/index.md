@@ -44,4 +44,6 @@ How the simulator, policies, and pipelines are tested. Status: **accepted by the
 
 ## Open questions (nobody has decided)
 
-- The tolerance for agreement with UXsim.
+- The tolerance for agreement with UXsim. The test uses 10% (agent's
+  choice); measured agreement is within 1.5%
+  ([../simulation/queue-simulator.md](../simulation/queue-simulator.md)).

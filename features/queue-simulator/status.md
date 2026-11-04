@@ -1,6 +1,6 @@
 # Queue simulator: status
 
-**In progress (2026-11-04).**
+**Complete (2026-11-04).** Commit in the last log entry.
 
 ## Log
 
@@ -28,5 +28,11 @@
     from a green was spent during the red; and the first vehicle into an
     empty queue waited one saturation headway (about 2 s per junction) even
     on an empty network.
-- Still to do: a full-city run (speed, memory), and the agreement check with
-  UXsim on a small network.
+- 2026-11-04: agreement with UXsim 1.15.1 within 1.5% on mean travel time
+  and exactly on completed trips, below capacity and at a bottleneck (test
+  tolerance 10%). Full-city run: 10 simulated minutes at 15 new cars per
+  second conserve vehicles and respect storage, in 3.5 s of wall clock per
+  600 steps. Under heavy overload (50 per second, 60 random turns each) the
+  grid locks; recorded as an open question in
+  research/simulation/queue-simulator.md. 64 default-tier and 8 city-tier
+  tests pass. All acceptance criteria are met.
