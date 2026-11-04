@@ -8,6 +8,8 @@ review.** Nothing here is built yet.
 - [rewards.md](./rewards.md): what each policy is rewarded for.
 - [scripted-robotaxi-policy.md](./scripted-robotaxi-policy.md): the
   deterministic robotaxi policy used in the first phase.
+- [scripted-human-policy.md](./scripted-human-policy.md): the fixed
+  human policy used before training (accepted 2026-11-04).
 - [training-schedule.md](./training-schedule.md): the alternating
   training phases.
 

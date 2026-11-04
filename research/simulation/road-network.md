@@ -94,12 +94,22 @@ Avenue, Funston Avenue, and the Entrada Court loop. These are to be
 inspected when the network is built, and a test should assert that no
 vehicle traverses a one-way segment against its direction.
 
+## Decided by the author (2026-11-04)
+
+1. **One lane in each direction unless OSM gives a lane count** ("yes we
+   can default to one lane each way unless labeled"). Not built yet.
+2. **Freeways are excluded for now** ("we can exclude for now"). Not built
+   yet. *Agent's interpretation (awaiting the author):* drop OSM
+   `motorway` and `motorway_link` segments (US-101 north of the Central
+   Freeway, I-80 and the Bay Bridge approaches, I-280, the Central
+   Freeway). Surface streets that carry a highway number stay, because
+   they are city streets with signals: Van Ness Ave and Lombard St
+   (US-101) and 19th Ave (SR-1). The graph is then cut back to its largest
+   strongly connected part, and how many junctions that drops is measured
+   and reported.
+3. **Tunnels** are decided in
+   [../scenario-and-data/tunnel-layout.md](../scenario-and-data/tunnel-layout.md).
+
 ## Open questions (nobody has decided)
 
-- Lane counts: 60% of segments lack them. A default of one lane per
-  direction, or a default by road type?
-- Tunnels: their routes, and their entry and exit points
-  (`scenario-and-data/`).
-- Bridges and freeways (Bay Bridge, US-101, I-280) carry through traffic.
-  Are they in scope, given that trips leaving or entering the city are not
-  modelled?
+- None remaining from this document's original list.
