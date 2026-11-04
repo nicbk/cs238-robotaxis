@@ -33,7 +33,7 @@ What is measured in an evaluation day. Status: **decided by the author
   that question. Hour-by-hour results are shown as curves with intervals,
   without per-hour claims.
 
-## Agent's proposals (1–7 accepted 2026-11-04, with 3 changed by decision 2)
+## Agent's proposals (3 and 7 accepted 2026-11-04, 3 changed by decision 2; 1, 2 and 4–6 awaiting the author)
 
 1. **One record per trip.** Every human trip is logged: origin and
    destination (point and district), request time, how it was made
