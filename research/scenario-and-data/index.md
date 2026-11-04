@@ -11,8 +11,10 @@ to real data, and the fixed signal timing plans. Status: **research started
 - [tunnel-layout.md](./tunnel-layout.md): tunnel routes, how a tunnel is
   modelled, and its entry and exit points. *Corridor, speed, headway and
   portals decided (2026-11-04); representation still proposed.*
-- Depots: not started.
-- Fleet size: not started.
+- [depots.md](./depots.md): number, locations and capacity of depots.
+  *Proposal, awaiting the author.*
+- [fleet-size.md](./fleet-size.md): how many robotaxis, and what share of
+  trips they can serve. *Proposal, awaiting the author.*
 - Fitting the demand mixtures and the total demand rate: not started.
 - Fixed signal timing plans: not started.
 
