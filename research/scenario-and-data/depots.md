@@ -1,8 +1,24 @@
 # Depots
 
 How many depots there are, where they are, and what they hold. Status:
-**proposal by the agent (2026-11-04), awaiting the author.** Nothing here is
-decided.
+**number, option and start-of-day split decided by the author (2026-11-04);
+exact sites and capacity still open.**
+
+## Decided by the author (2026-11-04)
+
+1. **Six depots, option B** ("We can go with plan B for six total
+   depots"): the two real sites (201 Toland St, Bayview; 14th St, Mission)
+   plus four hypothetical sites spread over the city. Not built yet.
+2. **The fleet starts the day split across the depots** ("Yes we can start
+   with fleet split across depots"), in proportion to the first period's
+   demand nearest each depot (proposal 3). Not built yet.
+
+## Agent's interpretation of decision 1 (awaiting the author)
+
+- The four hypothetical depots are in the neighbourhoods given as examples
+  in option B: the Richmond, the Sunset, the Marina, and near the
+  Excelsior. The exact junctions are the agent's choice, to be made when
+  the network is rebuilt, and listed here for review.
 
 Binding context: all robotaxis start the day in depots; a robotaxi can
 travel to the nearest depot and idle there while still accepting
@@ -32,7 +48,7 @@ Idling in a depot does not count as time on the road
   search summaries). Real depots therefore sit on industrial land, which
   in SF is mostly in the east and southeast.
 
-## Agent's proposals (awaiting the author's confirmation)
+## Agent's proposals (2 and 3 accepted as decisions 1 and 2)
 
 1. **Unlimited capacity, no charging.** A depot is a junction where any
    number of robotaxis can idle. Charging is not modelled, consistent with
@@ -52,8 +68,9 @@ Idling in a depot does not count as time on the road
 
 ## Open questions (nobody has decided)
 
-- Option A or B, and if B, the exact sites (to be snapped to graph
-  junctions once the network is rebuilt).
+- **Proposal 1, unlimited capacity and no charging**, was not answered.
+  The agent will build it this way unless the author objects.
+- The exact sites (to be snapped to graph junctions once the network is
+  rebuilt).
 - Whether depot capacity matters (for example, a cap of a few hundred
   robotaxis, as at Toland St).
-- How the fleet is split between depots at the start of the day.

@@ -1,7 +1,13 @@
 # Fleet size
 
-How many robotaxis the scenario has. Status: **proposal by the agent
-(2026-11-04), awaiting the author.** Nothing here is decided.
+How many robotaxis the scenario has. Status: **decided by the author
+(2026-11-04).**
+
+## Decided by the author (2026-11-04)
+
+1. **Start with a fleet of 5,700 robotaxis** ("yes we can do 5700 fleet
+   size to start with"). Proposal 1 below. Fleet size is a scenario
+   parameter (proposal 2). Not built yet.
 
 Binding context: every human owns a car and prefers a robotaxi, and drives
 only if the robotaxi does not reach them in time
@@ -44,7 +50,7 @@ holds a robotaxi. Inputs:
 | 10,000 | about 13–17% |
 | 60,000–75,000 | all peak trips |
 
-## Agent's proposals (awaiting the author's confirmation)
+## Agent's proposals (proposal 1 accepted as decision 1)
 
 1. **Fleet of 5,700 robotaxis**, the measured ride-hail fleet on SF streets
    at the weekday peak. It is sourced, it is a fleet size San Francisco has
@@ -57,8 +63,8 @@ holds a robotaxi. Inputs:
 
 ## Open questions (nobody has decided)
 
-- The fleet size (proposal 1). The 2016 figure counts vehicles on the
-  street at the peak, not the total fleet.
+- The 2016 figure counts vehicles on the street at the peak, not the
+  total fleet. Whether a later experiment varies the fleet size.
 - The 5-minute pickup time is an assumption.
 - With every human preferring a robotaxi, demand far exceeds any realistic
   fleet, so most requests go unserved and those humans drive. This is the

@@ -1,9 +1,8 @@
 # Tunnel layout
 
 Where the robotaxi-only tunnels run, how a tunnel is represented in the
-queue model, and where vehicles enter and leave it. Status: **corridor, speed, headway
-and portal locations decided by the author (2026-11-04).** The tunnel
-representation and the remaining details are still proposals.
+queue model, and where vehicles enter and leave it. Status: **decided by the author
+(2026-11-04)**, except the ramp details listed under open questions.
 
 Already decided elsewhere, and binding here:
 - tunnels are robotaxi-only ([../simulation/model-design.md](../simulation/model-design.md), item 7);
@@ -35,14 +34,20 @@ Already decided elsewhere, and binding here:
    Ness, Geary at Masonic, Geary at Park Presidio, 19th Ave at Noriega,
    and 19th Ave at Holloway. They are still to be snapped to graph
    junctions. Not built yet.
-
-## Agent's interpretation of decision 2 (awaiting the author)
-
-- **Minimum headway 1.0 s**, the ideal end of the observed 1–2 s range,
-  which is 3,600 vehicles per hour per tunnel lane. At 35 mph (15.6 m/s),
-  1 s is a front-to-front spacing of about 15.6 m, or about 11 m of gap
-  behind a 4.7 m Model Y. The headway is a scenario parameter, so 2.0 s
-  (1,800 per hour) can be run as a sensitivity check.
+4. **Minimum headway 1.0 s** (agent's interpretation of decision 2,
+   confirmed by the author: "one second works"): 3,600 vehicles per hour per
+   tunnel lane. At 35 mph (15.6 m/s), 1 s is a front-to-front spacing of
+   about 15.6 m, or about 11 m of gap behind a 4.7 m Model Y. The headway
+   is a scenario parameter, so 2.0 s (1,800 per hour) can be run as a
+   separate sensitivity experiment. Not built yet.
+5. **Twin one-way tunnels, one lane in each direction** (proposal 2
+   confirmed). Not built yet.
+6. **Tunnels are ordinary robotaxi-only road segments with no traffic
+   lights** (proposal 3 confirmed). Not built yet.
+7. **Ramps are modelled as a turn at a junction** (proposal 4 confirmed).
+   Not built yet.
+8. **The downtown portion runs straight under Geary** (proposal 6
+   confirmed). Not built yet.
 
 ## Evidence
 
@@ -113,7 +118,7 @@ common traffic-engineering figure, not yet checked against a primary
 source here). On the 6-second assumption, one tunnel lane carries about a
 third of one surface lane.
 
-## Agent's proposals (awaiting the author's confirmation)
+## Agent's proposals (all accepted 2026-11-04, see decisions above)
 
 1. *(Accepted as decision 1.)* **One corridor: Geary Blvd / 19th Ave**, inside the city limits (from
    downtown to the county line near 19th Ave and Junipero Serra Blvd),
@@ -149,7 +154,6 @@ third of one surface lane.
 - Whether the tunnel crosses Golden Gate Park between Geary and 19th Ave,
   as the SFCTA corridor does (no surface road-for-road equivalent is
   needed, because the tunnel is its own segments).
-- The exact headway within 1–2 s (1.0 s proposed above).
 - The ramp length and speed.
 - Whether a portal is also a surface signal phase (a ramp joining a
   signalled intersection) or a free merge.
