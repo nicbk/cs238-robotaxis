@@ -46,7 +46,7 @@ appeared in this repository (from `git log`); use it as the access date.
 | SFMTA, mode-share survey with SF model totals, [download](https://sfmta.com/media/31192/download) | Earlier estimate of ~2M vehicle trips/day | Search summary (sfmta.com could not be fetched then) | — | [simulation/vehicle-load-estimate.md](./simulation/vehicle-load-estimate.md) | 2026-11-03 |
 | Caltrans, *Peak hour definitions: K and D factors*, [PDF](https://dot.ca.gov/-/media/dot-media/programs/traffic-operations/documents/census/peak-hour/f0017710-peak-hour-definitions-k-and-d-factors.pdf); [Wikipedia, K factor](https://en.wikipedia.org/wiki/K_factor_(traffic_engineering)) | Peak-hour share in the vehicle-load estimate | Search summary | — | [simulation/vehicle-load-estimate.md](./simulation/vehicle-load-estimate.md) | 2026-11-03 |
 | SF Examiner on TomTom 2023 rush-hour data, [article](https://www.sfexaminer.com/news/transit/san-francisco-rush-hour-traffic-was-among-us-worst-in-2023/article_534dcc2e-afec-11ee-a172-3779fa574951.html) | Trip duration in the vehicle-load estimate | Search summary | — | [simulation/vehicle-load-estimate.md](./simulation/vehicle-load-estimate.md) | 2026-11-03 |
-| SFCTA, SF travel analysis zones (981 TAZs) [shapefile](https://www.sfcta.org/sites/default/files/2019-06/TAZ981.zip) and ConnectSF district polygons [API](https://api.sfcta.org/api/csf_dist15) | Geometry for the ride-hail zones and the 12 districts; found, to be used in the fit | Original (downloaded, not yet used) | Not stated | [evidence/](./scenario-and-data/evidence/README.md) | 2026-11-04 |
+| SFCTA, SF travel analysis zones (981 TAZs) [shapefile](https://www.sfcta.org/sites/default/files/2019-06/TAZ981.zip) and ConnectSF district polygons [API](https://api.sfcta.org/api/csf_dist15) | Geometry for the ride-hail zones and the 12 districts; found, to be used in the fit | Original (downloaded, not yet used) | Not stated | [evidence/](./scenario-and-data/evidence/README.md), [evaluation/metrics.md](./evaluation/metrics.md) | 2026-11-04 |
 | U.S. Census Bureau, LEHD LODES 8.4, [directory](https://lehd.ces.census.gov/data/lodes/LODES8/) | Home-to-work flows; found, not used yet | Original (file listing only) | U.S. government data | [demand-fit.md](./scenario-and-data/demand-fit.md) | 2026-11-04 |
 
 ## Traffic signals
@@ -95,6 +95,16 @@ here.
 | TU Berlin VSP: [computing speed](https://svn.vsp.tu-berlin.de/repos/public-svn/publications/kn-old/book/html/node66.html), [mixed traffic working paper](https://svn.vsp.tu-berlin.de/repos/public-svn/publications/vspwp/2015/15-15/2016-02-25_mixedTrafficHoles_submitted_tgf.pdf), [Bischoff & Maciejewski](https://svn.vsp.tu-berlin.de/repos/public-svn/publications/vspwp/2016/16-04/ANT_submitted_Bischoff_Maciejewski.pdf) | Simulation speed, model options | See citing docs | [simulation/](./simulation/index.md) | 2026-11-03 |
 | SUMO, Blokpoel 2014 presentation, [PDF](https://eclipse.dev/sumo/documents/2014/Presentation_Interface%20between%20proprietary%20controllers%20and%20SUMO_RobbinBlokpoel.pdf); METS-R [performance notes](https://umnilab.github.io/METS-R_doc/performance.html) | Per-vehicle simulation speed | Search summary | [simulation/vehicle-load-estimate.md](./simulation/vehicle-load-estimate.md) | 2026-11-03 |
 | DeepMind mctx, [code](https://github.com/google-deepmind/mctx) | Tree search library option | See citing doc | [simulation/simulator-engine.md](./simulation/simulator-engine.md) | 2026-11-03 |
+
+## Evaluation and statistics
+
+| Source | Used for | Read | Cited in | First recorded |
+|---|---|---|---|---|
+| Henderson, P. et al., "Deep Reinforcement Learning that Matters", AAAI 2018, [arXiv:1709.06560](https://arxiv.org/pdf/1709.06560) | Seed variance in deep RL | Search summary | [evaluation/days-seeds-and-statistics.md](./evaluation/days-seeds-and-statistics.md) | 2026-11-04 |
+| Colas, C. et al., "How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments", 2018, [arXiv:1806.08295](https://arxiv.org/abs/1806.08295) | Number of seeds | Search summary | same | 2026-11-04 |
+| Agarwal, R. et al., "Deep Reinforcement Learning at the Edge of the Statistical Precipice", NeurIPS 2021, [arXiv:2108.13264](https://arxiv.org/abs/2108.13264); `rliable` library | Stratified bootstrap intervals with 3–10 runs | Abstract and library docs | same | 2026-11-04 |
+| Georgia Tech ISyE 6644, "Comparing Systems" module, [PDF](https://www2.isye.gatech.edu/~sman/courses/6644/Module10-ComparingSystems-201128.pdf); [Wikipedia, Variance reduction](https://en.wikipedia.org/wiki/Variance_reduction) | Common random numbers, paired intervals | Search summary | same | 2026-11-04 |
+| SFCTA, CMP 2025 per-segment speeds, [AM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-1_CMP_Segments_Average_Speeds_AM_Peak.csv), [PM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-2_CMP_Segments_Average_Speeds_PM_Peak.csv) | Reference check of simulated speeds | Link found in the report; files not yet downloaded | [evaluation/metrics.md](./evaluation/metrics.md) | 2026-11-04 |
 
 ## Compute and tooling
 

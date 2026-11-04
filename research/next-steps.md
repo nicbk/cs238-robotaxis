@@ -63,7 +63,8 @@ sessions, so the BBBike extract is used.
    - fitting the per-period origin and destination mixtures (and the total
      demand rate) to real data;
    - fixed signal timing plans.
-2. **Research `evaluation/`:** metrics (for example, average travel times
+2. **Research [`evaluation/`](./evaluation/index.md)** (proposed
+   2026-11-04, awaiting the author): metrics (for example, average travel times
    on popular routes by time of day), seeds, and keeping training and
    evaluation days apart.
 3. **First feature: the simulator core.** Plan it under `features/` per the

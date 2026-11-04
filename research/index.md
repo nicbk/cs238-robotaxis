@@ -59,8 +59,9 @@ decided and what is still a proposal.
   routes and their entry and exit points, depots, fleet size, and fitting
   the demand mixtures to data. *Started (2026-11-04); tunnel layout
   proposed.*
-- `evaluation/`: metrics (route travel times by time of day), seeds, and
-  keeping training and evaluation days apart. *Not started.*
+- [evaluation/index.md](./evaluation/index.md): metrics (route travel
+  times by time of day), comparisons, seeds, and keeping training and
+  evaluation days apart. *Proposed (2026-11-04), awaiting the author.*
 
 ### Infrastructure and engineering practice
 
