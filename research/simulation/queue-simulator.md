@@ -1,0 +1,85 @@
+# Queue simulator design
+
+Canonical statement of how the queue simulator moves vehicles. It builds on
+[model-design.md](./model-design.md) (road-segment queues, per-movement
+queues, policies acting at junctions),
+[../scenario-and-data/signal-timing.md](../scenario-and-data/signal-timing.md)
+and [../scenario-and-data/stop-control.md](../scenario-and-data/stop-control.md).
+Built in feature [queue-simulator](../../features/queue-simulator/status.md).
+
+## Decided by the author (2026-11-04: "yes" to the agent's recommendations)
+
+1. **Travel, then queue, with storage.** A vehicle entering a segment
+   travels its length at the speed limit, then joins the queue of its turn
+   at the far end. A segment holds at most its storage: 7.5 m of segment per
+   vehicle per lane. A full segment admits no one, so queues spill back
+   upstream across junctions.
+2. **Turn queues share the lanes.** Each segment has one queue per exit
+   movement. The segment's discharge capacity is shared among its movements
+   in proportion to how many vehicles each has waiting.
+3. **U-turns only at dead ends.** A U-turn movement is allowed only where
+   it is the junction's only exit.
+4. **Tunnel merges:** where an entry ramp joins a tunnel, vehicles already
+   in the tunnel go first; ramp vehicles take what capacity is left, within
+   the tunnel's 1 s headway (3,600 vehicles per hour).
+5. **1-second time step.**
+
+## Agent's interpretations (awaiting the author)
+
+How the decisions above and the decided signal and stop rules are turned
+into a mechanism. Each is a choice the code makes.
+
+- **When a policy decides.** A vehicle chooses its exit movement when it
+  reaches the end of its segment (its free travel time has elapsed), then
+  joins that movement's queue. It can instead choose to leave the network
+  there (arrival at its destination). An illegal choice (a movement from
+  another segment, a robotaxi-only segment for a private car, or a U-turn
+  that is not at a dead end) raises an error instead of being corrected
+  silently.
+- **Discharge rates.** Surface segments: 1,800 vehicles per hour per lane
+  (0.5 per second per lane). Tunnel segments and ramps: one vehicle per
+  headway (1 per second). A movement's rate accumulates as a fractional
+  credit each step while it has vehicles waiting; whole credits are spent on
+  departures, and the credit resets when the queue empties, so capacity is
+  never banked.
+- **Signals.** Each signal's incoming approaches are split into two phases
+  by direction: the approaches within 45 degrees of the axis of its widest
+  approach form phase A, the rest phase B. Phase durations sum to the 60 s
+  cycle and split in proportion to each phase's widest approach (lanes),
+  clipped so each lies in 24–36 s. The last 4 s of each phase is lost time
+  (yellow, all-red, start-up), so effective green is duration minus 4 s
+  (20–32 s; the decided 22–36 s range was read as the displayed green).
+  At a portal junction, the corridor phase gets 10 s more and the cross
+  phase 10 s less, the cross phase keeping at least 20 s. A phase with no
+  approaches (for example a pedestrian-only phase at a mid-block signal) is
+  red for every vehicle. Offsets are uniform in [0, 60) s per signal, drawn
+  from the scenario seed's own `signal_offsets` generator. Left turns are
+  permitted in their phase with no reduction for opposing traffic.
+- **All-way stops.** A junction serves one vehicle at a time. When it is
+  free, the occupied approach served longest ago goes next, and its
+  earliest-arrived vehicle departs. The junction is then busy for 3.9, 4.7,
+  5.8 or 7.0 s when 1, 2, 3 or 4+ approaches are occupied.
+- **Two-way stops.** Major approaches discharge as uncontrolled. A minor
+  approach's movement discharges at the gap-acceptance capacity
+  c = v·e^(−v·t_c/3600) / (1 − e^(−v·t_f/3600)) vehicles per hour, where
+  v is the junction's major-street discharge rate (an exponential moving
+  average with a 60 s time constant) and (t_c, t_f) is (7.1, 3.5) s for a
+  left turn, (6.5, 4.0) s straight and (6.2, 3.3) s right. With no major
+  traffic, c = 3,600 / t_f. All major traffic counts as conflicting.
+- **Who goes first into a full segment.** When the movements feeding a
+  segment want more than its free storage and entry capacity, tunnel
+  through traffic goes first (decision 4), then the others in an order that
+  rotates by one movement each step, so no movement is always last. The
+  order is stated, not left to array layout (AGENTS.md, "An order you did
+  not choose").
+- **New vehicles** enter at the start of a given segment through an entry
+  buffer outside the network: they wait there, first come first served,
+  until the segment has room. Vehicles that leave are removed at once.
+- **Ties** in arrival order within one step are broken by vehicle index.
+
+## Open questions (nobody has decided)
+
+- The 60 s moving-average time constant for two-way stops, and the 45 degree
+  phase-assignment threshold.
+- The tolerance for the agreement with UXsim (also open in
+  [../testing-qa/index.md](../testing-qa/index.md)).

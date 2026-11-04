@@ -1,0 +1,477 @@
+"""The batched road-segment queue simulator.
+
+Design: research/simulation/queue-simulator.md. One `step()` advances every
+vehicle by one time step, in this fixed order:
+
+1. **Decisions.** Vehicles whose free travel time has elapsed reach the
+   junction at the end of their segment. The policy chooses a movement for
+   all of them at once (or `EXIT`); they join that movement's queue.
+2. **Discharge.** Each movement's capacity this step is set by its segment's
+   lanes, the share of the segment's waiting vehicles that are on it, and
+   the junction's control (signal phase, two-way stop gap acceptance,
+   all-way stop turn-taking). Departures are limited by the space left on
+   each downstream segment, which is granted in a stated priority order.
+   Departing vehicles start travelling on their next segment.
+3. **Entry.** Vehicles waiting in the entry buffer join their segment if
+   there is room, first come first served.
+
+Vehicles live in "slots" of preallocated tensors; a slot is reused after its
+vehicle leaves. `vehicle_uid` stays unique for the whole run.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import IntEnum
+
+import torch
+from jaxtyping import Int
+from torch import Tensor
+
+from cs238_robotaxis.network.road_network import JunctionControl, RoadNetwork
+from cs238_robotaxis.simulation.config import SimulationConfig
+from cs238_robotaxis.simulation.grouping import (
+    allocate_in_priority_order,
+    rank_within_groups,
+)
+from cs238_robotaxis.simulation.network_tensors import NetworkTensors
+from cs238_robotaxis.simulation.policy import EXIT, TurnPolicy
+from cs238_robotaxis.simulation.signal_plans import SignalPlans, build_signal_plans
+from cs238_robotaxis.simulation.stops import (
+    all_way_headway_s,
+    gap_acceptance_capacity_per_s,
+    two_way_headways,
+)
+
+_NEVER = -1.0e18
+_LARGE = 2**62
+
+
+class VehicleKind(IntEnum):
+    """Who is driving."""
+
+    CAR = 0  # a human's private car
+    ROBOTAXI = 1
+
+
+class VehicleState(IntEnum):
+    """Where a vehicle slot is in its life."""
+
+    FREE = 0  # unused slot
+    ENTERING = 1  # in the entry buffer of `vehicle_segment`, not yet on it
+    TRAVELLING = 2  # on `vehicle_segment`, before its end
+    QUEUED = 3  # at the end of `vehicle_segment`, in `vehicle_movement`'s queue
+
+
+class IllegalMoveError(ValueError):
+    """A policy chose a movement the vehicle may not take."""
+
+
+@dataclass(frozen=True)
+class StepResult:
+    """What happened in one step."""
+
+    time_s: float  # the time at the start of the step
+    exited_uid: Int[Tensor, " e"]  # vehicles that left the network
+    decided: int  # vehicles that reached a junction
+    discharged: int  # vehicles that moved onto their next segment
+    entered: int  # vehicles admitted from the entry buffer
+
+
+class QueueSimulator:
+    """Holds the state of all vehicles and advances it step by step."""
+
+    def __init__(
+        self,
+        network: RoadNetwork,
+        config: SimulationConfig | None = None,
+        initial_capacity: int = 1024,
+    ) -> None:
+        """Set up an empty network at time 0."""
+        self.config = config or SimulationConfig()
+        self.net = NetworkTensors.from_network(network, self.config)
+        self.signals: SignalPlans = build_signal_plans(network, self.net, self.config)
+        self._critical_s, self._follow_up_s = two_way_headways(
+            self.net.movement_turn, self.config
+        )
+        self.time_s = 0.0
+        self.step_index = 0
+
+        n = initial_capacity
+        self.vehicle_state = torch.zeros(n, dtype=torch.int64)
+        self.vehicle_kind = torch.zeros(n, dtype=torch.int64)
+        self.vehicle_segment = torch.full((n,), -1, dtype=torch.int64)
+        self.vehicle_movement = torch.full((n,), -1, dtype=torch.int64)
+        self.vehicle_order = torch.zeros(n, dtype=torch.int64)
+        self.vehicle_ready_s = torch.zeros(n, dtype=torch.float64)
+        self.vehicle_entered_s = torch.zeros(n, dtype=torch.float64)
+        self.vehicle_uid = torch.full((n,), -1, dtype=torch.int64)
+
+        net = self.net
+        self._movement_credit = torch.zeros(net.num_movements, dtype=torch.float64)
+        self._entry_credit = torch.zeros(net.num_segments, dtype=torch.float64)
+        self._busy_until_s = torch.full(
+            (net.num_junctions,), _NEVER, dtype=torch.float64
+        )
+        self._last_served_s = torch.full(
+            (net.num_segments,), _NEVER, dtype=torch.float64
+        )
+        self._major_flow_veh_per_h = torch.zeros(net.num_junctions, dtype=torch.float64)
+        self._last_departure_s = torch.full(
+            (net.num_segments,), _NEVER, dtype=torch.float64
+        )
+        self._last_entry_s = torch.full(
+            (net.num_segments,), _NEVER, dtype=torch.float64
+        )
+
+        # Static masks per movement for the junction rules.
+        from_seg = net.movement_from
+        junction = net.segment_to[from_seg]
+        control = net.junction_control[junction]
+        stopped = net.segment_stop[from_seg]
+        self._movement_junction = junction
+        self._movement_signalled = self.signals.segment_signal[from_seg] >= 0
+        self._movement_two_way_minor = (
+            control == int(JunctionControl.TWO_WAY_STOP)
+        ) & stopped
+        self._movement_two_way_major = (
+            control == int(JunctionControl.TWO_WAY_STOP)
+        ) & ~stopped
+        self._movement_all_way = (
+            control == int(JunctionControl.ALL_WAY_STOP)
+        ) & stopped
+        self._segment_all_way = (
+            net.junction_control[net.segment_to] == int(JunctionControl.ALL_WAY_STOP)
+        ) & net.segment_stop
+
+        self._next_order = 0
+        self._next_uid = 0
+        self.total_added = 0
+        self.total_exited = 0
+
+    # ----------------------------------------------------------------- vehicles
+
+    def add_vehicles(
+        self, segments: Int[Tensor, " n"], kinds: Int[Tensor, " n"]
+    ) -> Int[Tensor, " n"]:
+        """Put new vehicles in the entry buffer of `segments`; return their slots.
+
+        They join the segment at its start, first come first served, once it
+        has room (in step 3 of the next `step()`).
+
+        Raises:
+            IllegalMoveError: if a private car is placed on a robotaxi-only
+                segment.
+        """
+        segments = segments.to(torch.int64)
+        kinds = kinds.to(torch.int64)
+        car_on_robotaxi_only = self.net.segment_robotaxi_only[segments] & (
+            kinds != int(VehicleKind.ROBOTAXI)
+        )
+        if bool(car_on_robotaxi_only.any()):
+            raise IllegalMoveError("private cars cannot enter tunnels or ramps")
+        slots = self._allocate_slots(len(segments))
+        count = len(slots)
+        self.vehicle_state[slots] = int(VehicleState.ENTERING)
+        self.vehicle_kind[slots] = kinds
+        self.vehicle_segment[slots] = segments
+        self.vehicle_movement[slots] = -1
+        self.vehicle_order[slots] = torch.arange(
+            self._next_order, self._next_order + count
+        )
+        self.vehicle_uid[slots] = torch.arange(self._next_uid, self._next_uid + count)
+        self._next_order += count
+        self._next_uid += count
+        self.total_added += count
+        return slots
+
+    def count(self, state: VehicleState) -> int:
+        """Number of vehicles in `state`."""
+        return int(torch.count_nonzero(self.vehicle_state == int(state)))
+
+    # --------------------------------------------------------------------- step
+
+    def step(self, policy: TurnPolicy) -> StepResult:
+        """Advance one time step. See the module docstring for the order."""
+        t = self.time_s
+        exited_uid, decided = self._decide(policy, t)
+        discharged = self._discharge(t)
+        entered = self._enter(t)
+        self.time_s = t + self.config.step_s
+        self.step_index += 1
+        return StepResult(t, exited_uid, decided, discharged, entered)
+
+    def _decide(self, policy: TurnPolicy, t: float) -> tuple[Tensor, int]:
+        state = self.vehicle_state
+        arrived = torch.nonzero(
+            (state == int(VehicleState.TRAVELLING)) & (self.vehicle_ready_s <= t)
+        ).flatten()
+        if len(arrived) == 0:
+            return torch.zeros(0, dtype=torch.int64), 0
+        # Order of arrival this step: by arrival time, ties by slot.
+        arrived = arrived[torch.argsort(self.vehicle_ready_s[arrived], stable=True)]
+        moves = policy.decide(self, arrived).to(torch.int64)
+        if moves.shape != arrived.shape:
+            raise IllegalMoveError(
+                f"policy returned {moves.shape} moves for {arrived.shape} vehicles"
+            )
+
+        leaving = moves == EXIT
+        staying = ~leaving
+        self._validate(arrived[staying], moves[staying])
+
+        exited_slots = arrived[leaving]
+        exited_uid = self.vehicle_uid[exited_slots].clone()
+        self._free(exited_slots)
+        self.total_exited += len(exited_slots)
+
+        joining = arrived[staying]
+        self.vehicle_state[joining] = int(VehicleState.QUEUED)
+        self.vehicle_movement[joining] = moves[staying]
+        self.vehicle_order[joining] = torch.arange(
+            self._next_order, self._next_order + len(joining)
+        )
+        self._next_order += len(joining)
+        return exited_uid, len(arrived)
+
+    def _validate(self, slots: Tensor, moves: Tensor) -> None:
+        net = self.net
+        if bool(((moves < 0) | (moves >= net.num_movements)).any()):
+            raise IllegalMoveError("movement index out of range")
+        wrong_segment = net.movement_from[moves] != self.vehicle_segment[slots]
+        if bool(wrong_segment.any()):
+            raise IllegalMoveError("movement does not start on the vehicle's segment")
+        if bool((~net.movement_legal[moves]).any()):
+            raise IllegalMoveError("U-turns are only allowed at dead ends")
+        car_into_tunnel = net.segment_robotaxi_only[net.movement_to[moves]] & (
+            self.vehicle_kind[slots] != int(VehicleKind.ROBOTAXI)
+        )
+        if bool(car_into_tunnel.any()):
+            raise IllegalMoveError("private cars cannot enter tunnels or ramps")
+
+    def _discharge(self, t: float) -> int:
+        net = self.net
+        dt = self.config.step_s
+        queued = torch.nonzero(self.vehicle_state == int(VehicleState.QUEUED)).flatten()
+        queued_movement = self.vehicle_movement[queued]
+        from_seg = net.movement_from
+        waiting = torch.bincount(queued_movement, minlength=net.num_movements)
+        waiting_on_segment = torch.bincount(
+            from_seg[queued_movement], minlength=net.num_segments
+        )
+
+        # Capacity per movement this step.
+        share = waiting.to(torch.float64) / torch.clamp(
+            waiting_on_segment[from_seg], min=1
+        )
+        rate = net.segment_rate_per_s[from_seg] * share
+        green = self.signals.green(t)[from_seg]
+        rate = torch.where(
+            self._movement_signalled & ~green, torch.zeros_like(rate), rate
+        )
+        gap_rate = gap_acceptance_capacity_per_s(
+            self._major_flow_veh_per_h[self._movement_junction],
+            self._critical_s,
+            self._follow_up_s,
+        )
+        rate = torch.where(
+            self._movement_two_way_minor, torch.minimum(rate, gap_rate), rate
+        )
+        rate = torch.where(self._movement_all_way, torch.zeros_like(rate), rate)
+        # Credit accrues only while the movement may move: a red light or an
+        # empty queue resets it, so capacity is never carried into a red. A
+        # queue that starts (credit 0) gets the capacity built up since its
+        # segment's last departure, at most one vehicle: a lone vehicle at a
+        # free stop line goes at once, while steady arrivals are still held
+        # to the segment's rate.
+        accruing = (waiting > 0) & (rate > 0)
+        since_last = t - self._last_departure_s[from_seg]
+        starting = torch.clamp(since_last * rate, max=1.0)
+        grown = torch.where(
+            self._movement_credit > 0, self._movement_credit + rate * dt, starting
+        )
+        credit = torch.where(accruing, grown, torch.zeros_like(rate))
+        want = torch.minimum(torch.floor(credit).to(torch.int64), waiting)
+
+        # All-way stops: one departure per free junction, approaches in turn.
+        chosen_segment, headway = self._all_way_choice(t, queued, waiting_on_segment)
+        if len(chosen_segment) > 0:
+            head_order = torch.full((net.num_segments,), _LARGE, dtype=torch.int64)
+            head_order.scatter_reduce_(
+                0,
+                self.vehicle_segment[queued],
+                self.vehicle_order[queued],
+                reduce="amin",
+            )
+            is_head = (
+                self.vehicle_order[queued] == head_order[self.vehicle_segment[queued]]
+            )
+            chosen_mask = torch.zeros(net.num_segments, dtype=torch.bool)
+            chosen_mask[chosen_segment] = True
+            heads = queued[is_head & chosen_mask[self.vehicle_segment[queued]]]
+            want = want.clone()
+            want[self.vehicle_movement[heads]] += 1
+
+        # Room downstream, granted tunnel-through first, then in rotating order.
+        items = torch.nonzero(want > 0).flatten()
+        if len(items) == 0:
+            self._movement_credit = credit
+            self._entry_credit.zero_()
+            self._update_major_flow(torch.zeros(net.num_movements, dtype=torch.int64))
+            return 0
+        target = net.movement_to[items]
+        on_network = (self.vehicle_state == int(VehicleState.TRAVELLING)) | (
+            self.vehicle_state == int(VehicleState.QUEUED)
+        )
+        occupancy = torch.bincount(
+            self.vehicle_segment[on_network], minlength=net.num_segments
+        )
+        space = torch.clamp(net.segment_storage - occupancy, min=0)
+        demand_on_target = torch.zeros(net.num_segments, dtype=torch.int64)
+        demand_on_target.index_add_(0, target, want[items])
+        # Entry capacity works like discharge credit (see above), with the
+        # time since the segment last admitted a vehicle.
+        entry_start = torch.clamp(
+            (t - self._last_entry_s) * net.segment_rate_per_s, max=1.0
+        )
+        entry_grown = torch.where(
+            self._entry_credit > 0,
+            self._entry_credit + net.segment_rate_per_s * dt,
+            entry_start,
+        )
+        entry_credit = torch.where(
+            demand_on_target > 0, entry_grown, torch.zeros_like(self._entry_credit)
+        )
+        capacity = torch.minimum(space, torch.floor(entry_credit).to(torch.int64))
+        rotation = torch.remainder(items + self.step_index, net.num_movements)
+        tunnel_first = torch.where(net.movement_tunnel_through[items], 0, 1)
+        priority = tunnel_first * net.num_movements + rotation
+        granted_items = allocate_in_priority_order(
+            target, priority, want[items], capacity
+        )
+        granted = torch.zeros(net.num_movements, dtype=torch.int64)
+        granted[items] = granted_items
+
+        # Move the earliest-queued vehicles of each movement.
+        rank = rank_within_groups(queued_movement, self.vehicle_order[queued])
+        moving = queued[rank < granted[queued_movement]]
+        new_segment = net.movement_to[self.vehicle_movement[moving]]
+        self.vehicle_segment[moving] = new_segment
+        self.vehicle_movement[moving] = -1
+        self.vehicle_state[moving] = int(VehicleState.TRAVELLING)
+        self.vehicle_entered_s[moving] = t
+        self.vehicle_ready_s[moving] = t + net.segment_travel_time_s[new_segment]
+
+        self._movement_credit = torch.clamp(credit - granted, min=0.0)
+        departed_from = net.movement_from[torch.nonzero(granted).flatten()]
+        self._last_departure_s[departed_from] = t
+        self._last_entry_s[target[granted_items > 0]] = t
+        used = torch.zeros(net.num_segments, dtype=torch.float64)
+        used.index_add_(0, target, granted_items.to(torch.float64))
+        self._entry_credit = torch.clamp(entry_credit - used, min=0.0)
+
+        if len(chosen_segment) > 0:
+            moved_from = torch.zeros(net.num_segments, dtype=torch.bool)
+            moved_from[net.movement_from[torch.nonzero(granted).flatten()]] = True
+            done = chosen_segment[moved_from[chosen_segment]]
+            junction = net.segment_to[done]
+            self._busy_until_s[junction] = t + headway[moved_from[chosen_segment]]
+            self._last_served_s[done] = t
+        self._update_major_flow(granted)
+        return len(moving)
+
+    def _all_way_choice(
+        self, t: float, queued: Tensor, waiting_on_segment: Tensor
+    ) -> tuple[Tensor, Tensor]:
+        """Segment to serve at each free all-way stop, and the headway it costs.
+
+        Among a free junction's occupied approaches, the one served longest
+        ago goes next (ties: lowest segment index).
+        """
+        net = self.net
+        del queued
+        eligible = self._segment_all_way & (waiting_on_segment > 0)
+        junction = net.segment_to
+        free = self._busy_until_s <= t
+        eligible = eligible & free[junction]
+        candidates = torch.nonzero(eligible).flatten()
+        if len(candidates) == 0:
+            empty = torch.zeros(0, dtype=torch.int64)
+            return empty, torch.zeros(0, dtype=torch.float64)
+        cj = junction[candidates]
+        occupied = torch.bincount(cj, minlength=net.num_junctions)
+        oldest = torch.full((net.num_junctions,), float("inf"), dtype=torch.float64)
+        oldest.scatter_reduce_(0, cj, self._last_served_s[candidates], reduce="amin")
+        is_oldest = self._last_served_s[candidates] == oldest[cj]
+        first = torch.full((net.num_junctions,), _LARGE, dtype=torch.int64)
+        first.scatter_reduce_(0, cj[is_oldest], candidates[is_oldest], reduce="amin")
+        chosen = candidates[is_oldest & (candidates == first[cj])]
+        headway = all_way_headway_s(occupied[junction[chosen]], self.config)
+        return chosen, headway
+
+    def _update_major_flow(self, granted: Tensor) -> None:
+        """Moving average of major-street discharges at two-way stops (veh/h)."""
+        major = torch.zeros(self.net.num_junctions, dtype=torch.float64)
+        mask = self._movement_two_way_major
+        major.index_add_(
+            0, self._movement_junction[mask], granted[mask].to(torch.float64)
+        )
+        rate = major / self.config.step_s * 3600.0
+        alpha = self.config.step_s / self.config.major_flow_time_constant_s
+        self._major_flow_veh_per_h += alpha * (rate - self._major_flow_veh_per_h)
+
+    def _enter(self, t: float) -> int:
+        net = self.net
+        entering = torch.nonzero(
+            self.vehicle_state == int(VehicleState.ENTERING)
+        ).flatten()
+        if len(entering) == 0:
+            return 0
+        on_network = (self.vehicle_state == int(VehicleState.TRAVELLING)) | (
+            self.vehicle_state == int(VehicleState.QUEUED)
+        )
+        occupancy = torch.bincount(
+            self.vehicle_segment[on_network], minlength=net.num_segments
+        )
+        space = torch.clamp(net.segment_storage - occupancy, min=0)
+        segment = self.vehicle_segment[entering]
+        rank = rank_within_groups(segment, self.vehicle_order[entering])
+        admitted = entering[rank < space[segment]]
+        self.vehicle_state[admitted] = int(VehicleState.TRAVELLING)
+        self.vehicle_entered_s[admitted] = t
+        self.vehicle_ready_s[admitted] = (
+            t + net.segment_travel_time_s[self.vehicle_segment[admitted]]
+        )
+        return len(admitted)
+
+    # -------------------------------------------------------------------- slots
+
+    def _allocate_slots(self, count: int) -> Tensor:
+        free = torch.nonzero(self.vehicle_state == int(VehicleState.FREE)).flatten()
+        if len(free) < count:
+            self._grow(
+                max(2 * len(self.vehicle_state), len(self.vehicle_state) + count)
+            )
+            free = torch.nonzero(self.vehicle_state == int(VehicleState.FREE)).flatten()
+        return free[:count]
+
+    def _grow(self, capacity: int) -> None:
+        extra = capacity - len(self.vehicle_state)
+
+        def extend(tensor: Tensor, fill: float) -> Tensor:
+            return torch.cat([tensor, torch.full((extra,), fill, dtype=tensor.dtype)])
+
+        self.vehicle_state = extend(self.vehicle_state, int(VehicleState.FREE))
+        self.vehicle_kind = extend(self.vehicle_kind, 0)
+        self.vehicle_segment = extend(self.vehicle_segment, -1)
+        self.vehicle_movement = extend(self.vehicle_movement, -1)
+        self.vehicle_order = extend(self.vehicle_order, 0)
+        self.vehicle_ready_s = extend(self.vehicle_ready_s, 0.0)
+        self.vehicle_entered_s = extend(self.vehicle_entered_s, 0.0)
+        self.vehicle_uid = extend(self.vehicle_uid, -1)
+
+    def _free(self, slots: Tensor) -> None:
+        self.vehicle_state[slots] = int(VehicleState.FREE)
+        self.vehicle_segment[slots] = -1
+        self.vehicle_movement[slots] = -1
+        self.vehicle_uid[slots] = -1

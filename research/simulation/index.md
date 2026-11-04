@@ -49,3 +49,6 @@ The options under discussion:
 - [vehicle-load-estimate.md](./vehicle-load-estimate.md): how many
   vehicles are on San Francisco roads at once, and what that implies for
   the cost of simulating each vehicle individually.
+
+- [queue-simulator.md](./queue-simulator.md): how the queue simulator moves
+  vehicles (decided 2026-11-04; implementation choices awaiting review).
