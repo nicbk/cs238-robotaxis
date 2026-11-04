@@ -1,0 +1,134 @@
+# Tunnel layout
+
+Where the robotaxi-only tunnels run, how a tunnel is represented in the
+queue model, and where vehicles enter and leave it. Status: **proposal by
+the agent (2026-11-04), awaiting the author.** Nothing here is decided.
+
+Already decided elsewhere, and binding here:
+- tunnels are robotaxi-only ([../simulation/model-design.md](../simulation/model-design.md), item 7);
+- the robotaxi policy decides tunnel use as a turn at a junction (same
+  document, item 10);
+- every training phase uses the same tunnel layout, and the comparison
+  without tunnels runs the same schedule on a network without them
+  ([../learning-methods/training-schedule.md](../learning-methods/training-schedule.md));
+- the road graph is clipped to the San Francisco city boundary
+  ([../simulation/road-network.md](../simulation/road-network.md)).
+
+## Stated by the author
+
+- The proposal (2026-10, PDF in [../../high-level-research/](../../high-level-research/DESIGN.md))
+  says the tunnels and their entry and exit points are added by hand
+  "along high traffic corridors", using Boring Company tunnels as the
+  model of the technology.
+
+## Evidence
+
+### A sourced San Francisco corridor: Geary Blvd / 19th Ave
+
+- The SFCTA adopted the *Geary/19th Ave Subway and Regional Connections
+  Study* in June 2026
+  ([final report, 2026-06-23](https://www.sfcta.org/sites/default/files/2026-06/SFCTA_Geary-19th_Subway_and_Regional_Connections_Study_Final_Report_2026-06-23.pdf);
+  [Resolution 26-64](https://www.sfcta.org/sites/default/files/2026-07/R26-64%20Geary-19th%20Ave%20Subway%20and%20Regional%20Connections%20Study.pdf)).
+  It came out of the ConnectSF Transit Strategy (2021).
+- Corridor (report, section 1): from downtown near the Salesforce Transit
+  Center, west under Geary Blvd through the Western Addition, as far as
+  the Inner Richmond; south under Golden Gate Park; then under 19th Ave
+  through the Sunset, Ingleside and Parkmerced; ending near Daly City BART.
+  The turn south is somewhere between Masonic and Park Presidio
+  (section 3.1.4).
+- Size: about 10 miles, dual track, about 5–6 stations. The modelling
+  assumed 16–19 minutes from Daly City to downtown, including stops
+  (section 4.1). Station spacing "in line with" BART in the city: about
+  0.5 mile on Mission, about 1 mile further south. **Station locations are
+  not chosen**; they are left to later phases of the SFCTA study.
+- Two downtown variants: straight east under Geary towards Market Street,
+  or a turn via Civic Center towards the Salesforce Transit Center
+  (Figures 3-1 and 3-2).
+
+### It is a high-traffic corridor by measured counts
+
+SFCTA CMP 2025, Table A3-1, average weekday vehicles at the 14 counted
+intersections
+([report](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP_Report_2025_FINAL_2025-12-16.pdf)):
+
+| Intersection | AM peak (7–9) | PM peak (4:30–6:30) |
+|---|---|---|
+| Park Presidio Blvd and Geary Blvd | 9,896 | 10,839 |
+| 19th Ave and Holloway Ave | 8,216 | 8,421 |
+| Portola Dr and O'Shaughnessy/Woodside | 6,512 | 7,695 |
+| South Van Ness Ave and 13th St | 6,915 | 7,286 |
+| 3rd St and 16th St | 7,056 | 2,815 |
+| (9 other locations) | 966–4,439 | 1,304–5,127 |
+
+The two busiest counted intersections are both on the Geary/19th corridor.
+Only 14 intersections are counted, so this supports the corridor but does
+not rank all corridors.
+
+### How Boring Company tunnels operate (the technology the proposal names)
+
+- **LVCC Loop, Las Vegas.** One lane per tunnel; operating speed 35 mph
+  ([Wikipedia, Vegas Loop](https://en.wikipedia.org/wiki/Vegas_Loop); taken
+  from a search summary, not the article itself). Early LVCVA records
+  ([TechCrunch, 2021-11-12](https://techcrunch.com/2021/11/12/early-data-from-elon-musks-las-vegas-loop-shows-a-slower-yet-popular-service/)):
+  - the end-to-end trip averaged nearly 4 minutes, against a 2-minute
+    target;
+  - the safety analysis assumes a **6-second headway** between cars; in a
+    70-car test, cars entered and left stations 1–2 seconds apart;
+  - peak observed throughput was 1,355 passengers per hour (by mid-July
+    2021), at about 2 passengers per car, against a 4,400 per hour goal.
+- **Music City Loop, Nashville** (under construction): described as twin
+  one-way tunnels from downtown to the airport, running under state-owned
+  roads, for Tesla robotaxis only
+  ([NewsChannel 5](https://www.newschannel5.com/news/music-city-loop-map-reveals-proposed-tunnel-route-from-nashville-airport-to-state-capitol-amid-transit-plan-concerns);
+  [WSMV, 2026-02-25](https://www.wsmv.com/2026/02/25/tn-governor-approves-lease-permit-underground-tesla-tunnel-project-connecting-downtown-nashville-bna/);
+  from search summaries). Its reported length varies between sources
+  (9.5 to 19 miles).
+
+A 6-second headway is 600 vehicles per hour per lane. A surface lane is
+often taken as roughly 1,800–1,900 vehicles per hour at saturation (a
+common traffic-engineering figure, not yet checked against a primary
+source here). On the 6-second assumption, one tunnel lane carries about a
+third of one surface lane.
+
+## Agent's proposals (awaiting the author's confirmation)
+
+1. **One corridor: Geary Blvd / 19th Ave**, inside the city limits (from
+   downtown to the county line near 19th Ave and Junipero Serra Blvd),
+   about 9 miles. Reasons: it is the city's own adopted subway corridor;
+   its two intersections are the busiest that the CMP counts; and one
+   corridor keeps the comparison with and without tunnels about one
+   change. More corridors can be added later as separate experiments.
+2. **Twin one-way tunnels**, one lane each, as in both Loop systems.
+3. **Represented as ordinary queue segments** in the same graph, flagged
+   robotaxi-only, with:
+   - speed limit 35 mph (LVCC operating speed);
+   - capacity from a minimum headway, 6 s (600 vehicles per hour), the
+     LVCC safety-analysis figure. 1–2 s was observed, so this is
+     conservative.
+   No signals in the tunnel.
+4. **Entry and exit points are portals**: a ramp segment in each
+   direction between a surface junction and a tunnel node. A robotaxi
+   enters by choosing the ramp as its turn at that surface junction. At a
+   tunnel node, it chooses to continue or to take the exit ramp. This uses
+   the junction-turn action already decided, with no new action type.
+5. **5–6 portals**, matching the SFCTA's 5–6 stations, about 1–2 miles
+   apart. Candidate locations, to be snapped to graph junctions once the
+   network is rebuilt: downtown (Geary near Market/Kearny), Geary at Van
+   Ness, Geary at Masonic, Geary at Park Presidio (the turn south),
+   19th Ave at Noriega, and 19th Ave at Holloway (SF State). These are the
+   agent's choice; the SFCTA has not chosen station locations.
+6. **Downtown end straight under Geary**, the SFCTA's simpler variant,
+   not the Civic Center one.
+
+## Open questions (nobody has decided)
+
+- The corridor (proposal 1), and whether to add others, for example Van
+  Ness Ave (US-101) or a north–south route east of Twin Peaks.
+- Whether the tunnel crosses Golden Gate Park between Geary and 19th Ave,
+  as the SFCTA corridor does (no surface road-for-road equivalent is
+  needed, because the tunnel is its own segments).
+- The tunnel speed limit and minimum headway (35 mph and 6 s proposed).
+- The portal locations, their number, and the ramp length and speed.
+- Whether a portal is also a surface signal phase (a ramp joining a
+  signalled intersection) or a free merge.
+- The surface saturation flow used for comparison is not yet sourced.

@@ -50,9 +50,10 @@ decided and what is still a proposal.
 - [learning-methods/index.md](./learning-methods/index.md): rewards, the
   scripted robotaxi policy, tree search, and the training schedule.
   *Mostly decided.*
-- `scenario-and-data/`: tunnel routes and their entry and exit points,
-  depots, fleet size, and fitting the demand mixtures to data. *Not
-  started.*
+- [scenario-and-data/index.md](./scenario-and-data/index.md): tunnel
+  routes and their entry and exit points, depots, fleet size, and fitting
+  the demand mixtures to data. *Started (2026-11-04); tunnel layout
+  proposed.*
 - `evaluation/`: metrics (route travel times by time of day), seeds, and
   keeping training and evaluation days apart. *Not started.*
 
