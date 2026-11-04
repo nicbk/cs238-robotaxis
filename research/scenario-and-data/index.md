@@ -14,7 +14,10 @@ to real data, and the fixed signal timing plans. Status: **research started
   *Six depots decided (2026-11-04); exact sites and capacity open.*
 - [fleet-size.md](./fleet-size.md): how many robotaxis, and what share of
   trips they can serve. *5,700 decided (2026-11-04).*
-- Fitting the demand mixtures and the total demand rate: not started.
+- [demand-fit.md](./demand-fit.md): data for the total rate, the
+  time-of-day pattern and the origin and destination mixtures, and how to
+  fit them. *Proposal, awaiting the author.*
+- [evidence/](./evidence/README.md): scripts and pinned inputs.
 - Fixed signal timing plans: not started.
 
 ## Data sources found so far

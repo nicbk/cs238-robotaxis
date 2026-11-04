@@ -1,0 +1,100 @@
+# Fitting demand to data
+
+Where the total demand rate, the time-of-day pattern, and the per-period
+origin and destination mixtures come from, and how they are fitted.
+Status: **proposal by the agent (2026-11-04), awaiting the author.**
+Nothing here is decided.
+
+Binding context ([../simulation/demand-model.md](../simulation/demand-model.md)):
+demand is fixed; the day is split into periods; each period has a Poisson
+number of requests and **separate origin and destination Gaussian
+mixtures** (items 1–3, 6, 7). Trips leaving or entering the city are not
+modelled ([../simulation/road-network.md](../simulation/road-network.md)).
+
+## Data found (measured 2026-11-04, script in [evidence/](./evidence/README.md))
+
+1. **SFCTA ConnectSF Trip Patterns**: daily person trips between 12 SF
+   districts (and 3 outside regions), by mode and purpose, from the SF
+   model for base year 2015 and forecast year 2050. Public API behind
+   [connectsf-trippatterns.sfcta.org](https://connectsf-trippatterns.sfcta.org/).
+   Intra-SF trips per day, 2015:
+
+   | Mode | Trips/day |
+   |---|---|
+   | Drive | 1,495,485 |
+   | Uber/Lyft | 235,325 |
+   | Transit | 548,279 |
+   | Walk/bike | 827,553 |
+   | All | 3,106,642 |
+
+   The page does not name the model; the SF model (SF-CHAMP) is the
+   agent's assumption. It is daily only, with no time of day.
+2. **SFCTA TNCs Today** (Nov–Dec 2016): ride-hail pickups and drop-offs per
+   TAZ (981 zones), per day of week and hour
+   ([page](https://www.sfcta.org/projects/tncs-today);
+   [CSV](https://www.sfcta.org/sites/default/files/2019-06/trip_stats_taz_0.csv)).
+   Tuesday–Thursday average 170,301 pickups/day, matching the report's
+   "more than 170,000"; Friday 222,507 and Sunday 129,050 match the SFMTA
+   figures. Hourly profile, Tue–Thu: 5.6% at 8 a.m., 8.3% at 7 p.m. (the
+   peak), 0.4% at 3 a.m. Ride-hail is evening-heavy, so this profile is
+   **not** the profile of all car trips.
+3. Also available, not yet needed: LEHD LODES 8.4 home-to-work flows by
+   census block for 2023 (California OD file 97 MB,
+   [Census](https://lehd.ces.census.gov/data/lodes/LODES8/)), and the CMP
+   peak-period counts ([index.md](./index.md)).
+
+**Independent destinations are measurably wrong.** On the district matrix
+for car trips (drive + Uber/Lyft, 1.73M per day), drawing each destination
+independently of its origin:
+- puts 9.2% of trips inside their origin district, against 25.8% in fact;
+- misplaces 28% of trips at district level (total-variation distance
+  0.280);
+- triples Sunset → Downtown (28,275 against 9,484 a day) and inflates
+  Richmond → Downtown by 65% (15,039 against 9,092).
+
+Downtown travel times from the west side are the kind of route the
+evaluation will measure, so this matters to the comparison.
+
+## Agent's proposals (awaiting the author's confirmation)
+
+1. **Scope: intra-SF car trips only** (drive + Uber/Lyft), 1.73M person
+   trips per weekday. These are the trips a robotaxi or a private car would
+   make. Transit, walking and cycling are left out. This answers the open
+   "scope of demand" question in the demand model. Each person trip is one
+   vehicle, because every human drives their own car or rides alone.
+2. **A typical weekday is Tuesday–Thursday**, as in the CMP counts.
+3. **Five periods**, the SF model's: early morning, AM peak, midday, PM
+   peak, evening. The exact boundaries are to be read from the SF model's
+   documentation (not yet found).
+4. **Rate per period** from the TNC hourly profile, scaled to 1.73M per
+   day. This is the weakest input, because ride-hail is evening-heavy; an
+   all-traffic hourly profile for SF has not been found yet.
+5. **Spatial densities per period:** origins from TNC pickups per TAZ,
+   destinations from drop-offs per TAZ, both reweighted so that district
+   totals match the SF model's car trips. This keeps the TAZ detail and
+   corrects ride-hail's lean towards downtown at the district level.
+   Mixtures fitted by EM to points sampled inside the TAZ polygons.
+6. **Destinations depend on the origin's district.** The destination
+   mixture keeps one set of Gaussian components per period, but its
+   weights depend on the district the origin falls in:
+   `p(dest | origin) = Σ_k w_k(district(origin)) · N(dest; μ_k, Σ_k)`.
+   The weights are fitted so the district-to-district matrix matches the
+   SF model's. Each period's matrix comes from the daily one by iterative
+   proportional fitting to that period's origin and destination district
+   totals, which also restores the AM/PM direction flip. This keeps
+   decision 7 (separate origin and destination mixtures) but **changes
+   the interpretation "destinations are independent of origins"**, which
+   needs the author's decision.
+
+## Open questions (nobody has decided)
+
+- Proposal 6 against the simpler independent draws.
+- The number of mixture components per period, and how it is chosen
+  (for example by held-out likelihood).
+- An all-traffic time-of-day profile to replace or check proposal 4.
+- The data are 2015 (trip matrix) and 2016 (ride-hail). Whether to scale
+  to today's totals, and with what.
+- Very short trips: 25.8% of car trips stay within one district; a
+  minimum trip length is still open in the demand model.
+- Licence terms of the SFCTA data are not stated on either page
+  (`licensing/`).
