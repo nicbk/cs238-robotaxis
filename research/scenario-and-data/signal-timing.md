@@ -19,7 +19,7 @@ Binding context:
   diagrams page says they "are not the official source for traffic signal
   timing; you may submit a public records request for traffic signal
   timing cards"
-  ([SFMTA](https://www.sfmta.com/SignalDiagrams), read 2026-11-04).
+  ([SFMTA](https://sfmta.com/SignalDiagrams), read 2026-11-04).
 - **SF practice** (Ricardo Olea, SFMTA City Traffic Engineer, "Signal
   Timing and Pedestrians: San Francisco", NACTO Designing Cities,
   2013-10-28, [slides](https://nacto.org/wp-content/uploads/OleaRicardo_DesigningCitiesPHX.pdf)):
