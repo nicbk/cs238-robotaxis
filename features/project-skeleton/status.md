@@ -1,7 +1,7 @@
 # Project skeleton: status
 
-**In progress (2026-11-04).** Built and checked locally; waiting for the
-first CI run on GitHub.
+**Complete (2026-11-04, commit `09673e0`).** No run keys: this feature
+produces no results.
 
 ## Log
 
@@ -19,3 +19,8 @@ first CI run on GitHub.
     throwaway clone.
   - The CI Gitleaks step, rehearsed locally: checksum verified, 41 commits
     scanned, no leaks.
+- 2026-11-04: first CI run on `main`
+  ([run 41910237893](https://github.com/nicbk/cs238-robotaxis/actions/runs/41910237893))
+  passed every step in 42 s: locked install, Ruff lint and format,
+  basedpyright, pytest default tier, and the Gitleaks history scan.
+  All acceptance criteria are met.

@@ -39,7 +39,8 @@ current step needs.
   [project management](./project-management-conventions/index.md) (work
   directly on `main`, no timeline beyond the course deadlines).
 - **Features planned (2026-11-04)** in [../features/index.md](../features/index.md):
-  six units, built in order, starting with the project skeleton.
+  six units, built in order. **The project skeleton is complete**
+  (2026-11-04); the road network build is next.
 - `other-project/` can be deleted by the author at any time. Everything
   this project took from it is restated under `research/`.
 
