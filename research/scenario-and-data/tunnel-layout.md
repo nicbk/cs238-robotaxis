@@ -49,6 +49,36 @@ Already decided elsewhere, and binding here:
 8. **The downtown portion runs straight under Geary** (proposal 6
    confirmed). Not built yet.
 
+## Possible follow-up experiment, after the milestone (author, 2026-11-04)
+
+**Not built, and not part of the milestone.** The milestone uses the
+corridor as decided above. Recorded so it is not lost:
+
+- **The concern** (author): "having a segment where either end must enter
+  or exit can cause traffic problems". On a line with ends, every robotaxi
+  still in the tunnel at an end must leave there, so the end portals can
+  become chokepoints.
+- **The idea** (author): "the ideal robotaxi subway would be a full loop
+  with entrance points along the loop that can enter to/exit from the loop
+  from the sides (at incoming/outgoing angles)", with "another path from
+  holloway ave all the way back around to geary street so that a robotaxi
+  theoretically never needs to slow down". Entry and exit are then side
+  ramps that merge into and split from moving tunnel traffic, like freeway
+  on- and off-ramps, rather than ends that every vehicle must pass through.
+- **When to run it** (author): "if we observe that the tunnels end up
+  getting congested like surface level streets due to the entrance/exit
+  chokepoints".
+- **Still to decide when it is taken up:** the return path from Holloway
+  Ave back to Geary; how a merge from a side ramp is modelled in the queue
+  model; and the measurement that triggers it. *Agent's proposal for that
+  measurement:* the tunnel counts as congested if, in the busiest hour,
+  the average speed on tunnel segments falls well below 35 mph, or queues
+  on the exit ramps and the end portals back up into the tunnel. The
+  thresholds are not chosen.
+- As an experiment it changes one thing, the tunnel layout, against the
+  milestone's corridor as the baseline (AGENTS.md, "Change one thing per
+  comparison").
+
 ## Evidence
 
 ### A sourced San Francisco corridor: Geary Blvd / 19th Ave

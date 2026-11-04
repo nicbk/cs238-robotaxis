@@ -81,6 +81,12 @@ Each step is discussed with the author before execution (AGENTS.md,
 "Discuss before executing"). Paid runs need the author's explicit go-ahead
 with a cost estimate.
 
+## Follow-up experiments noted for after the milestone
+
+- **A full tunnel loop with side ramps** (author, 2026-11-04), if the
+  corridor's end portals turn out to be chokepoints. See
+  [scenario-and-data/tunnel-layout.md](./scenario-and-data/tunnel-layout.md).
+
 ## Still open from earlier discussion
 
 The open questions are listed in each document, under "Open questions".

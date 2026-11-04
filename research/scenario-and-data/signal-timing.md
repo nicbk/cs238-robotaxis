@@ -21,6 +21,11 @@ How every traffic signal in the simulation is timed. Status: **decided by the au
    the content is about the portals, which were proposal 7.)
 3. **No public records request for real timing cards** ("no that is
    overkill").
+4. **In the comparison without tunnels, the six portal junctions keep
+   normal timing** ("the six junctions keep normal timing in the no-tunnel
+   comparison"). The priority belongs to the tunnel scenario, so the
+   measured effect of the tunnels includes the effect of the priority, and
+   reports say so. Not built yet.
 
 ## Agent's interpretation of decision 2 (awaiting the author)
 
@@ -45,9 +50,7 @@ How every traffic signal in the simulation is timed. Status: **decided by the au
   waits longer. The SFMTA's own pilot saw one side street's average wait
   rise from 46 s to 87 s (same source).
 - **In the comparison without tunnels**, those six junctions use normal
-  timing: the priority belongs to the tunnel scenario, as it would in a
-  real city. The measured effect of the tunnels then includes the effect
-  of the priority.
+  timing. Confirmed by the author as decision 4.
 
 Binding context:
 - signals gate queue outflow on fixed timing plans, not learned ones
@@ -144,8 +147,7 @@ Binding context:
 
 ## Open questions (nobody has decided)
 
-- The size (10 s) and placement of the portal priority, and whether the
-  comparison without tunnels keeps normal timing there (interpretation of
+- The size (10 s) and placement of the portal priority (interpretation of
   decision 2).
 - Pedestrians are not modelled, so a 20 s cross-street green is not
   checked against the time needed to walk across Geary or 19th Ave.
