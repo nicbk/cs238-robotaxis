@@ -30,7 +30,7 @@ appeared in this repository (from `git log`); use it as the access date.
 | OpenStreetMap, BBBike San Francisco extract, [download page](https://download.bbbike.org/osm/bbbike/SanFrancisco/) and [file](https://download.bbbike.org/osm/bbbike/SanFrancisco/SanFrancisco.osm.gz) | Road graph | Original (measured; checksum in [simulation/evidence/](./simulation/evidence/README.md)) | ODbL; attribution "© OpenStreetMap contributors" | [simulation/road-network.md](./simulation/road-network.md) | 2026-11-03 |
 | SFMTA traffic signal inventory, DataSF [ybh5-27n2](https://data.sfgov.org/d/ybh5-27n2) ([API](https://data.sfgov.org/resource/ybh5-27n2.json?$limit=5000)) | Signal locations | Original (measured) | PDDL | [simulation/road-network.md](./simulation/road-network.md) | 2026-11-03 |
 | SFMTA speed limits per street segment, DataSF [3t7b-gebn](https://data.sfgov.org/d/3t7b-gebn) | Speed limits | Original | PDDL | [simulation/road-network.md](./simulation/road-network.md) | 2026-11-03 |
-| SFMTA Signal Inventory Diagrams, [sfmta.com/SignalDiagrams](https://sfmta.com/SignalDiagrams) | Signal timing (not a dataset) | Original (page) | Not stated | [simulation/road-network.md](./simulation/road-network.md) | 2026-11-03 |
+| SFMTA Signal Inventory Diagrams, [sfmta.com/SignalDiagrams](https://sfmta.com/SignalDiagrams) | Signal timing is not published; timing cards only by public records request | Original (page) | Not stated | [simulation/road-network.md](./simulation/road-network.md), [signal-timing.md](./scenario-and-data/signal-timing.md) | 2026-11-03 |
 | California Vehicle Code §22352 via [public.law](https://california.public.law/codes/vehicle_code_section_22352) | 25 mph default speed limit | Secondary; statute text not checked | — | [simulation/road-network.md](./simulation/road-network.md) | 2026-11-03 |
 
 ## San Francisco data: demand and traffic
@@ -48,6 +48,15 @@ appeared in this repository (from `git log`); use it as the access date.
 | SF Examiner on TomTom 2023 rush-hour data, [article](https://www.sfexaminer.com/news/transit/san-francisco-rush-hour-traffic-was-among-us-worst-in-2023/article_534dcc2e-afec-11ee-a172-3779fa574951.html) | Trip duration in the vehicle-load estimate | Search summary | — | [simulation/vehicle-load-estimate.md](./simulation/vehicle-load-estimate.md) | 2026-11-03 |
 | SFCTA, SF travel analysis zones (981 TAZs) [shapefile](https://www.sfcta.org/sites/default/files/2019-06/TAZ981.zip) and ConnectSF district polygons [API](https://api.sfcta.org/api/csf_dist15) | Geometry for the ride-hail zones and the 12 districts; found, to be used in the fit | Original (downloaded, not yet used) | Not stated | [evidence/](./scenario-and-data/evidence/README.md) | 2026-11-04 |
 | U.S. Census Bureau, LEHD LODES 8.4, [directory](https://lehd.ces.census.gov/data/lodes/LODES8/) | Home-to-work flows; found, not used yet | Original (file listing only) | U.S. government data | [demand-fit.md](./scenario-and-data/demand-fit.md) | 2026-11-04 |
+
+## Traffic signals
+
+| Source | Used for | Read | Cited in | First recorded |
+|---|---|---|---|---|
+| Olea, R. (SFMTA City Traffic Engineer), "Signal Timing and Pedestrians: San Francisco", NACTO Designing Cities, 2013-10-28, [slides](https://nacto.org/wp-content/uploads/OleaRicardo_DesigningCitiesPHX.pdf) | ~1,200 signals, 80% fixed-time, 60 s downtown cycles, 60 s / 26 s example | Original (text extracted) | [signal-timing.md](./scenario-and-data/signal-timing.md) | 2026-11-04 |
+| Pangilinan, C. and Carnarius, K. (SFMTA), "Traffic Signal Timing for Optimal Transit Progression in Downtown San Francisco", 2011, [paper](https://nacto.org/wp-content/uploads/1-2_Pangilinan-Carnarius_Traffic-Signal-Timing-for-Optimal-Transit-Progression-in-Downtown-San-Francisco_2011.pdf) | 60 s cycle and 22–36 s greens on Geary | Original (text extracted) | [signal-timing.md](./scenario-and-data/signal-timing.md) | 2026-11-04 |
+| FHWA, *Traffic Signal Timing Manual* (FHWA-HOP-08-024), 2008, [chapter 3](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm) | Planning cycle lengths, 1,800 veh/h/lane saturation flow, 4 s lost time | Original (via a fetch tool's summary) | [signal-timing.md](./scenario-and-data/signal-timing.md) | 2026-11-04 |
+| California Senate committee analysis of [AB 612](https://www.leginfo.ca.gov/pub/13-14/bill/asm/ab_0601-0650/ab_612_cfa_20130620_115005_sen_comm.html) (2013); [Caltrans CTCDC report on minimum yellow](https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/ctcdc/20180218/20180218-ctcdc-item-18-08-report-min-yellow-light-interval-timing-v3-a11y.pdf) | CA MUTCD yellow times (3.0 s at 25 mph) | Search summary | [signal-timing.md](./scenario-and-data/signal-timing.md) | 2026-11-04 |
 
 ## Tunnels, fleet and depots
 

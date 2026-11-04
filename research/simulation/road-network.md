@@ -65,8 +65,9 @@ It is a one-time step, and the result is cached.
 - **Signal timing.** Neither source gives cycle lengths or phase splits.
   The SFMTA publishes per-intersection signal timing diagrams
   ([Signal Inventory Diagrams](https://sfmta.com/SignalDiagrams)), but not
-  as a dataset. Proposal: one fixed plan for every signal (two phases, a
-  60–90 s cycle), stated as an assumption.
+  as a dataset. ~~Proposal: one fixed plan for every signal (two phases, a
+  60–90 s cycle), stated as an assumption.~~ Replaced (2026-11-04) by
+  [../scenario-and-data/signal-timing.md](../scenario-and-data/signal-timing.md).
 
 ## Speed limits
 

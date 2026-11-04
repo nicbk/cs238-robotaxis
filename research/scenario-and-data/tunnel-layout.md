@@ -157,4 +157,6 @@ third of one surface lane.
 - The ramp length and speed.
 - Whether a portal is also a surface signal phase (a ramp joining a
   signalled intersection) or a free merge.
-- The surface saturation flow used for comparison is not yet sourced.
+- The surface saturation flow used for comparison: 1,800 vehicles per
+  hour per lane is proposed in [signal-timing.md](./signal-timing.md),
+  from the FHWA Traffic Signal Timing Manual.

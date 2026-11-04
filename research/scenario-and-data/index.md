@@ -18,7 +18,9 @@ to real data, and the fixed signal timing plans. Status: **research started
   time-of-day pattern and the origin and destination mixtures, and how to
   fit them. *Decided (2026-11-04); interpolation mechanism proposed.*
 - [evidence/](./evidence/README.md): scripts and pinned inputs.
-- Fixed signal timing plans: not started.
+- [signal-timing.md](./signal-timing.md): cycle length, phases, splits,
+  saturation flow and offsets for every signal. *Proposal, awaiting the
+  author.*
 
 ## Data sources found so far
 
