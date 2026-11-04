@@ -2,8 +2,9 @@
 
 Where the total demand rate, the time-of-day pattern, and the per-period
 origin and destination mixtures come from, and how they are fitted.
-Status: **proposals 1–6 accepted by the author (2026-11-04)**, with
-interpolation between periods added. The interpolation mechanism and the
+Status: **proposals 1–3, 5 and 6 accepted by the author (2026-11-04)**,
+with interpolation between periods added. Proposal 4 (the time-of-day
+source) is still open. The interpolation mechanism and the
 open questions below are not decided.
 
 ## Decided by the author (2026-11-04)
@@ -14,9 +15,9 @@ open questions below are not decided.
 3. **The SF model's five periods** (proposal 3), **interpolated between
    periods** so that load does not change abruptly (the author's
    addition).
-4. **Rate per period from the ride-hail hourly profile** (proposal 4),
-   accepted as a starting point while a profile of all car traffic is
-   looked for.
+4. ~~**Rate per period from the ride-hail hourly profile** (proposal 4).~~
+   Recorded in error: the author asked what this question meant, so it is
+   **still open** (re-asked 2026-11-04 with a plainer explanation).
 5. **Spatial densities from ride-hail pickups and drop-offs per TAZ,
    reweighted to the SF model's district totals** (proposal 5).
 6. **Destinations depend on the origin's district** (proposal 6).
@@ -95,7 +96,7 @@ independently of its origin:
 Downtown travel times from the west side are the kind of route the
 evaluation will measure, so this matters to the comparison.
 
-## Agent's proposals (all accepted 2026-11-04, see decisions above)
+## Agent's proposals (all but 4 accepted 2026-11-04, see decisions above)
 
 1. **Scope: intra-SF car trips only** (drive + Uber/Lyft), 1.73M person
    trips per weekday. These are the trips a robotaxi or a private car would
@@ -129,6 +130,7 @@ evaluation will measure, so this matters to the comparison.
 ## Open questions (nobody has decided)
 
 - The interpolation mechanism above.
+- Proposal 4: the ride-hail hourly profile as the time-of-day shape.
 - The number of mixture components per period, and how it is chosen
   (for example by held-out likelihood).
 - An all-traffic time-of-day profile to replace or check proposal 4.
