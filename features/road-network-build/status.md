@@ -50,3 +50,7 @@
   tunnel flags, speed and length; portal control; signal and stop-sign
   attachment; and the cache returning without rebuilding. 46 default-tier
   tests pass. All acceptance criteria are met.
+- 2026-11-04: completed at commit `b18b737`. Network built from that clean
+  tree (package tree `da4a2026`): cache key
+  `2ff000f15aebbdcae6d75682e47e53736106fe53d0af863c17b7d9b81b420636`,
+  6.3 s with the parsed OSM graph cached.
