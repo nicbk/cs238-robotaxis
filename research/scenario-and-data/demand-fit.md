@@ -2,8 +2,48 @@
 
 Where the total demand rate, the time-of-day pattern, and the per-period
 origin and destination mixtures come from, and how they are fitted.
-Status: **proposal by the agent (2026-11-04), awaiting the author.**
-Nothing here is decided.
+Status: **proposals 1–6 accepted by the author (2026-11-04)**, with
+interpolation between periods added. The interpolation mechanism and the
+open questions below are not decided.
+
+## Decided by the author (2026-11-04)
+
+1. **Car trips only, 1.73M per typical weekday** (proposal 1; "car trips
+   only with the suggested amount makes sense").
+2. **Tuesday–Thursday is the typical weekday** (proposal 2).
+3. **The SF model's five periods** (proposal 3), **interpolated between
+   periods** so that load does not change abruptly (the author's
+   addition).
+4. **Rate per period from the ride-hail hourly profile** (proposal 4),
+   accepted as a starting point while a profile of all car traffic is
+   looked for.
+5. **Spatial densities from ride-hail pickups and drop-offs per TAZ,
+   reweighted to the SF model's district totals** (proposal 5).
+6. **Destinations depend on the origin's district** (proposal 6).
+
+None of this is built yet. The canonical statement is
+[../simulation/demand-model.md](../simulation/demand-model.md), items
+8–10.
+
+## Agent's proposal for the interpolation (awaiting the author)
+
+- **Rate:** Λ(t) is piecewise linear through the hourly values of the
+  profile (each placed at the middle of its hour), scaled to 1.73M per
+  day. The request count per step is `Poisson(Λ(t)·Δt)`. There is then no
+  jump at all, not even at hour boundaries.
+- **Where trips start and end:** each period's model (origin mixture plus
+  origin-dependent destination mixture) is anchored at the middle of its
+  period. Between two anchors, the demand is the blend
+  `(1 − α(t)) · period A + α(t) · period B`, with α rising linearly from 0
+  to 1. To sample one trip, pick period B with probability α(t), and
+  otherwise period A, then draw both origin and destination from that
+  period's model.
+- Why this form: a blend of two Gaussian mixtures is itself a Gaussian
+  mixture, so nothing new has to be fitted. Drawing origin and destination
+  from the same period keeps the district-to-district pattern of each
+  period intact. Interpolating the Gaussians' means and covariances
+  instead would need the components of adjacent periods to be matched,
+  which has no natural answer.
 
 Binding context ([../simulation/demand-model.md](../simulation/demand-model.md)):
 demand is fixed; the day is split into periods; each period has a Poisson
@@ -55,7 +95,7 @@ independently of its origin:
 Downtown travel times from the west side are the kind of route the
 evaluation will measure, so this matters to the comparison.
 
-## Agent's proposals (awaiting the author's confirmation)
+## Agent's proposals (all accepted 2026-11-04, see decisions above)
 
 1. **Scope: intra-SF car trips only** (drive + Uber/Lyft), 1.73M person
    trips per weekday. These are the trips a robotaxi or a private car would
@@ -88,7 +128,7 @@ evaluation will measure, so this matters to the comparison.
 
 ## Open questions (nobody has decided)
 
-- Proposal 6 against the simpler independent draws.
+- The interpolation mechanism above.
 - The number of mixture components per period, and how it is chosen
   (for example by held-out likelihood).
 - An all-traffic time-of-day profile to replace or check proposal 4.

@@ -16,7 +16,7 @@ to real data, and the fixed signal timing plans. Status: **research started
   trips they can serve. *5,700 decided (2026-11-04).*
 - [demand-fit.md](./demand-fit.md): data for the total rate, the
   time-of-day pattern and the origin and destination mixtures, and how to
-  fit them. *Proposal, awaiting the author.*
+  fit them. *Decided (2026-11-04); interpolation mechanism proposed.*
 - [evidence/](./evidence/README.md): scripts and pinned inputs.
 - Fixed signal timing plans: not started.
 

@@ -38,6 +38,22 @@ generated over the simulated day. Nothing here is built yet.
    mixture.
 7. **Separate origin and destination mixtures** (2026-11-03) for each
    period.
+8. **Scope: intra-SF car trips only** (2026-11-04), drive plus Uber/Lyft,
+   about 1.73M person trips on a typical (Tuesday–Thursday) weekday.
+   Transit, walking and cycling are not modelled. Source and fit:
+   [../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md).
+   Not built yet.
+9. **Destinations depend on the origin's district** (2026-11-04). The
+   destination mixture's weights depend on the district the origin is in,
+   fitted to the SF model's district-to-district matrix
+   ([../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md),
+   proposal 6). Not built yet.
+10. **Demand is interpolated between periods** (2026-11-04), so the load
+    does not jump at period boundaries ("so that we dont have jagged
+    instantaneous changes to load which would be unrealistic"). The
+    mechanism is a proposal, in
+    [../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md).
+    Not built yet.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
@@ -47,23 +63,18 @@ generated over the simulated day. Nothing here is built yet.
   `N ~ Poisson(Λ·Δt)`, where Λ is the expected number of requests per unit
   time across the whole map in that period. This is the standard way to
   sample a space-varying Poisson process.
-- **Each human's destination is drawn independently of their origin,** from
-  the period's destination mixture.
+- ~~**Each human's destination is drawn independently of their origin,**
+  from the period's destination mixture.~~ Superseded by item 9: measured
+  against the district matrix, independent draws misplace 28% of trips.
 
 ## Open questions (nobody has decided)
 
-- **Total daily demand.** The earlier estimate of about 2M vehicle trips
-  per day (about 23 per second on average,
-  [vehicle-load-estimate.md](./vehicle-load-estimate.md)) is a starting
-  point for Λ, not a calibrated value.
+- ~~**Total daily demand.**~~ Answered by item 8 (1.73M per weekday).
 - **Very short trips.** Independent draws from the same dense cluster
   produce many trips of a few hundred metres. Many of those would be walked
   in reality. Is a minimum trip length needed?
-- **Boundaries between periods.** Demand jumps abruptly between periods.
-  Should mixture parameters be interpolated?
+- ~~**Boundaries between periods.**~~ Answered by item 10 (interpolated).
 - **Calibration source.** The mixture components, weights, and totals per
   period are not yet chosen, nor is the data they are fitted to (research
   category `scenario-and-data/`).
-- **Scope of demand.** Does the simulation model all trips, or only trips
-  that would otherwise be made by car? Transit, walking, and cycling trips
-  are not modelled.
+- ~~**Scope of demand.**~~ Answered by item 8 (car trips only).
