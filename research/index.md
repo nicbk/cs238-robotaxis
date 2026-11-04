@@ -35,7 +35,7 @@ decided and what is still a proposal.
 ### Conventions
 
 - [documentation-conventions/index.md](./documentation-conventions/index.md):
-  format of research, feature, and experiment documents. *Proposed.*
+  format of research, feature, and experiment documents. *Accepted (2026-11-04).*
 
 ### The model
 
@@ -57,12 +57,12 @@ decided and what is still a proposal.
 - [compute-infrastructure/index.md](./compute-infrastructure/index.md): the
   compute budget (300 Colab Pro units), free compute, and the cost model.
 - [experiment-tracking/index.md](./experiment-tracking/index.md): configs,
-  cache keys, run records, and hard stops. *Proposed.*
+  cache keys, run records, and hard stops. *Accepted (2026-11-04).*
 - [coding-conventions/index.md](./coding-conventions/index.md): Python 3.12,
-  uv, PyTorch, Ruff, basedpyright, jaxtyping. *Proposed.*
+  uv, PyTorch, Ruff, basedpyright, jaxtyping. *Accepted (2026-11-04).*
 - [testing-qa/index.md](./testing-qa/index.md): test tiers and checks with
-  known answers. *Proposed.*
+  known answers. *Accepted (2026-11-04).*
 - [project-management-conventions/index.md](./project-management-conventions/index.md):
-  feature folders, commits, and the schedule. *Proposed.*
+  feature folders, commits, and the schedule. *Accepted (2026-11-04).*
 - `licensing/`: what OSM (ODbL) and the other components require. *Not
   started.*

@@ -1,11 +1,11 @@
 # Documentation conventions
 
 How research, feature, and experiment documents are written. Status:
-**proposed by the agent (2026-11-03), awaiting the author's confirmation.**
+**accepted by the author (2026-11-04: "conventions make sense so far").**
 Adapted from conventions researched for an earlier project, restated here so
 that this project does not depend on that folder.
 
-## Proposal
+## Conventions
 
 1. **Research decision documents** keep the format already used in this
    tree, because it follows AGENTS.md, "Record a decision where the next

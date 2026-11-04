@@ -2,11 +2,10 @@
 
 How runs are configured, recorded, cached, and compared. This is the tooling
 behind AGENTS.md, "A result is only as good as its record" and "Never pay
-twice for the same result". Status: **proposed by the agent (2026-11-03),
-awaiting the author's confirmation.** Adapted from an earlier project's
+twice for the same result". Status: **accepted by the author (2026-11-04: "conventions make sense so far").** Adapted from an earlier project's
 researched decisions, without its Modal-specific parts.
 
-## Proposal
+## Conventions
 
 1. **Configs are frozen dataclasses**, one per stage: network build,
    simulation scenario, training phase, evaluation. Named presets live in
@@ -50,16 +49,25 @@ researched decisions, without its Modal-specific parts.
 7. **Cost record.** Each paid run records wall time × the compute-unit rate
    shown in Colab's Resources panel at launch. The rates are not published
    (see [../compute-infrastructure/index.md](../compute-infrastructure/index.md)).
-8. **Failure alerts (optional).** [ntfy.sh](https://ntfy.sh/) sends a push
-   notification with one HTTP POST and needs no account. The job posts to a
-   random secret topic when it fails or times out.
+8. ~~Failure alerts through ntfy.sh.~~ Not used (author, 2026-11-04). Runs
+   either execute in this cloud session, where the agent watches them, or
+   in a Colab tab the author has open. Colab Pro is reported not to include
+   background execution, which is a Pro+ (or, since September 2026,
+   possibly Google AI Ultra) feature
+   ([Revolgy](https://www.revolgy.com/insights/blog/introducing-google-workspace-colab-pro-and-pro-subscriptions);
+   [pasqualepillitteri.it](https://pasqualepillitteri.it/de/news/17597/colab-google-ai-plaene)).
+   Revisit only if runs move to unattended batch jobs, for example on
+   FarmShare.
+9. **Results are stored in a private Hugging Face dataset repository**
+   (author, 2026-11-04; the author has added a Hugging Face token). Large
+   artefacts are never committed to git. The token is read from the
+   environment variable `HF_TOKEN`, which `huggingface_hub` uses by default.
+   It is never committed: `.env` is in `.gitignore`.
 
 ## Open questions (nobody has decided)
 
-- **Where results are stored** so that this cloud session, Colab, and the
-  author's laptop can all read them. Candidates: a private Hugging Face
-  dataset repository (free, pinned by revision, reachable from this
-  session; it needs a token as a secret), or Google Drive (native in Colab,
-  but not reachable from this session). Large artefacts are never committed
-  to git.
-- Whether ntfy alerts are wanted.
+- **The token in this cloud session.** The author's token is in a local
+  `.env`, which this session cannot see. For this session to upload
+  results, `HF_TOKEN` has to be set in the cloud environment's settings,
+  with write access limited to the results repository.
+- The name of the results repository.

@@ -1,10 +1,9 @@
 # Coding conventions
 
-Python tooling, style, typing, and repository layout. Status: **proposed by
-the agent (2026-11-03), awaiting the author's confirmation.** PyTorch is
+Python tooling, style, typing, and repository layout. Status: **accepted by the author (2026-11-04: "conventions make sense so far").** PyTorch is
 decided (author, 2026-11-03). Versions checked on PyPI on 2026-11-03.
 
-## Proposal
+## Conventions
 
 1. **Python 3.12.** It is Colab's default runtime Python
    ([Colab Enterprise runtimes](https://docs.cloud.google.com/colab/docs/runtimes);
@@ -36,6 +35,8 @@ decided (author, 2026-11-03). Versions checked on PyPI on 2026-11-03.
    docstring giving its behaviour, units, and shapes. There is no
    commented-out code.
 
-## Open questions (nobody has decided)
+## Decided by the author (2026-11-04)
 
-- The package name.
+- **Package name `cs238-robotaxis`**, the same as the GitHub repository.
+  Python import names cannot contain hyphens, so the import name is
+  `cs238_robotaxis` (agent's reading, standard practice): `src/cs238_robotaxis/`.

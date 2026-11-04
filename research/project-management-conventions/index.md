@@ -1,10 +1,9 @@
 # Project management conventions
 
 How work is split into `features/`, tracked, committed, and scheduled.
-Status: **proposed by the agent (2026-11-03), awaiting the author's
-confirmation.**
+Status: **accepted by the author (2026-11-04: "conventions make sense so far").**
 
-## Proposal
+## Conventions
 
 1. **Units of work** are features (a thin end-to-end slice) or experiments.
    Each is a folder `features/<kebab-case-slug>/` with:
@@ -25,11 +24,14 @@ confirmation.**
    [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/),
    for example `feat(sim): ...` or `fix(demand): ...`. A change that
    invalidates cached results is marked breaking (`!`).
-4. **Branches.** Work happens on the session's development branch
-   (`claude/youthful-bardeen-pq6mu1`). Merging to `main` is the author's
-   call.
-5. **Schedule**, working back from the deadlines. Dates are latest-by, not
-   targets. Scope shrinks before dates move.
+4. **Work on `main`** (author, 2026-11-04). There are no feature branches.
+   Pull before starting, and push only after the checks pass. Never
+   force-push `main`.
+5. ~~**Schedule**, working back from the deadlines.~~ Not used (author,
+   2026-11-04): the author works at their own pace, with no artificially
+   spread-out timeline. The only fixed dates are the course deadlines in
+   [../index.md](../index.md). The proposed table is kept below for the
+   record.
 
 | By | Work | Must exist at the end |
 |---|---|---|
@@ -41,7 +43,3 @@ confirmation.**
 | 2026-11-27 | **Experiment cut-off** | No new paid runs |
 | 2026-12-04 | *Final report due (written by the author)* | Figures and tables from the experiment reports |
 
-## Open questions (nobody has decided)
-
-- Whether to merge to `main`, and when.
-- The schedule above is a proposal.

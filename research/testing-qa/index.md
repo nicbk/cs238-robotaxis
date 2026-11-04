@@ -1,9 +1,8 @@
 # Testing and QA
 
-How the simulator, policies, and pipelines are tested. Status: **proposed by
-the agent (2026-11-03), awaiting the author's confirmation.**
+How the simulator, policies, and pipelines are tested. Status: **accepted by the author (2026-11-04: "conventions make sense so far").**
 
-## Proposal
+## Conventions
 
 1. **pytest** (9.2.0), with pytest-xdist (3.8.0) for parallel CPU tests and
    hypothesis (6.170.14) for property tests on pure functions.

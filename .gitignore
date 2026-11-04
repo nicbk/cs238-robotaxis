@@ -1,0 +1,21 @@
+# Secrets: never committed (research/experiment-tracking/index.md).
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# Large or generated artefacts live in the Hugging Face results repository,
+# not in git (research/experiment-tracking/index.md).
+results/
+data/
+*.graphml
+*.osm
+*.osm.gz
+*.pbf
