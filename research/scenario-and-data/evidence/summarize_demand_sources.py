@@ -12,6 +12,10 @@ It downloads into <download_dir> (if not already there) and prints:
    (view `connectsf_trippattern`). Prints intra-SF totals by mode, and how
    far drawing each trip's destination independently of its origin is
    from the real district-to-district matrix (drive + Uber/Lyft).
+3. SFCTA CMP 2025 mid-block counts (all vehicles, Tue-Thu, 29 locations):
+   the share of the day's traffic in the AM peak (7-9 a.m.) and PM peak
+   (4:30-6:30 p.m.), compared with the ride-hail profile's share in the
+   same windows.
 2. SFCTA "TNCs Today" (Nov-Dec 2016): ride-hail pickups and drop-offs per
    TAZ (981 zones), per day of week (0 = Monday) and hour (3..26, where
    24..26 are 0-2 a.m. of the next day). Prints totals per day and the
@@ -30,6 +34,9 @@ import urllib.request
 
 TRIP_PATTERN_URL = "https://api.sfcta.org/api/connectsf_trippattern"
 TNC_TAZ_URL = "https://www.sfcta.org/sites/default/files/2019-06/trip_stats_taz_0.csv"
+CMP_FILES = "https://www.sfcta.org/sites/default/files/2025-12/"
+CMP_DAILY_URL = CMP_FILES + "SFCTA_CMP2025_Fig4-27_Mid-Block_Mid-week_ADT.csv"
+CMP_PEAK_URL = CMP_FILES + "SFCTA_CMP2025_Fig4-28_Mid-Block_Mid-week_Average_AM-PM_Peak_Traffic_Counts.csv"
 OUTSIDE_SF = {"south_bay", "east_bay", "north_bay"}
 NON_DISTRICT_FIELDS = {"year", "group_mode", "group_purpose", "odistrict"}
 
@@ -100,6 +107,37 @@ def summarize_trip_patterns(path: pathlib.Path) -> None:
         print(f"  {o} -> {d}: actual {matrix[(o, d)]:,.0f}, independent {independent(o, d):,.0f}")
 
 
+def read_csv_rows(path: pathlib.Path) -> list[dict[str, str]]:
+    """Read a CSV that may start with a UTF-8 byte-order mark."""
+    return list(csv.DictReader(path.open(encoding="utf-8-sig")))
+
+
+def tnc_weekday_profile(path: pathlib.Path) -> dict[int, float]:
+    """Tue-Thu average ride-hail pickups per hour; keys 3..26 (24..26 = 0-2 a.m.)."""
+    per_day_hour = collections.defaultdict(collections.Counter)
+    for r in read_csv_rows(path):
+        per_day_hour[r["day_of_week"]][int(r["hour"])] += float(r["pickups"])
+    weekdays = ["1", "2", "3"]
+    return {h: sum(per_day_hour[d][h] for d in weekdays) / len(weekdays) for h in range(3, 27)}
+
+
+def summarize_cmp_peaks(daily_path: pathlib.Path, peak_path: pathlib.Path, tnc_path: pathlib.Path) -> None:
+    daily = {r["Year"]: r for r in read_csv_rows(daily_path)}
+    peaks = {r["Year"]: r for r in read_csv_rows(peak_path)}
+    print("\n[CMP mid-block counts, all vehicles] share of daily traffic")
+    for year in ["2015", "2019", "2023", "2025"]:
+        day_total = float(daily[year]["all locations"])
+        am = float(peaks[year]["All AM"]) / day_total
+        pm = float(peaks[year]["All PM"]) / day_total
+        print(f"  {year}: AM peak 7-9 {am:.1%}, PM peak 4:30-6:30 {pm:.1%}, daily {day_total:,.0f}")
+    profile = tnc_weekday_profile(tnc_path)
+    day_total = sum(profile.values())
+    am_tnc = (profile[7] + profile[8]) / day_total
+    pm_tnc = (0.5 * profile[16] + profile[17] + 0.5 * profile[18]) / day_total
+    print(f"  ride-hail (2016, same windows): AM {am_tnc:.1%}, PM {pm_tnc:.1%}"
+          " (half-hours split evenly within their hour)")
+
+
 def summarize_tnc(path: pathlib.Path) -> None:
     rows = list(csv.DictReader(path.open()))
     per_day = collections.Counter()
@@ -123,7 +161,13 @@ def main() -> None:
     download_dir = pathlib.Path(sys.argv[1])
     download_dir.mkdir(parents=True, exist_ok=True)
     summarize_trip_patterns(download(TRIP_PATTERN_URL, download_dir / "connectsf_trippattern.json"))
-    summarize_tnc(download(TNC_TAZ_URL, download_dir / "trip_stats_taz_0.csv"))
+    tnc_path = download(TNC_TAZ_URL, download_dir / "trip_stats_taz_0.csv")
+    summarize_tnc(tnc_path)
+    summarize_cmp_peaks(
+        download(CMP_DAILY_URL, download_dir / "cmp2025_midblock_daily.csv"),
+        download(CMP_PEAK_URL, download_dir / "cmp2025_midblock_peaks.csv"),
+        tnc_path,
+    )
 
 
 if __name__ == "__main__":

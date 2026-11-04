@@ -79,7 +79,24 @@ modelled ([../simulation/road-network.md](../simulation/road-network.md)).
    figures. Hourly profile, Tue–Thu: 5.6% at 8 a.m., 8.3% at 7 p.m. (the
    peak), 0.4% at 3 a.m. Ride-hail is evening-heavy, so this profile is
    **not** the profile of all car trips.
-3. Also available, not yet needed: LEHD LODES 8.4 home-to-work flows by
+3. **SFCTA CMP 2025 mid-block counts, all vehicles** (29 locations,
+   Tuesday–Thursday): daily totals plus the AM-peak (7–9 a.m.) and PM-peak
+   (4:30–6:30 p.m.) totals, per year
+   ([daily CSV](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_Fig4-27_Mid-Block_Mid-week_ADT.csv);
+   [peaks CSV](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_Fig4-28_Mid-Block_Mid-week_Average_AM-PM_Peak_Traffic_Counts.csv)).
+   There are no hourly values outside the two peaks. Share of the day's
+   traffic:
+
+   | Window | All vehicles, 2025 | All vehicles, 2015–2023 | Ride-hail, 2016 |
+   |---|---|---|---|
+   | AM peak, 7–9 a.m. | 12.1% | 12.0–12.6% | 9.8% |
+   | PM peak, 4:30–6:30 p.m. | 13.4% | 12.8–13.6% | 12.9% |
+   | Rest of the day (20 h) | 74.5% | | 77.3% |
+
+   The ride-hail shape is close in the PM peak, but has about a fifth too
+   few trips in the AM peak. Where the surplus sits in the remaining 20
+   hours is not measured; the evening is the likely place.
+4. Also available, not yet needed: LEHD LODES 8.4 home-to-work flows by
    census block for 2023 (California OD file 97 MB,
    [Census](https://lehd.ces.census.gov/data/lodes/LODES8/)), and the CMP
    peak-period counts ([index.md](./index.md)).
@@ -107,9 +124,14 @@ evaluation will measure, so this matters to the comparison.
 3. **Five periods**, the SF model's: early morning, AM peak, midday, PM
    peak, evening. The exact boundaries are to be read from the SF model's
    documentation (not yet found).
-4. **Rate per period** from the TNC hourly profile, scaled to 1.73M per
-   day. This is the weakest input, because ride-hail is evening-heavy; an
-   all-traffic hourly profile for SF has not been found yet.
+4. ~~**Rate per period** from the TNC hourly profile, scaled to 1.73M per
+   day.~~ Revised the same day, after the CMP counts (data item 3) were
+   found: **the ride-hail hourly shape, corrected by the CMP counts.** The
+   hours inside 7–9 a.m. are scaled together to hold 12.1% of the day, the
+   hours inside 4:30–6:30 p.m. to hold 13.4%, and all other hours together
+   to hold the remaining 74.5%. Each window keeps its ride-hail shape
+   inside it, and the whole is scaled to 1.73M per day. Awaiting the
+   author.
 5. **Spatial densities per period:** origins from TNC pickups per TAZ,
    destinations from drop-offs per TAZ, both reweighted so that district
    totals match the SF model's car trips. This keeps the TAZ detail and
@@ -130,7 +152,11 @@ evaluation will measure, so this matters to the comparison.
 ## Open questions (nobody has decided)
 
 - The interpolation mechanism above.
-- Proposal 4: the ride-hail hourly profile as the time-of-day shape.
+- Proposal 4 (revised): the corrected ride-hail shape. A true 24-hour
+  profile of all vehicles would replace it. Candidates not yet obtained:
+  the CMP counters' raw hourly data (collected, but only peaks and daily
+  totals are published), and Caltrans PeMS freeway detectors (hourly, free
+  but needs an account; freeways, not city streets).
 - The number of mixture components per period, and how it is chosen
   (for example by held-out likelihood).
 - An all-traffic time-of-day profile to replace or check proposal 4.
