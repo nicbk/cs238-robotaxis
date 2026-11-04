@@ -19,8 +19,8 @@ to real data, and the fixed signal timing plans. Status: **research started
   fit them. *Decided (2026-11-04); interpolation mechanism proposed.*
 - [evidence/](./evidence/README.md): scripts and pinned inputs.
 - [signal-timing.md](./signal-timing.md): cycle length, phases, splits,
-  saturation flow and offsets for every signal. *Proposal, awaiting the
-  author.*
+  saturation flow, offsets, and signal priority at tunnel portals.
+  *Decided (2026-11-04); priority size proposed.*
 
 ## Data sources found so far
 

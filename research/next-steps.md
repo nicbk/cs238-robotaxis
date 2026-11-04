@@ -54,8 +54,9 @@ sessions, so the BBBike extract is used.
 ## Then, in order (accepted by the author, 2026-11-03)
 
 1. **Research [`scenario-and-data/`](./scenario-and-data/index.md)**
-   (2026-11-04: tunnel layout, depots, fleet size and the demand fit are
-   decided; **fixed signal timing plans are next**):
+   (**decided 2026-11-04**: tunnel layout, depots, fleet size, the demand
+   fit, and signal timing with priority at tunnel portals; a few details
+   remain proposals in each document):
    - the tunnel layout and its entry and exit points;
    - the number and locations of depots;
    - fleet size;

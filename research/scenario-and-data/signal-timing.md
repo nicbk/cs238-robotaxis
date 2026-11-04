@@ -1,7 +1,53 @@
 # Fixed signal timing plans
 
-How every traffic signal in the simulation is timed. Status: **proposal by
-the agent (2026-11-04), awaiting the author.** Nothing here is decided.
+How every traffic signal in the simulation is timed. Status: **decided by the author
+(2026-11-04)**, except the size and scope of the tunnel signal priority
+(see the interpretation below).
+
+## Decided by the author (2026-11-04)
+
+1. **Proposals 1–6 below are accepted** ("otherwise yes"): fixed-time
+   signals, a 60 s cycle everywhere, two phases, green split by lane count
+   within 22–36 s with 4 s lost time per phase, 1,800 vehicles per hour per
+   lane on green, and random offsets from a scenario-seeded generator of
+   their own. Not built yet.
+2. **Signal priority at tunnel portals** replaces proposal 7. The author:
+   "cities often have signal priority systems to allow public
+   infrastructure to use a corridor with greater efficiency. What if we
+   implement a simple version of this where the next light outside of a
+   tunnel access point is green for longer/red for shorter than what is
+   normal? (thus at that junction any other lights are red for longer,
+   green for shorter)". Not built yet. (The author wrote "to address 5";
+   the content is about the portals, which were proposal 7.)
+3. **No public records request for real timing cards** ("no that is
+   overkill").
+
+## Agent's interpretation of decision 2 (awaiting the author)
+
+- **Where:** the signalled junction where each tunnel ramp meets the
+  surface, at the six portals. If a ramp meets an unsignalled junction,
+  priority goes to the first signal downstream on the corridor street.
+- **What:** still fixed-time, not triggered by approaching vehicles. The
+  phase that releases the ramp (the Geary or 19th Ave phase, as in the old
+  proposal 7) gets **10 s more green** than its normal split, and the
+  cross street 10 s less. For two equal streets: 40 s and 20 s instead of
+  30 s and 30 s. The cross street's green stays at least 20 s.
+- **Why 10 s:** real transit signal priority extends a green by up to a
+  preset maximum, reported as 5 s in Montreal, 20 s in Rotterdam and 30 s
+  in Toronto ([Mobycon for the TTC, 2026](https://www.toronto.ca/legdocs/mmis/2026/ttc/bgrd/backgroundfile-264729.pdf);
+  search summary). A fixed 10 s is a moderate, always-on version of
+  that. The SFMTA runs priority for Muni at about 450 intersections and
+  reports an 8% travel-time cut on Lombard and Richardson
+  ([SFMTA workshop](https://sfmta.com/media/34264/download); search
+  summary).
+- **Side effect, stated plainly:** private cars on Geary and 19th Ave at
+  those junctions get the longer green too, and cross-street traffic
+  waits longer. The SFMTA's own pilot saw one side street's average wait
+  rise from 46 s to 87 s (same source).
+- **In the comparison without tunnels**, those six junctions use normal
+  timing: the priority belongs to the tunnel scenario, as it would in a
+  real city. The measured effect of the tunnels then includes the effect
+  of the priority.
 
 Binding context:
 - signals gate queue outflow on fixed timing plans, not learned ones
@@ -58,7 +104,7 @@ Binding context:
   ([Caltrans CTCDC report](https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/ctcdc/20180218/20180218-ctcdc-item-18-08-report-min-yellow-light-interval-timing-v3-a11y.pdf);
   search summary).
 
-## Agent's proposals (awaiting the author's confirmation)
+## Agent's proposals (1–6 accepted 2026-11-04; 7 replaced by decision 2)
 
 1. **Every signal is fixed-time**, including the 20% that are actuated in
    reality. Without detector data, actuation cannot be calibrated, and a
@@ -91,15 +137,17 @@ Binding context:
    coordinated into green waves, so random offsets make surface traffic
    somewhat slower than it is; but no offsets are published, and choosing
    a coordination plan would be a design of its own.
-7. **Tunnel portals.** A ramp that joins a signalled surface junction is
+7. ~~**Tunnel portals.** A ramp that joins a signalled surface junction is
    released in the phase of the corridor street it runs alongside (Geary
-   or 19th Ave). A ramp at an unsignalled junction merges freely.
+   or 19th Ave). A ramp at an unsignalled junction merges freely.~~
+   Extended by decision 2 (signal priority at portals).
 
 ## Open questions (nobody has decided)
 
-- All of the above.
-- Whether to request real timing cards for the corridor's signals through
-  a public records request (slow, but would replace proposals 2–4 and 6
-  where it matters most).
+- The size (10 s) and placement of the portal priority, and whether the
+  comparison without tunnels keeps normal timing there (interpretation of
+  decision 2).
+- Pedestrians are not modelled, so a 20 s cross-street green is not
+  checked against the time needed to walk across Geary or 19th Ave.
 - Whether to check the simulated speeds against the CMP's measured AM and
   PM segment speeds (an evaluation question: [../index.md](../index.md)).
