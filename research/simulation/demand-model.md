@@ -54,6 +54,12 @@ generated over the simulated day. Nothing here is built yet.
     mechanism is a proposal, in
     [../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md).
     Not built yet.
+11. **Time-of-day shape** (2026-11-04): the AM peak (7–9 a.m.) holds 12.1%
+    and the PM peak (4:30–6:30 p.m.) 13.4% of the day's trips, from CMP
+    all-vehicle counts on SF streets; the remaining 74.5% follows the 2017
+    NHTS Bay Area weekday car-trip start times
+    ([../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md),
+    decision 4). Not built yet.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 

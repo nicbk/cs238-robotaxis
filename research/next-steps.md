@@ -53,8 +53,9 @@ sessions, so the BBBike extract is used.
 
 ## Then, in order (accepted by the author, 2026-11-03)
 
-1. **Research `scenario-and-data/`** (started 2026-11-04 with the tunnel
-   layout):
+1. **Research [`scenario-and-data/`](./scenario-and-data/index.md)**
+   (2026-11-04: tunnel layout, depots, fleet size and the demand fit are
+   decided; **fixed signal timing plans are next**):
    - the tunnel layout and its entry and exit points;
    - the number and locations of depots;
    - fleet size;
@@ -71,6 +72,9 @@ sessions, so the BBBike extract is used.
    That measurement replaces the estimates in
    [compute-infrastructure/index.md](./compute-infrastructure/index.md)
    before any training plan is committed to.
+
+Every external source goes into [sources.md](./sources.md) in the same
+change that cites it (author, 2026-11-04).
 
 Each step is discussed with the author before execution (AGENTS.md,
 "Discuss before executing"). Paid runs need the author's explicit go-ahead

@@ -25,6 +25,11 @@ the course deadlines. A research topic is decided as soon as there is
 enough evidence to choose, and topics the scope does not need are not
 opened, so that most of the time goes to implementation and experiments.
 
+## Sources
+
+[sources.md](./sources.md) lists every external source the research uses,
+for the status update and final report.
+
 ## Next steps
 
 See [next-steps.md](./next-steps.md) for the current state and what to do

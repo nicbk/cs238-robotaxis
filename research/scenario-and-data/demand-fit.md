@@ -2,9 +2,9 @@
 
 Where the total demand rate, the time-of-day pattern, and the per-period
 origin and destination mixtures come from, and how they are fitted.
-Status: **proposals 1–3, 5 and 6 accepted by the author (2026-11-04)**,
-with interpolation between periods added. Proposal 4 (the time-of-day
-source) is still open. The interpolation mechanism and the
+Status: **proposals 1–6 accepted by the author (2026-11-04)**, proposal 4
+in its twice-revised form, with interpolation between periods added. The
+interpolation mechanism and the open questions below are not decided. The interpolation mechanism and the
 open questions below are not decided.
 
 ## Decided by the author (2026-11-04)
@@ -16,8 +16,12 @@ open questions below are not decided.
    periods** so that load does not change abruptly (the author's
    addition).
 4. ~~**Rate per period from the ride-hail hourly profile** (proposal 4).~~
-   Recorded in error: the author asked what this question meant, so it is
-   **still open** (re-asked 2026-11-04 with a plainer explanation).
+   Recorded in error: the author asked what this question meant.
+   **Decided later the same day: proposal 4 as revised twice** ("yes we
+   can go with this"): the CMP all-vehicle counts set the AM peak (7–9
+   a.m.) to 12.1% and the PM peak (4:30–6:30 p.m.) to 13.4% of the day's
+   trips; the other 74.5% follows the NHTS Bay Area weekday car-trip shape.
+   Not built yet.
 5. **Spatial densities from ride-hail pickups and drop-offs per TAZ,
    reweighted to the SF model's district totals** (proposal 5).
 6. **Destinations depend on the origin's district** (proposal 6).
@@ -53,6 +57,8 @@ mixtures** (items 1–3, 6, 7). Trips leaving or entering the city are not
 modelled ([../simulation/road-network.md](../simulation/road-network.md)).
 
 ## Data found (measured 2026-11-04, script in [evidence/](./evidence/README.md))
+
+All sources below are also listed in [../sources.md](../sources.md).
 
 1. **SFCTA ConnectSF Trip Patterns**: daily person trips between 12 SF
    districts (and 3 outside regions), by mode and purpose, from the SF
@@ -151,7 +157,7 @@ independently of its origin:
 Downtown travel times from the west side are the kind of route the
 evaluation will measure, so this matters to the comparison.
 
-## Agent's proposals (all but 4 accepted 2026-11-04, see decisions above)
+## Agent's proposals (all accepted 2026-11-04, see decisions above)
 
 1. **Scope: intra-SF car trips only** (drive + Uber/Lyft), 1.73M person
    trips per weekday. These are the trips a robotaxi or a private car would
@@ -176,7 +182,7 @@ evaluation will measure, so this matters to the comparison.
    a strong evening bias. This gives about 17% of the day's trips in the
    evening (6:30 p.m.–midnight) instead of about 35%. The evening share is
    the least certain number, and could be varied in a later sensitivity
-   experiment. Awaiting the author.
+   experiment. Accepted as decision 4.
 5. **Spatial densities per period:** origins from TNC pickups per TAZ,
    destinations from drop-offs per TAZ, both reweighted so that district
    totals match the SF model's car trips. This keeps the TAZ detail and
@@ -197,10 +203,9 @@ evaluation will measure, so this matters to the comparison.
 ## Open questions (nobody has decided)
 
 - The interpolation mechanism above.
-- Proposal 4 (revised twice): CMP peaks, NHTS shape elsewhere. A true
-  24-hour all-vehicle profile on SF streets would replace it. The only
-  candidate left is the CMP counters' raw hourly data, which is collected
-  but not published; it would have to be requested from the SFCTA.
+- Whether to request the CMP counters' raw hourly data from the SFCTA. It
+  is collected but not published, and would replace decision 4 with a
+  true 24-hour all-vehicle profile on SF streets.
 - The number of mixture components per period, and how it is chosen
   (for example by held-out likelihood).
 - An all-traffic time-of-day profile to replace or check proposal 4.

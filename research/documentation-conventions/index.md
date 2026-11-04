@@ -49,6 +49,13 @@ that this project does not depend on that folder.
    tutorials, how-to guides, reference, and explanation
    ([diataxis.fr](https://diataxis.fr/)).
 6. **Formatting:** relative links, prose wrapped at about 80 columns.
+7. **One sources register** (author, 2026-11-04: "make sure we note down
+   all sources since i will eventually have to report this all"):
+   [../sources.md](../sources.md) lists every external source with what it
+   is used for, how it was read, its licence where known, the citing
+   document, and the date first recorded. A change that cites a new
+   source adds it to the register in the same commit. Sources checked and
+   found unusable are listed too.
 
 ## Sources
 
