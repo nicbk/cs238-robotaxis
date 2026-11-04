@@ -1,0 +1,33 @@
+# Git hooks (research/coding-conventions/index.md, item 8).
+# Install with: uv run pre-commit install --hook-type pre-commit --hook-type pre-push
+# Hooks run at commit time unless they say otherwise.
+default_stages: [pre-commit]
+repos:
+  # On every commit: lint and format with Ruff (pinned to the same version as
+  # the dev dependency in pyproject.toml).
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 25bcf95026b96e2dd3c0aec3090c3d6ef6ca2e6c  # v0.17.3
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+  # On every commit: refuse staged secrets (for example a Hugging Face token).
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # v8.30.1
+    hooks:
+      - id: gitleaks
+  # Before every push: the type check and the default test tier, run in the
+  # project's own uv environment so versions match uv.lock.
+  - repo: local
+    hooks:
+      - id: basedpyright
+        name: basedpyright (strict)
+        entry: uv run basedpyright
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+      - id: pytest-default-tier
+        name: pytest (default tier)
+        entry: uv run pytest -q
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

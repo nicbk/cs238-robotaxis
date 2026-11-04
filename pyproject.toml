@@ -1,0 +1,100 @@
+[project]
+name = "cs238-robotaxis"
+version = "0.1.0"
+description = "Robotaxi and human agents in a San Francisco road-segment queue simulation, with and without robotaxi-only tunnels (AA228/CS238 final project)."
+readme = "README.md"
+authors = [{ name = "Nicolas Kennedy", email = "nicbk@stanford.edu" }]
+# Python 3.12 is Colab's runtime Python (research/coding-conventions/index.md).
+requires-python = ">=3.12,<3.13"
+# Exact pins, current on 2026-11-03 (research/coding-conventions/index.md).
+# A pin changes only by a deliberate commit, because uv.lock is part of every
+# result's cache key (research/experiment-tracking/index.md).
+dependencies = [
+    "jaxtyping==0.3.11",
+    "matplotlib==3.11.2",
+    "numpy==2.5.4",
+    "pandas==3.1.0",
+    "pyarrow==26.0.1",
+    "scipy==1.18.1",
+    "torch==2.15.0",
+]
+
+[dependency-groups]
+# Only the one-time road-network build needs OSMnx.
+network-build = ["osmnx==2.1.1"]
+dev = [
+    "basedpyright==1.40.2",
+    "beartype==0.23.1",
+    "hypothesis==6.170.14",
+    "networkx==3.7",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = "==0.13.7"
+default-groups = ["dev"]
+
+# CPU builds of PyTorch everywhere except where a CUDA build is chosen on
+# purpose (research/coding-conventions/index.md, item 2). `explicit` keeps
+# every other package on PyPI.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+# Evidence scripts under research/ are frozen records of how a measurement
+# was made; reformatting them would make them differ from the code that
+# produced the recorded numbers. other-project/ is to be deleted.
+extend-exclude = ["research", "other-project"]
+# pre-commit passes file names explicitly; apply the excludes to them too.
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PERF", "RUF", "NPY", "PT", "D"]
+# jaxtyping's shape strings ("segments", "batch time") look like undefined
+# names in annotations to pyflakes; F722 is the documented exception.
+ignore = ["F722"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Test names say what they check; a docstring per test adds nothing.
+"tests/**" = ["D100", "D103", "D104"]
+
+[tool.basedpyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The default tier runs on every commit; `city` and `gpu` are opted into
+# with `-m city` or `-m gpu` (research/testing-qa/index.md, item 2).
+# jaxtyping checks tensor shapes and dtypes with beartype at runtime, but only
+# under pytest, never in paid runs (research/coding-conventions/index.md,
+# item 7).
+addopts = [
+    "-m", "not city and not gpu",
+    "--jaxtyping-packages=cs238_robotaxis,beartype.beartype",
+    "--strict-markers",
+]
+markers = [
+    "city: uses the full San Francisco network; minutes on CPU",
+    "gpu: needs CUDA; run by hand on a GPU runtime",
+]

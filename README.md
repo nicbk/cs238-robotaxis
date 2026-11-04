@@ -1,0 +1,68 @@
+# CS238 Robotaxis
+
+Robotaxi and human agents in a road-segment queue simulation of San
+Francisco, with and without robotaxi-only tunnels. AA228/CS238 final
+project by Nicolas Kennedy.
+
+The project documentation starts at [index.md](./index.md); agent
+guidelines are in [AGENTS.md](./AGENTS.md).
+
+## How to set up
+
+Requires [uv](https://docs.astral.sh/uv/) 0.13.7 (pinned in
+`pyproject.toml`). uv installs Python 3.12 and every pinned dependency
+from `uv.lock`:
+
+```bash
+uv sync
+```
+
+To also install the tools for the one-time road-network build (OSMnx):
+
+```bash
+uv sync --group network-build
+```
+
+## How to run the checks
+
+The same checks run in CI on every push.
+
+```bash
+uv run ruff check
+```
+
+```bash
+uv run ruff format --check
+```
+
+```bash
+uv run basedpyright
+```
+
+```bash
+uv run pytest
+```
+
+`uv run pytest` runs the default tier only: CPU, seconds, small networks.
+The slower tiers are selected by marker:
+
+```bash
+uv run pytest -m city
+```
+
+```bash
+uv run pytest -m gpu
+```
+
+Under pytest, tensor shapes and dtypes annotated with jaxtyping are checked
+at runtime by beartype. Outside pytest they are not checked, so runs pay no
+cost for it.
+
+## How to install the git hooks
+
+```bash
+uv run pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+
+Ruff and Gitleaks run on every commit; the type check and the default test
+tier run before every push.

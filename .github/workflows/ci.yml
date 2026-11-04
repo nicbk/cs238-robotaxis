@@ -1,0 +1,53 @@
+# Continuous integration on CPU runners (research/testing-qa/index.md, item 6):
+# Ruff, basedpyright, the default test tier, and a Gitleaks scan of the whole
+# history. Actions are pinned by commit SHA; the token is read-only; no cloud
+# credentials are available to this workflow.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # Gitleaks scans every commit, not only the latest.
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        with:
+          version: "0.13.7"
+
+      - name: Install the locked environment
+        run: uv sync --locked
+
+      - name: Ruff (lint)
+        run: uv run ruff check
+
+      - name: Ruff (format)
+        run: uv run ruff format --check
+
+      - name: basedpyright (strict)
+        run: uv run basedpyright
+
+      - name: pytest (default tier)
+        run: uv run pytest
+
+      - name: Gitleaks (whole history)
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "${base}/${archive}"
+          curl -sSfL "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt" -o checksums.txt
+          grep " ${archive}\$" checksums.txt | sha256sum --check -
+          tar -xzf "${archive}" gitleaks
+          ./gitleaks git --redact --verbose .

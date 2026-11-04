@@ -40,3 +40,20 @@ decided (author, 2026-11-03). Versions checked on PyPI on 2026-11-03.
 - **Package name `cs238-robotaxis`**, the same as the GitHub repository.
   Python import names cannot contain hyphens, so the import name is
   `cs238_robotaxis` (agent's reading, standard practice): `src/cs238_robotaxis/`.
+
+## Implemented (2026-11-04)
+
+Built in [../../features/project-skeleton/](../../features/project-skeleton/status.md):
+`pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, and
+`.github/workflows/ci.yml`. How to run the checks is in
+[../../README.md](../../README.md).
+
+Choices made while building it, **awaiting the author's review** (nobody
+decided them):
+- Ruff skips `research/` and `other-project/`. Evidence scripts are frozen
+  records of how a measurement was made, so they are not reformatted.
+- Gitleaks scans staged changes on commit, and the whole history in CI.
+- Ruff runs at commit time only; basedpyright and the default test tier
+  before push.
+- CI uses `ubuntu-24.04` with a 20-minute limit.
+- uv was upgraded in this session from 0.11.32 to the pinned 0.13.7.
