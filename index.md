@@ -12,4 +12,5 @@ documents the current task needs (see [AGENTS.md](./AGENTS.md),
   resuming work.** Current state and what to do next.
 - [research/index.md](./research/index.md): researched decisions that later
   stages build on, plus project facts and deadlines.
-- `features/`: concrete tasks planned from the research. Not started yet.
+- [features/index.md](./features/index.md): concrete units of work planned
+  from the research, in build order.

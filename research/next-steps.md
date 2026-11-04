@@ -38,7 +38,8 @@ current step needs.
   [testing](./testing-qa/index.md), and
   [project management](./project-management-conventions/index.md) (work
   directly on `main`, no timeline beyond the course deadlines).
-- **Nothing is built yet.** There is no `src/`, `tests/`, or `features/`.
+- **Features planned (2026-11-04)** in [../features/index.md](../features/index.md):
+  six units, built in order, starting with the project skeleton.
 - `other-project/` can be deleted by the author at any time. Everything
   this project took from it is restated under `research/`.
 
@@ -62,7 +63,8 @@ sessions, so the BBBike extract is used.
 
 ## Then, in order (accepted by the author, 2026-11-03)
 
-**Next: step 3, the simulator core.** Steps 1 and 2 are done.
+**Next: step 3, the simulator core**, split into the six features in
+[../features/index.md](../features/index.md). Steps 1 and 2 are done.
 
 1. **Research [`scenario-and-data/`](./scenario-and-data/index.md)**
    (**decided 2026-11-04**: tunnel layout, depots, fleet size, the demand
