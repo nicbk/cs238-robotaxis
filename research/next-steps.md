@@ -8,7 +8,7 @@ current step needs.
 
 ## State
 
-- **Research decided or mostly decided:**
+- **Research decided** (small open items remain in each document):
   - [simulation/](./simulation/index.md): road-segment queue model, own
     PyTorch simulator, full-city traffic, OSM network via BBBike, SFMTA
     signals and speed limits, one-way streets followed;
@@ -20,6 +20,15 @@ current step needs.
     snapshots;
   - [compute-infrastructure/](./compute-infrastructure/index.md): 300 Colab
     Pro units, free CPU first.
+  - [scenario-and-data/](./scenario-and-data/index.md) (2026-11-04):
+    Geary/19th Ave tunnel with six portals and signal priority, 5,700
+    robotaxis, six depots, demand fitted to SFCTA, ride-hail, CMP and NHTS
+    data;
+  - [evaluation/](./evaluation/index.md) (2026-11-04): door-to-door
+    travel time on five routes and all trips, five setups (H, S0, S1, L0,
+    L1), questions Q1–Q4, 10 paired evaluation days, separate train and
+    eval seed namespaces, and a check of the surface-only setups against
+    CMP speeds.
 - **Conventions accepted (2026-11-04):**
   [documentation](./documentation-conventions/index.md),
   [experiment tracking](./experiment-tracking/index.md) (results in a
@@ -53,6 +62,8 @@ sessions, so the BBBike extract is used.
 
 ## Then, in order (accepted by the author, 2026-11-03)
 
+**Next: step 3, the simulator core.** Steps 1 and 2 are done.
+
 1. **Research [`scenario-and-data/`](./scenario-and-data/index.md)**
    (**decided 2026-11-04**: tunnel layout, depots, fleet size, the demand
    fit, and signal timing with priority at tunnel portals; a few details
@@ -63,7 +74,7 @@ sessions, so the BBBike extract is used.
    - fitting the per-period origin and destination mixtures (and the total
      demand rate) to real data;
    - fixed signal timing plans.
-2. **Research [`evaluation/`](./evaluation/index.md)** (mostly decided
+2. **Research [`evaluation/`](./evaluation/index.md)** (decided
    2026-11-04): metrics (for example, average travel times
    on popular routes by time of day), seeds, and keeping training and
    evaluation days apart.

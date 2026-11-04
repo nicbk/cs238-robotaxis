@@ -1,14 +1,18 @@
 # Days, seeds and statistics
 
 How training and evaluation days are kept apart, how many are run, and how
-a difference between two arms is judged. Status: **numbers of days and
-training runs decided by the author (2026-11-04)**; the other proposals
-are awaiting the author.
+a difference between two arms is judged. Status: **decided by the author
+(2026-11-04)**, except the items under open questions.
 
 ## Decided by the author (2026-11-04)
 
 1. **10 evaluation days per setup, and at least one training run per city
    to start** ("Sure"; proposals 4 and 5). Not built yet.
+2. **The other proposals are accepted** (author, 2026-11-04: "yes"): a day
+   is a demand seed; separate `train/` and `eval/` seed namespaces,
+   asserted in code; demand on its own generator, so every setup sees the
+   same requests on a given day; 95% paired bootstrap intervals; the
+   Friday-level stress day kept for after the milestone. Not built yet.
 
 ## Evidence
 
@@ -34,7 +38,7 @@ are awaiting the author.
   [Wikipedia, Variance reduction](https://en.wikipedia.org/wiki/Variance_reduction);
   search summaries).
 
-## Agent's proposals (awaiting the author's confirmation)
+## Agent's proposals (all accepted 2026-11-04)
 
 1. **A "day" is a demand seed.** Demand is fixed by the decided model, so
    two days differ only in the random draws: how many requests, and where
@@ -72,6 +76,6 @@ are awaiting the author.
 
 ## Open questions (nobody has decided)
 
-- The confidence level (95% proposed) and the bootstrap settings.
+- The bootstrap settings (number of resamples).
 - Whether a minimum effect size counts as meaningful (for example a
   minute on R1).

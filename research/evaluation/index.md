@@ -2,8 +2,8 @@
 
 How results are measured and compared: what is measured, which
 configurations are compared, which simulated days and seeds are used, and
-how a difference is judged. Status: **mostly decided by the author
-(2026-11-04).** Each document lists what is still a proposal.
+how a difference is judged. Status: **decided by the author
+(2026-11-04).** Small open items are listed in each document.
 
 Binding context:
 - the author's proposal measures "average transit times between popular

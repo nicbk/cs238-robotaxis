@@ -21,7 +21,13 @@ What is measured in an evaluation day. Status: **decided by the author
    but that they represent some notion of optimal transport given the real
    congestion patterns that we've introduced into the POMDP."
 
-## Agent's interpretations (awaiting the author)
+5. **Confirmed 2026-11-04** (author: "yes" to each): the interpretation of
+   decision 3 and the Holm–Bonferroni marking below, and proposals 1, 2
+   and 4–6 (one record per trip, door-to-door time, mean and 90th
+   percentile per route and hour, the secondary metrics, and the 3 a.m. to
+   3 a.m. day with at most 2 hours to finish). Not built yet.
+
+## Agent's interpretations (confirmed by the author, decision 5)
 
 - **Which setups decision 3 covers:** every setup without tunnels, that
   is H, S0 and L0 ([comparisons.md](./comparisons.md)), not only H. Each
@@ -33,7 +39,7 @@ What is measured in an evaluation day. Status: **decided by the author
   that question. Hour-by-hour results are shown as curves with intervals,
   without per-hour claims.
 
-## Agent's proposals (3 and 7 accepted 2026-11-04, 3 changed by decision 2; 1, 2 and 4–6 awaiting the author)
+## Agent's proposals (all accepted 2026-11-04; 3 changed by decision 2)
 
 1. **One record per trip.** Every human trip is logged: origin and
    destination (point and district), request time, how it was made
@@ -95,7 +101,5 @@ What is measured in an evaluation day. Status: **decided by the author
 
 ## Open questions (nobody has decided)
 
-- The Holm–Bonferroni proposal above.
 - The tolerance for the speed check, and what happens if it fails
   (recalibrate saturation flow or demand, or proceed and report it).
-- The 2-hour limit for finishing trips after the end of the day.

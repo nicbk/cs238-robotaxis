@@ -61,7 +61,7 @@ decided and what is still a proposal.
   proposed.*
 - [evaluation/index.md](./evaluation/index.md): metrics (route travel
   times by time of day), comparisons, seeds, and keeping training and
-  evaluation days apart. *Mostly decided (2026-11-04).*
+  evaluation days apart. *Decided (2026-11-04).*
 
 ### Infrastructure and engineering practice
 
