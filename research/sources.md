@@ -104,7 +104,7 @@ here.
 | Colas, C. et al., "How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments", 2018, [arXiv:1806.08295](https://arxiv.org/abs/1806.08295) | Number of seeds | Search summary | same | 2026-11-04 |
 | Agarwal, R. et al., "Deep Reinforcement Learning at the Edge of the Statistical Precipice", NeurIPS 2021, [arXiv:2108.13264](https://arxiv.org/abs/2108.13264); `rliable` library | Stratified bootstrap intervals with 3–10 runs | Abstract and library docs | same | 2026-11-04 |
 | Georgia Tech ISyE 6644, "Comparing Systems" module, [PDF](https://www2.isye.gatech.edu/~sman/courses/6644/Module10-ComparingSystems-201128.pdf); [Wikipedia, Variance reduction](https://en.wikipedia.org/wiki/Variance_reduction) | Common random numbers, paired intervals | Search summary | same | 2026-11-04 |
-| SFCTA, CMP 2025 per-segment speeds, [AM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-1_CMP_Segments_Average_Speeds_AM_Peak.csv), [PM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-2_CMP_Segments_Average_Speeds_PM_Peak.csv) | Reference check of simulated speeds | Link found in the report; files not yet downloaded | [evaluation/metrics.md](./evaluation/metrics.md) | 2026-11-04 |
+| SFCTA, CMP 2025 per-segment speeds, [AM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-1_CMP_Segments_Average_Speeds_AM_Peak.csv), [PM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-2_CMP_Segments_Average_Speeds_PM_Peak.csv) | Reference check of simulated speeds (per segment, every CMP year 1991–2025) | Original (headers checked; values not yet analysed) | [evaluation/metrics.md](./evaluation/metrics.md) | 2026-11-04 |
 
 ## Compute and tooling
 

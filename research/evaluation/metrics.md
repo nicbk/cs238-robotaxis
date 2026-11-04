@@ -53,10 +53,13 @@ What is measured in an evaluation day. Status: **proposal by the agent
    measurements per segment
    ([AM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-1_CMP_Segments_Average_Speeds_AM_Peak.csv),
    [PM](https://www.sfcta.org/sites/default/files/2025-12/SFCTA_CMP2025_AttA1-2_CMP_Segments_Average_Speeds_PM_Peak.csv)).
-   The network averages to match are 16.1 mph (AM) and 14.7 mph (PM) on
+   The 2025 network averages are 16.1 mph (AM) and 14.7 mph (PM) on
    arterials. This is the project's reference check (AGENTS.md, "Compare
-   against the reference"). Demand is from 2015–2017 sources and the
-   speeds from 2025, so a perfect match is not expected.
+   against the reference"). The files hold per-segment speeds for every
+   CMP year from 1991 to 2025 (checked 2026-11-04). **The 2015 speeds are
+   the better reference**, because the trip matrix is for 2015; 2025 is
+   reported beside it. The 2015 network averages are still to be read
+   from the files.
 
 ## Open questions (nobody has decided)
 
