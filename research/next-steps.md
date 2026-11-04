@@ -33,25 +33,28 @@ current step needs.
 - `other-project/` can be deleted by the author at any time. Everything
   this project took from it is restated under `research/`.
 
-## First, in the fresh session
+## Done at the start of the second session (2026-11-04)
 
-1. **Check the Hugging Face token.** The author has put it in a local `.env`
-   (git-ignored) and expects a fresh session to see it. Confirm that
-   `HF_TOKEN` is available without printing its value. Never commit
-   `.env`, and never echo the token.
-2. **Ask the author for the results repository's name.** It is still open
-   in [experiment-tracking/index.md](./experiment-tracking/index.md).
-3. **Rebuild the cached SF network if needed.** This session's graph and
-   virtual environment lived in its scratchpad and are gone. Rebuilding
-   takes about 6.5 minutes on 4 CPUs with
-   [simulation/evidence/build_sf_graph.py](./simulation/evidence/build_sf_graph.py),
-   following [simulation/evidence/README.md](./simulation/evidence/README.md)
-   for the pinned inputs and checksum. Overpass resets connections from
-   these sessions, so the BBBike extract is used.
+1. `HF_TOKEN` is available in the cloud session's environment (there is no
+   `.env` in the checkout). Its scope is still open, see
+   [experiment-tracking/index.md](./experiment-tracking/index.md).
+2. The results repository is `nicolasnicbk/cs238-robotaxis-results`
+   (private, created).
+3. The author allowed this session to push to `main` (2026-11-04), as the
+   project-management conventions require.
+
+Still to do when a step needs it: **rebuild the cached SF network.** It
+lived in the first session's scratchpad. Rebuilding takes about 6.5 minutes
+on 4 CPUs with
+[simulation/evidence/build_sf_graph.py](./simulation/evidence/build_sf_graph.py),
+following [simulation/evidence/README.md](./simulation/evidence/README.md)
+for the pinned inputs and checksum. Overpass resets connections from these
+sessions, so the BBBike extract is used.
 
 ## Then, in order (accepted by the author, 2026-11-03)
 
-1. **Research `scenario-and-data/`:**
+1. **Research `scenario-and-data/`** (started 2026-11-04 with the tunnel
+   layout):
    - the tunnel layout and its entry and exit points;
    - the number and locations of depots;
    - fleet size;

@@ -63,11 +63,18 @@ researched decisions, without its Modal-specific parts.
    artefacts are never committed to git. The token is read from the
    environment variable `HF_TOKEN`, which `huggingface_hub` uses by default.
    It is never committed: `.env` is in `.gitignore`.
+10. **The results repository is `nicolasnicbk/cs238-robotaxis-results`**,
+    a private Hugging Face dataset (author, 2026-11-04: "yes we can do a
+    private cs238-robotaxis-results"). Created by the agent on 2026-11-04;
+    confirmed private through the Hub API. Empty so far.
 
 ## Open questions (nobody has decided)
 
-- **The token in this cloud session.** The author's token is in a local
-  `.env`, which this session cannot see. For this session to upload
-  results, `HF_TOKEN` has to be set in the cloud environment's settings,
-  with write access limited to the results repository.
-- The name of the results repository.
+- **The token's scope.** `HF_TOKEN` is set in this cloud session's
+  environment (checked 2026-11-04 with `whoami`, value never printed). It
+  is a fine-grained token for user `nicolasnicbk`, but its write access
+  covers the whole user namespace, not only the results repository. It
+  also grants write access to Inference Endpoints, serverless inference,
+  and Jobs, which are billed services. The project does not use them. The
+  agent suggested narrowing the token to read and write on the results
+  repository only; the author has not decided.
