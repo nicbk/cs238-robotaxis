@@ -1,9 +1,29 @@
 # Comparisons
 
 Which configurations are evaluated, and which policies each one uses.
-Status: **proposal by the agent (2026-11-04), awaiting the author.**
+Status: **decided by the author (2026-11-04).**
 
-## Agent's proposals (awaiting the author's confirmation)
+## Decided by the author (2026-11-04)
+
+1. **The five setups H, S0, S1, L0, L1** ("I agree with the five
+   setups"). Not built yet.
+2. **Q1–Q3 as proposed** ("Q1-Q3 make sense"). Not built yet.
+3. **Q4 is redefined** ("If asking whether robotaxis help at all, then we
+   are interested in whether any of the other four setups have an advantage
+   over H (humans only)"), and is included in the milestone ("We can
+   include it"). Q4 compares each of S0, S1, L0 and L1 against H. Not
+   built yet.
+4. **Each city has its own trained human policy** (proposal 3). The
+   author: "the process for training the L experiments are that we train
+   the human policy a second time after first training the robotaxi
+   policy, and so the human policies may differ." Not built yet.
+
+Note on decision 3 (agent): only S0 against H changes a single thing.
+S1, L0 and L1 against H each bundle several changes (robotaxis, tunnels,
+learning), so they answer "is this setup better than everyone driving",
+not which change caused it. Q1–Q3 isolate the causes.
+
+## Agent's proposals (accepted 2026-11-04, Q4 changed by decision 3)
 
 1. **Five configurations ("arms"):**
 
@@ -22,7 +42,8 @@ Status: **proposal by the agent (2026-11-04), awaiting the author.**
      robotaxis?** L1 against L0.
    - Q2: does learning help, given tunnels? L1 against S1.
    - Q3: do tunnels help scripted robotaxis? S1 against S0.
-   - Q4: do robotaxis help at all, compared with everyone driving? S0
+   - ~~Q4: do robotaxis help at all, compared with everyone driving? S0
+     against H.~~ Replaced by decision 3: each of S0, S1, L0 and L1
      against H.
 3. **The "one thing" in Q1 is the city, and everything trained in it.**
    The tunnel world and the no-tunnel world each run the full four-phase
@@ -41,9 +62,5 @@ Status: **proposal by the agent (2026-11-04), awaiting the author.**
 
 ## Open questions (nobody has decided)
 
-- The arms and questions above, in particular whether Q1 compares whole
-  trained worlds (proposal 3) or holds the human policy fixed across both
-  arms.
-- Whether Q4 is needed for the milestone.
 - What "well enough" means for stopping the alternating training
   ([../learning-methods/training-schedule.md](../learning-methods/training-schedule.md)).

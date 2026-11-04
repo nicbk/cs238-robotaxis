@@ -1,8 +1,14 @@
 # Days, seeds and statistics
 
 How training and evaluation days are kept apart, how many are run, and how
-a difference between two arms is judged. Status: **proposal by the agent
-(2026-11-04), awaiting the author.**
+a difference between two arms is judged. Status: **numbers of days and
+training runs decided by the author (2026-11-04)**; the other proposals
+are awaiting the author.
+
+## Decided by the author (2026-11-04)
+
+1. **10 evaluation days per setup, and at least one training run per city
+   to start** ("Sure"; proposals 4 and 5). Not built yet.
 
 ## Evidence
 
@@ -50,14 +56,15 @@ a difference between two arms is judged. Status: **proposal by the agent
    preliminary; 3 per world if the budget allows, the low end of what
    Agarwal et al. say their intervals need. The number used is always
    stated.
-6. **Judging a difference:** for each primary result (R1, R2 in
-   [metrics.md](./metrics.md)), the per-day difference between the two
+6. **Judging a difference:** for each route in
+   [metrics.md](./metrics.md) (all five and all trips, author's decision
+   there), the per-day difference between the two
    arms, with a 95% paired bootstrap confidence interval over days (and,
    with several training runs, a stratified bootstrap over runs and days).
    A difference is called an effect only if its interval excludes zero;
-   its size is always reported. Results for other routes and hours are
-   descriptive, because testing dozens of route-hours would find some
-   differences by chance.
+   its size is always reported. Per-hour results are shown as curves with
+   intervals, without per-hour claims, because testing dozens of
+   route-hours would find some differences by chance.
 7. **Optional held-out stress day, not for the milestone:** Friday-level
    demand, 31% above Tuesday–Thursday (222,507 against 170,301 ride-hail
    pickups, [demand-fit](../scenario-and-data/demand-fit.md)), which no
@@ -65,7 +72,6 @@ a difference between two arms is judged. Status: **proposal by the agent
 
 ## Open questions (nobody has decided)
 
-- The number of evaluation days and training runs.
 - The confidence level (95% proposed) and the bootstrap settings.
 - Whether a minimum effect size counts as meaningful (for example a
   minute on R1).
