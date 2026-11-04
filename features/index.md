@@ -5,7 +5,7 @@ Each folder follows [the project-management conventions](../research/project-man
 Planned with the author on 2026-11-04.
 
 1. [project-skeleton](./project-skeleton/description.md): project skeleton. *Complete (2026-11-04).*
-2. [road-network-build](./road-network-build/description.md): road network build. *Not started.*
+2. [road-network-build](./road-network-build/description.md): road network build. *In progress (2026-11-04).*
 3. [queue-simulator](./queue-simulator/description.md): queue simulator. *Not started.*
 4. [demand-sampler](./demand-sampler/description.md): demand sampler. *Not started.*
 5. [scripted-policies](./scripted-policies/description.md): scripted policies. *Not started.*

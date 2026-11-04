@@ -17,6 +17,9 @@ to real data, and the fixed signal timing plans. Status: **research started
 - [demand-fit.md](./demand-fit.md): data for the total rate, the
   time-of-day pattern and the origin and destination mixtures, and how to
   fit them. *Decided (2026-11-04); interpolation mechanism proposed.*
+- [stop-control.md](./stop-control.md): stop signs at unsignalled
+  intersections (raised by the author 2026-11-04). *Proposal, awaiting the
+  author.*
 - [evidence/](./evidence/README.md): scripts and pinned inputs.
 - [signal-timing.md](./signal-timing.md): cycle length, phases, splits,
   saturation flow, offsets, and signal priority at tunnel portals.

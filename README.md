@@ -23,6 +23,18 @@ To also install the tools for the one-time road-network build (OSMnx):
 uv sync --group network-build
 ```
 
+## How to build the road network
+
+The network is built once from pinned inputs and cached under
+`data/network/<cache key>/` (about 80 s and 1 GB of memory on 4 CPUs):
+
+```bash
+uv run --group network-build python -m cs238_robotaxis.network.build
+```
+
+It prints where the network, its build report and a map were written. A
+second run returns the cached network.
+
 ## How to run the checks
 
 The same checks run in CI on every push.

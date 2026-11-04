@@ -1,0 +1,121 @@
+"""Settings for the network build, as one frozen dataclass.
+
+Every value that shapes the network is here, so it enters the cache key
+(research/experiment-tracking/index.md, item 1). Each field says whether it is
+a decision (with its research document) or a choice awaiting review.
+"""
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class Site:
+    """A place snapped to a surface junction of the graph.
+
+    Found either where two streets meet, or, if `streets` is empty, at the
+    junction nearest to (`lon`, `lat`). `streets` holds two groups of
+    accepted OSM `name` values, matched exactly; a group lists the names one
+    street goes by (for example Geary Street and Geary Boulevard).
+    """
+
+    name: str
+    streets: tuple[tuple[str, ...], ...] = ()
+    lon: float | None = None
+    lat: float | None = None
+
+
+GEARY = ("Geary Boulevard", "Geary Street")
+
+# Tunnel portals, west/south to east/north order along the corridor.
+# Decided by the author, 2026-11-04 (research/scenario-and-data/tunnel-layout.md,
+# decision 3). The street names are the agent's encoding of those places.
+PORTALS: tuple[Site, ...] = (
+    Site("19th Ave at Holloway", streets=(("19th Avenue",), ("Holloway Avenue",))),
+    Site("19th Ave at Noriega", streets=(("19th Avenue",), ("Noriega Street",))),
+    Site("Geary at Park Presidio", streets=(GEARY, ("Park Presidio Boulevard",))),
+    Site("Geary at Masonic", streets=(GEARY, ("Masonic Avenue",))),
+    Site("Geary at Van Ness", streets=(GEARY, ("Van Ness Avenue",))),
+    Site("Geary at Kearny (Market)", streets=(GEARY, ("Kearny Street",))),
+)
+
+# Six depots: two real Waymo sites and four hypothetical ones (author,
+# 2026-11-04, research/scenario-and-data/depots.md, option B). The four
+# hypothetical locations are the agent's choice, awaiting review.
+DEPOTS: tuple[Site, ...] = (
+    # 201 Toland St, from Nominatim on 2026-11-04 ("Waymo Depot, 201, Toland
+    # Street").
+    Site("Toland St (Bayview, real)", lon=-122.3967033, lat=37.7451928),
+    # The exact address on 14th St is not known; 14th St at Folsom is the
+    # agent's stand-in.
+    Site("14th St (Mission, real)", streets=(("14th Street",), ("Folsom Street",))),
+    Site("Richmond (hypothetical)", streets=(("Balboa Street",), ("25th Avenue",))),
+    Site("Sunset (hypothetical)", streets=(("Taraval Street",), ("30th Avenue",))),
+    Site("Marina (hypothetical)", streets=(("Lombard Street",), ("Fillmore Street",))),
+    Site("Excelsior (hypothetical)", streets=(("Mission Street",), ("Geneva Avenue",))),
+)
+
+
+@dataclass(frozen=True)
+class NetworkBuildConfig:
+    """Everything that shapes the built network."""
+
+    # OSM highway types kept: OSMnx's "drive" types without `motorway` and
+    # `motorway_link` (author, 2026-11-04: freeways excluded;
+    # research/simulation/road-network.md, decision 2 and its interpretation).
+    drive_highway_types: tuple[str, ...] = (
+        "trunk",
+        "trunk_link",
+        "primary",
+        "primary_link",
+        "secondary",
+        "secondary_link",
+        "tertiary",
+        "tertiary_link",
+        "unclassified",
+        "residential",
+        "living_street",
+        "road",
+    )
+    # One lane per direction unless OSM gives a count (author, 2026-11-04).
+    default_lanes_per_direction: int = 1
+    # 25 mph where SFMTA gives no limit: California's default in business and
+    # residence districts (research/simulation/road-network.md).
+    default_speed_limit_mph: float = 25.0
+    # SFMTA speedlimit values meaning "no posted limit given": 0 (75% of
+    # rows) and 99 (251 rows). Agent's reading, awaiting review.
+    sfmta_no_limit_values: tuple[int, ...] = (0, 99)
+    # Matching an OSM segment to an SFMTA speed-limit segment: SFMTA line
+    # within this distance of the OSM segment's midpoint, and within this
+    # angle of parallel. Agent's choice, awaiting review.
+    speed_limit_match_distance_m: float = 15.0
+    speed_limit_match_angle_deg: float = 30.0
+    # SFMTA signal types that are operating signals (research/simulation/
+    # road-network.md: 1,290 SIGNAL plus 15 Caltrans or contractor-maintained).
+    signal_types: tuple[str, ...] = (
+        "SIGNAL",
+        "CALTRANS",
+        "SIGNAL (CONTRACTOR MAINTAINED)",
+        "CALTRANS (BY CONTRACTOR CONSORTIUM GLC)",
+    )
+    # Junctions within this radius of an SFMTA signal belong to it (proposal
+    # in research/simulation/road-network.md).
+    signal_attach_radius_m: float = 30.0
+    # Tunnels: 35 mph and a 1 s minimum headway (author, 2026-11-04,
+    # research/scenario-and-data/tunnel-layout.md, decisions 2 and 4).
+    tunnel_speed_limit_mph: float = 35.0
+    tunnel_min_headway_s: float = 1.0
+    # Ramps between a surface junction and the tunnel. Length and speed are
+    # open questions in tunnel-layout.md; these are the agent's placeholders.
+    ramp_length_m: float = 150.0
+    ramp_speed_limit_mph: float = 25.0
+    # Turn classes by change of heading at a junction. A change within
+    # +-straight_max_deg is straight; beyond +-u_turn_min_deg, or a return to
+    # the junction the vehicle came from, is a U-turn. Agent's choice.
+    straight_max_deg: float = 30.0
+    u_turn_min_deg: float = 150.0
+    portals: tuple[Site, ...] = field(default=PORTALS)
+    depots: tuple[Site, ...] = field(default=DEPOTS)
+
+
+DEFAULT = NetworkBuildConfig()
+"""The network every decided experiment runs on."""

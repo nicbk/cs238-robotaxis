@@ -85,6 +85,10 @@ Related canonical statements:
     no-reneging rule (item 13.3) binds the robotaxi, not the human.
 19. **One-way directions are followed** (2026-11-03), and the whole city's
     traffic is simulated (see [simulator-engine.md](./simulator-engine.md)).
+20. **Stop signs** (2026-11-04): "at intersections without signals, cars
+    still need to stop at stop signs." Model proposed in
+    [../scenario-and-data/stop-control.md](../scenario-and-data/stop-control.md).
+    Not built yet.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
