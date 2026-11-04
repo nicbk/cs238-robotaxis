@@ -96,7 +96,45 @@ modelled ([../simulation/road-network.md](../simulation/road-network.md)).
    The ride-hail shape is close in the PM peak, but has about a fifth too
    few trips in the AM peak. Where the surplus sits in the remaining 20
    hours is not measured; the evening is the likely place.
-4. Also available, not yet needed: LEHD LODES 8.4 home-to-work flows by
+4. **2017 National Household Travel Survey (NHTS), Bay Area households**
+   ([public CSVs](https://nhts.ornl.gov/assets/2016/download/csv.zip);
+   [codebook v1.2](https://nhts.ornl.gov/assets/codebook_v1.2.pdf)).
+   Weekday (Tue–Thu) car trips by households in the San Francisco–Oakland
+   metro area: 5,370 trips from 795 households, weighted. These are trip
+   start times of residents across the whole metro area, not counts on SF
+   streets. The subset with both ends in the densest tracts (25,000+ people
+   per square mile, like most of SF) has only 126 trips, too few to use.
+5. **No hourly all-vehicle counts inside SF were found** in public data
+   (checked 2026-11-04):
+   - the federal continuous-count files (FHWA TMAS, 2024 station list)
+     have no station in San Francisco, and the eight Bay Area stations are
+     on freeways or rural roads;
+   - the DataSF catalog has no hourly traffic-count dataset;
+   - Caltrans PeMS needs an account, and covers freeways only.
+
+**The sources disagree on the time-of-day shape** (share of a weekday's car
+trips; half-hours of the ride-hail data split evenly):
+
+| Block | Ride-hail, SF 2016 | NHTS, Bay Area residents 2017 | CMP counts, SF streets 2025 |
+|---|---|---|---|
+| Night, 0–7 a.m. | 9.0% | 4.8% | not measured |
+| AM peak, 7–9 a.m. | 9.8% | 18.6% | **12.1%** |
+| Midday, 9 a.m.–4:30 p.m. | 32.1% | 44.1% | not measured |
+| PM peak, 4:30–6:30 p.m. | 12.9% | 17.6% | **13.4%** |
+| Evening, 6:30 p.m.–midnight | 36.2% | 14.8% | not measured |
+
+The CMP counts are the only all-vehicle measurement on SF streets. San
+Francisco's peaks are flatter than the metro area's, and sharper than
+ride-hail's. Outside the peaks, nothing SF-specific was found; the evening
+share differs by a factor of 2.4 between the two shapes.
+
+**The five periods' boundaries** (SFCTA,
+[SF DTA calibration report](https://www.sfcta.org/sites/default/files/2019-03/SFDTAFinalCalibrationandValidationReport.pdf)):
+midday 9:00 a.m.–3:30 p.m., PM peak 3:30–6:30 p.m., evening 6:30 p.m.–3:00
+a.m. Early morning 3:00–6:00 a.m. and AM peak 6:00–9:00 a.m. are the
+agent's inference from the remaining hours; they are not stated there.
+
+6. Also available, not yet needed: LEHD LODES 8.4 home-to-work flows by
    census block for 2023 (California OD file 97 MB,
    [Census](https://lehd.ces.census.gov/data/lodes/LODES8/)), and the CMP
    peak-period counts ([index.md](./index.md)).
@@ -122,16 +160,23 @@ evaluation will measure, so this matters to the comparison.
    vehicle, because every human drives their own car or rides alone.
 2. **A typical weekday is Tuesday–Thursday**, as in the CMP counts.
 3. **Five periods**, the SF model's: early morning, AM peak, midday, PM
-   peak, evening. The exact boundaries are to be read from the SF model's
-   documentation (not yet found).
+   peak, evening. Boundaries found later the same day (see the evidence
+   above).
 4. ~~**Rate per period** from the TNC hourly profile, scaled to 1.73M per
    day.~~ Revised the same day, after the CMP counts (data item 3) were
    found: **the ride-hail hourly shape, corrected by the CMP counts.** The
    hours inside 7–9 a.m. are scaled together to hold 12.1% of the day, the
    hours inside 4:30–6:30 p.m. to hold 13.4%, and all other hours together
    to hold the remaining 74.5%. Each window keeps its ride-hail shape
-   inside it, and the whole is scaled to 1.73M per day. Awaiting the
-   author.
+   inside it, and the whole is scaled to 1.73M per day.
+   **Revised again (2026-11-04), after the NHTS (data item 4):** keep the
+   CMP's 12.1% and 13.4% for the two peaks, but shape the other 74.5% by
+   the NHTS Bay Area car trips, not by ride-hail. The NHTS covers all car
+   trips, which is the decided scope; ride-hail is one group of riders with
+   a strong evening bias. This gives about 17% of the day's trips in the
+   evening (6:30 p.m.–midnight) instead of about 35%. The evening share is
+   the least certain number, and could be varied in a later sensitivity
+   experiment. Awaiting the author.
 5. **Spatial densities per period:** origins from TNC pickups per TAZ,
    destinations from drop-offs per TAZ, both reweighted so that district
    totals match the SF model's car trips. This keeps the TAZ detail and
@@ -152,11 +197,10 @@ evaluation will measure, so this matters to the comparison.
 ## Open questions (nobody has decided)
 
 - The interpolation mechanism above.
-- Proposal 4 (revised): the corrected ride-hail shape. A true 24-hour
-  profile of all vehicles would replace it. Candidates not yet obtained:
-  the CMP counters' raw hourly data (collected, but only peaks and daily
-  totals are published), and Caltrans PeMS freeway detectors (hourly, free
-  but needs an account; freeways, not city streets).
+- Proposal 4 (revised twice): CMP peaks, NHTS shape elsewhere. A true
+  24-hour all-vehicle profile on SF streets would replace it. The only
+  candidate left is the CMP counters' raw hourly data, which is collected
+  but not published; it would have to be requested from the SFCTA.
 - The number of mixture components per period, and how it is chosen
   (for example by held-out likelihood).
 - An all-traffic time-of-day profile to replace or check proposal 4.

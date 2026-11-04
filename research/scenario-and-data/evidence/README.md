@@ -21,6 +21,18 @@ checksum. The Trip Patterns API is live, so its checksum can change if
 the SFCTA republishes it. sfcta.org returns 403 to Python's default
 User-Agent, so the script sends a generic one.
 
+## nhts_bay_area_profile.py
+
+Weekday car-trip start times for Bay Area households (2017 NHTS):
+
+    python3 -I nhts_bay_area_profile.py <dir_with_trippub.csv>
+
+| Input | URL | SHA-256 (downloaded 2026-11-04) |
+|---|---|---|
+| 2017 NHTS public CSVs (zip, 84 MB) | https://nhts.ornl.gov/assets/2016/download/csv.zip | `4f1917d9470fbf351c325ee9fe7d4cdbf71715775d0e0c974ca57861b4d8704d` |
+
+## Other files
+
 The CMP report links many more CSVs (one per figure and attachment), for
 example per-segment AM and PM speeds (`AttA1-1`, `AttA1-2`) and per-location
 mid-block counts (`AttA3-1`), under
