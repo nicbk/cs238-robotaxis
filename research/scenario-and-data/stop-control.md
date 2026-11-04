@@ -1,8 +1,9 @@
 # Stop signs at unsignalled intersections
 
-How stop-controlled intersections are represented. Status: **raised by the
-author (2026-11-04); the model below is the agent's proposal, awaiting the
-author.** Nothing here is built yet.
+How stop-controlled intersections are represented. Status: **decided by the author
+(2026-11-04: "yes" to the proposals below).** The sign data are built into
+the network (feature road-network-build); the departure rules are built in
+the queue simulator (feature queue-simulator), not yet.
 
 ## Stated by the author (2026-11-04)
 
@@ -48,7 +49,17 @@ models signals). That would make surface traffic too fast.
   reading: left, through, right). The HCM capacity formula itself has not
   been read from a primary source yet.
 
-## Agent's proposals (awaiting the author's confirmation)
+## Decided by the author (2026-11-04)
+
+1. **Proposals 1–5 below are accepted.** Proposal 1 (attaching signs) is
+   implemented in `src/cs238_robotaxis/network/stop_signs.py` and
+   `control.py`. Measured on the built network: 10,155 of 11,174 located
+   signs matched to an approach (377 have no direction, 452 had no approach
+   within 30 m and 45 degrees); 69 signs at signalled junctions are ignored;
+   **1,866 all-way and 2,243 two-way stop junctions**. Proposals 2–4 are to
+   be built in the queue simulator.
+
+## Agent's proposals (accepted 2026-11-04)
 
 1. **Attach stop signs in the network build**, as signals are: each sign
    is matched to the junction it stands at and to the incoming segment
@@ -78,7 +89,7 @@ models signals). That would make surface traffic too fast.
 
 ## Open questions (nobody has decided)
 
-- All of the above.
+- The matching radius (30 m) and angle (45 degrees): the agent's choices.
 - Rows with no `st_facing` (378) and the 16 rows with status `L`: what
   they mean, and whether they are used.
 - Whether the free-flow check in [../testing-qa/index.md](../testing-qa/index.md)

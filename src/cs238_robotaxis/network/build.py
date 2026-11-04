@@ -27,7 +27,12 @@ import numpy as np
 
 from cs238_robotaxis.network import sources
 from cs238_robotaxis.network.config import DEFAULT, NetworkBuildConfig
-from cs238_robotaxis.network.road_network import RoadNetwork, count
+from cs238_robotaxis.network.road_network import (
+    JunctionKind,
+    RoadNetwork,
+    SegmentKind,
+    count,
+)
 from cs238_robotaxis.records.cache_key import (
     REPO_ROOT,
     cache_key,
@@ -61,9 +66,11 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
         signals,
         sites,
         speed_limits,
+        stop_signs,
         tunnels,
     )
     from cs238_robotaxis.network.assemble import assemble
+    from cs238_robotaxis.network.control import apply_stop_control
     from cs238_robotaxis.network.geometry import segment_polyline
 
     started = time.time()
@@ -199,6 +206,29 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
         config.straight_max_deg,
         config.u_turn_min_deg,
     )
+    _log("attaching stop signs", started)
+    signs = stop_signs.load_stop_signs(paths[sources.SFMTA_STOP_SIGNS.name])
+    sign_stopped, unmatched_signs = stop_signs.match_stop_signs(
+        signs,
+        np.stack([network.junction_x_m, network.junction_y_m], axis=1),
+        network.junction_kind == int(JunctionKind.SURFACE),
+        network.segment_to,
+        network.segment_end_bearing_deg,
+        network.segment_kind == int(SegmentKind.SURFACE),
+        config.stop_sign_attach_radius_m,
+        config.stop_sign_max_angle_deg,
+    )
+    network, control_report = apply_stop_control(network, sign_stopped)
+    reasons = collections.Counter(reason for _, reason in unmatched_signs)
+    report["stop_signs"] = {
+        "signs_with_location": len(signs),
+        "unmatched": dict(reasons),
+        **control_report,
+        "unmatched_sample": [
+            {"object_id": s.object_id, "name": s.name, "reason": r}
+            for s, r in unmatched_signs[:50]
+        ],
+    }
     report["network"] = network.summary()
     report["turns"] = {
         name: count(network.movement_turn == value)

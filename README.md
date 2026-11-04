@@ -59,7 +59,7 @@ uv run pytest
 The slower tiers are selected by marker:
 
 ```bash
-uv run pytest -m city
+uv run --group network-build pytest -m city
 ```
 
 ```bash

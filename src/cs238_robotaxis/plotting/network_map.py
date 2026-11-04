@@ -19,7 +19,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
 
-from cs238_robotaxis.network.road_network import RoadNetwork, SegmentKind
+from cs238_robotaxis.network.road_network import (
+    JunctionControl,
+    RoadNetwork,
+    SegmentKind,
+)
 
 
 def plot_network(network: RoadNetwork, path: Path) -> None:
@@ -40,6 +44,16 @@ def plot_network(network: RoadNetwork, path: Path) -> None:
         LineCollection(
             list(lines[surface]), colors="#b9bec7", linewidths=0.35, zorder=1
         )
+    )
+    all_way = network.junction_control == int(JunctionControl.ALL_WAY_STOP)
+    ax.scatter(
+        x[all_way],
+        y[all_way],
+        s=1.5,
+        c="#8e44ad",
+        linewidths=0,
+        zorder=2,
+        label="all-way stop",
     )
     signalled = network.junction_signal >= 0
     ax.scatter(
@@ -111,7 +125,8 @@ def plot_network(network: RoadNetwork, path: Path) -> None:
     ax.text(
         0.99,
         0.005,
-        "Road data © OpenStreetMap contributors (ODbL); signals SFMTA (PDDL)",
+        "Road data © OpenStreetMap contributors (ODbL); "
+        "signals and stop signs SFMTA (PDDL)",
         transform=ax.transAxes,
         ha="right",
         va="bottom",

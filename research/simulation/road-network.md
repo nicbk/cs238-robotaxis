@@ -113,3 +113,14 @@ vehicle traverses a one-way segment against its direction.
 ## Open questions (nobody has decided)
 
 - None remaining from this document's original list.
+
+## Built (2026-11-04)
+
+Implemented in `src/cs238_robotaxis/network/` (feature
+[road-network-build](../../features/road-network-build/status.md)), with the
+measured results in that feature's status. In short: 9,754 junctions and
+27,144 segments without freeways (10,048 and 27,749 with them, as on
+2026-11-03); 1,247 signals attached; speed limits matched on 96.9% of
+segments; one-way directions checked stretch by stretch with no violation.
+Choices made while building it that nobody decided are listed in
+`src/cs238_robotaxis/network/config.py` and the feature status.

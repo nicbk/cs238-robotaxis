@@ -67,7 +67,21 @@ SFMTA_SPEED_LIMITS = PinnedFile(
     note="SFMTA speed limits per street segment, 16,083 rows. PDDL.",
 )
 
-ALL_INPUTS = (OSM_EXTRACT, CITY_BOUNDARY, SFMTA_SIGNALS, SFMTA_SPEED_LIMITS)
+SFMTA_STOP_SIGNS = PinnedFile(
+    name="sfmta_stop_signs_4542-gpa3.json",
+    url="https://data.sf.gov/resource/4542-gpa3.json?$limit=50000",
+    sha256="edbe7159149cb2cc59d5d045606938947c50f3ef92444e0d05a6c738f85fef32",
+    pinned_on="2026-11-04",
+    note="SFMTA stop signs, 11,179 rows. PDDL.",
+)
+
+ALL_INPUTS = (
+    OSM_EXTRACT,
+    CITY_BOUNDARY,
+    SFMTA_SIGNALS,
+    SFMTA_SPEED_LIMITS,
+    SFMTA_STOP_SIGNS,
+)
 
 
 class ChecksumMismatchError(RuntimeError):

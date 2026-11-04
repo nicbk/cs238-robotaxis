@@ -13,12 +13,16 @@ exact sites and capacity still open.**
    with fleet split across depots"), in proportion to the first period's
    demand nearest each depot (proposal 3). Not built yet.
 
-## Agent's interpretation of decision 1 (awaiting the author)
+## Agent's interpretation of decision 1 (confirmed by the author, 2026-11-04)
 
 - The four hypothetical depots are in the neighbourhoods given as examples
   in option B: the Richmond, the Sunset, the Marina, and near the
   Excelsior. The exact junctions are the agent's choice, to be made when
-  the network is rebuilt, and listed here for review.
+  the network is rebuilt, and listed here for review. Snapped in the
+  network build (2026-11-04), shown on its map, and accepted by the author
+  ("yes"): Toland St (201 Toland St, 82 m to the nearest junction), 14th St
+  at Folsom St, Balboa St at 25th Ave, Taraval St at 30th Ave, Lombard St at
+  Fillmore St, and Mission St at Geneva Ave.
 
 Binding context: all robotaxis start the day in depots; a robotaxi can
 travel to the nearest depot and idle there while still accepting

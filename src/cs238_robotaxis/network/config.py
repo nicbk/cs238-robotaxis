@@ -100,6 +100,12 @@ class NetworkBuildConfig:
     # Junctions within this radius of an SFMTA signal belong to it (proposal
     # in research/simulation/road-network.md).
     signal_attach_radius_m: float = 30.0
+    # Stop signs (author, 2026-11-04, research/scenario-and-data/
+    # stop-control.md): a sign belongs to an incoming segment of a junction
+    # within this radius whose final heading is within this angle of the
+    # sign's direction. Agent's choices, awaiting review.
+    stop_sign_attach_radius_m: float = 30.0
+    stop_sign_max_angle_deg: float = 45.0
     # Tunnels: 35 mph and a 1 s minimum headway (author, 2026-11-04,
     # research/scenario-and-data/tunnel-layout.md, decisions 2 and 4).
     tunnel_speed_limit_mph: float = 35.0

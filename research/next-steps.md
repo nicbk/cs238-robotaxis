@@ -39,8 +39,10 @@ current step needs.
   [project management](./project-management-conventions/index.md) (work
   directly on `main`, no timeline beyond the course deadlines).
 - **Features planned (2026-11-04)** in [../features/index.md](../features/index.md):
-  six units, built in order. **The project skeleton is complete**
-  (2026-11-04); the road network build is next.
+  six units, built in order. **The project skeleton and the road network
+  build are complete** (2026-11-04); the queue simulator is next, including
+  the stop-sign departure rules of
+  [scenario-and-data/stop-control.md](./scenario-and-data/stop-control.md).
 - `other-project/` can be deleted by the author at any time. Everything
   this project took from it is restated under `research/`.
 
@@ -54,13 +56,11 @@ current step needs.
 3. The author allowed this session to push to `main` (2026-11-04), as the
    project-management conventions require.
 
-Still to do when a step needs it: **rebuild the cached SF network.** It
-lived in the first session's scratchpad. Rebuilding takes about 6.5 minutes
-on 4 CPUs with
-[simulation/evidence/build_sf_graph.py](./simulation/evidence/build_sf_graph.py),
-following [simulation/evidence/README.md](./simulation/evidence/README.md)
-for the pinned inputs and checksum. Overpass resets connections from these
-sessions, so the BBBike extract is used.
+**The SF network** is built by
+`uv run --group network-build python -m cs238_robotaxis.network.build`
+(about 80 s and 1 GB the first time; see [../README.md](../README.md)). It
+downloads the pinned inputs into `data/raw/` and verifies their checksums.
+`data/` is git-ignored, so a fresh session rebuilds it.
 
 ## Then, in order (accepted by the author, 2026-11-03)
 

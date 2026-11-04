@@ -83,6 +83,12 @@ def cached_drive_graph(
     return graph
 
 
+def filtered_xml_path(work_dir: Path, highway_types: tuple[str, ...]) -> Path:
+    """Where the extract filtered to `highway_types` is kept."""
+    digest = sha256_hex(canonical_json(list(highway_types)))[:12]
+    return work_dir / f"drive_ways_{digest}.osm"
+
+
 def filter_osm_xml(source: Path, target: Path, highway_types: set[str]) -> None:
     """Copy only ways with a kept `highway` tag, and the nodes they use.
 
@@ -160,10 +166,7 @@ def build_drive_graph(
     # cities in BBBike's rectangle. Keeping only the ways OSMnx would keep
     # below, and their nodes, gives the same graph at a fraction of the
     # memory.
-    filtered_path = (
-        work_dir
-        / f"drive_ways_{sha256_hex(canonical_json(list(highway_types)))[:12]}.osm"
-    )
+    filtered_path = filtered_xml_path(work_dir, highway_types)
     if not filtered_path.exists():
         partial = filtered_path.with_suffix(f".partial-{os.getpid()}")
         filter_osm_xml(xml_path, partial, set(highway_types))

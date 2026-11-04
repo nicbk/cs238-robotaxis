@@ -1,6 +1,6 @@
 # Road network build: status
 
-**In progress (2026-11-04).**
+**Complete (2026-11-04).** Commit and network cache key are in the last log entry.
 
 ## Log
 
@@ -38,5 +38,15 @@
 - 2026-11-04: the author raised stop signs at unsignalled intersections.
   Proposed in research/scenario-and-data/stop-control.md; if accepted, the
   sign data are attached in this feature.
-- Still to do: city-tier tests, stop signs (pending the author), the map
-  and report reviewed with the author.
+- 2026-11-04: stop signs accepted by the author and attached: 10,155 of
+  11,174 located signs matched to an approach; 1,866 all-way and 2,243
+  two-way stop junctions; 69 signs at signalled junctions ignored. The
+  Geary at Kearny portal is a two-way stop, its exit ramps stopping. The
+  author accepted the depot locations shown on the map.
+- 2026-11-04: city-tier tests added and passing (7, in 22 s once cached):
+  counts with and without freeways; no segment against a one-way direction,
+  checked stretch by stretch against the OSM ways (the check finds all 12
+  stretches of a deliberately injected wrong-way segment, so it can fail);
+  tunnel flags, speed and length; portal control; signal and stop-sign
+  attachment; and the cache returning without rebuilding. 46 default-tier
+  tests pass. All acceptance criteria are met.

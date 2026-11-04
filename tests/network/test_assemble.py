@@ -46,7 +46,7 @@ def test_classify_turn(change: float, returns: bool, expected: Turn) -> None:
     )
 
 
-def _toy_network(with_tunnel: bool) -> RoadNetwork:
+def toy_network(with_tunnel: bool) -> RoadNetwork:
     graph = toy_graph()
     portals = [4, 6]
     tunnel_nodes: dict[str, list[int]] = {"inbound": [], "outbound": []}
@@ -73,7 +73,7 @@ def _toy_network(with_tunnel: bool) -> RoadNetwork:
 
 
 def test_one_way_street_has_no_segment_against_its_direction() -> None:
-    network = _toy_network(with_tunnel=False)
+    network = toy_network(with_tunnel=False)
     index = {int(osm): i for i, osm in enumerate(network.junction_osm_id)}
     pairs = set(
         zip(network.segment_from.tolist(), network.segment_to.tolist(), strict=True)
@@ -83,7 +83,7 @@ def test_one_way_street_has_no_segment_against_its_direction() -> None:
 
 
 def test_movements_join_consecutive_segments_with_correct_turns() -> None:
-    network = _toy_network(with_tunnel=False)
+    network = toy_network(with_tunnel=False)
     index = {int(osm): i for i, osm in enumerate(network.junction_osm_id)}
     seg = {
         (int(f), int(t)): s
@@ -113,7 +113,7 @@ def test_movements_join_consecutive_segments_with_correct_turns() -> None:
 
 
 def test_tunnel_layout_ramps_and_robotaxi_only_flags() -> None:
-    network = _toy_network(with_tunnel=True)
+    network = toy_network(with_tunnel=True)
     kind = network.segment_kind
     # Two portals: one tunnel segment per direction, one entry and one exit
     # ramp per direction (no entry at a tunnel's last portal, no exit at its
@@ -133,7 +133,7 @@ def test_tunnel_layout_ramps_and_robotaxi_only_flags() -> None:
 
 
 def test_signal_groups_are_carried_into_the_arrays() -> None:
-    network = _toy_network(with_tunnel=False)
+    network = toy_network(with_tunnel=False)
     index = {int(osm): i for i, osm in enumerate(network.junction_osm_id)}
     assert network.junction_signal[index[5]] == 0
     assert network.junction_signal[index[2]] == 0
@@ -141,7 +141,7 @@ def test_signal_groups_are_carried_into_the_arrays() -> None:
 
 
 def test_save_and_load_round_trip(tmp_path: Path) -> None:
-    network = _toy_network(with_tunnel=True)
+    network = toy_network(with_tunnel=True)
     network.save(tmp_path)
     loaded = RoadNetwork.load(tmp_path)
     assert loaded.summary() == network.summary()

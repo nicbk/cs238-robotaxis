@@ -151,6 +151,8 @@ def assemble(
         junction_osm_id=np.array(nodes, dtype=np.int64),
         junction_kind=junction_kind,
         junction_signal=junction_signal,
+        # Placeholders until control.apply_stop_control: signals only.
+        junction_control=np.where(junction_signal >= 0, 1, 0).astype(np.int64),
         segment_from=seg_from,
         segment_to=seg_to,
         segment_length_m=length,
@@ -163,6 +165,7 @@ def assemble(
         segment_osm_way_id=osm_way,
         segment_start_bearing_deg=start_bearing,
         segment_end_bearing_deg=end_bearing,
+        segment_stop=np.zeros(count, dtype=bool),
         movement_from_segment=np.array(move_from, dtype=np.int64),
         movement_to_segment=np.array(move_to, dtype=np.int64),
         movement_turn=np.array(move_turn, dtype=np.int64),

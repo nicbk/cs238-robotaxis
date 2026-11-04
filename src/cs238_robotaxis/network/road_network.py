@@ -48,6 +48,15 @@ class Turn(IntEnum):
     U_TURN = 3
 
 
+class JunctionControl(IntEnum):
+    """How traffic through a junction is controlled."""
+
+    UNCONTROLLED = 0  # free, including merges inside the tunnels
+    SIGNAL = 1
+    ALL_WAY_STOP = 2
+    TWO_WAY_STOP = 3  # only the approaches with `segment_stop` stop
+
+
 class SpeedLimitSource(IntEnum):
     """Where a segment's speed limit came from."""
 
@@ -68,6 +77,7 @@ class RoadNetwork:
     junction_osm_id: Int[np.ndarray, " J"]  # negative for tunnel junctions
     junction_kind: Int[np.ndarray, " J"]  # JunctionKind
     junction_signal: Int[np.ndarray, " J"]  # index into signals, or -1
+    junction_control: Int[np.ndarray, " J"]  # JunctionControl
 
     segment_from: Int[np.ndarray, " S"]
     segment_to: Int[np.ndarray, " S"]
@@ -81,6 +91,8 @@ class RoadNetwork:
     segment_osm_way_id: Int[np.ndarray, " S"]  # first OSM way id, or -1
     segment_start_bearing_deg: Float[np.ndarray, " S"]
     segment_end_bearing_deg: Float[np.ndarray, " S"]
+    # The segment's end is a stop line (stop sign) at an unsignalled junction.
+    segment_stop: Bool[np.ndarray, " S"]
 
     movement_from_segment: Int[np.ndarray, " M"]
     movement_to_segment: Int[np.ndarray, " M"]
@@ -150,6 +162,12 @@ class RoadNetwork:
             "movements": len(self.movement_turn),
             "signals": len(self.signal_lon),
             "signalled_junctions": count(self.junction_signal >= 0),
+            "all_way_stop_junctions": count(
+                self.junction_control == int(JunctionControl.ALL_WAY_STOP)
+            ),
+            "two_way_stop_junctions": count(
+                self.junction_control == int(JunctionControl.TWO_WAY_STOP)
+            ),
             "portals": len(self.portal_junction),
             "depots": len(self.depot_junction),
         }
