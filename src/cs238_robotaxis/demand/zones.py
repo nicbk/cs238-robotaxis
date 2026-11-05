@@ -53,15 +53,15 @@ def column_key(name: str) -> str:
 
 def _to_local(geometry: Any) -> Any:
     """A lon/lat shapely geometry projected to local metres."""
-    from shapely.ops import transform
+    import shapely
 
-    def project(lon: Any, lat: Any, z: Any = None) -> tuple[Any, Any]:
-        del z
-        return lonlat_to_xy(
-            np.asarray(lon, dtype=np.float64), np.asarray(lat, dtype=np.float64)
+    def project(coords: np.ndarray) -> np.ndarray:
+        x, y = lonlat_to_xy(
+            coords[:, 0].astype(np.float64), coords[:, 1].astype(np.float64)
         )
+        return np.stack([x, y], axis=1)
 
-    return transform(project, geometry)
+    return shapely.transform(geometry, project)
 
 
 def load_districts(path: Path) -> list[Any]:
