@@ -122,6 +122,9 @@ def run(config: FullDayConfig, wall_limit_s: float, upload: bool) -> Path:
         "day_seed": seed,
     }
     key = cache_key("full_day", material, inputs)
+    # Captured at launch: the record must name the code the run started with,
+    # even if the working tree changes while it runs.
+    launched_code = code_version()
     directory = RESULTS_DIR / key
     if (directory / "record.json").exists():
         return directory
@@ -166,7 +169,7 @@ def run(config: FullDayConfig, wall_limit_s: float, upload: bool) -> Path:
         "key": key,
         "config": material,
         "inputs": inputs,
-        "code": code_version(),
+        "code": launched_code,
         "uv_lock_sha256": file_sha256(REPO_ROOT / "uv.lock"),
         "packages": {
             n: metadata.version(n) for n in ("torch", "numpy", "scipy", "pandas")
