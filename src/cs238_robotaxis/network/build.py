@@ -70,6 +70,7 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
         tunnels,
     )
     from cs238_robotaxis.network.assemble import assemble
+    from cs238_robotaxis.network.consolidate import merge_close_junctions
     from cs238_robotaxis.network.control import apply_stop_control
     from cs238_robotaxis.network.geometry import segment_polyline
 
@@ -85,6 +86,10 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
         sources.CITY_BOUNDARY.sha256,
         config.drive_highway_types,
         WORK_DIR,
+    )
+    _log("merging junctions that are close together", started)
+    graph, report["junction_merge"] = merge_close_junctions(
+        graph, config.junction_merge_distance_m
     )
     _log("matching lanes and speed limits", started)
     report["surface_graph"] = {

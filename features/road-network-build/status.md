@@ -54,3 +54,11 @@
   tree (package tree `da4a2026`): cache key
   `2ff000f15aebbdcae6d75682e47e53736106fe53d0af863c17b7d9b81b420636`,
   6.3 s with the parsed OSM graph cached.
+
+## Change, 2026-11-05: close junctions merged
+
+Divided intersections are now one junction (author's decision, from the
+gridlock diagnosis; research/simulation/road-network.md, decision 4 and the
+measurements under it). The network is 7,769 junctions and 23,679 segments.
+The city tests check the new counts and that no inner segment shorter than
+30 m remains.

@@ -76,6 +76,11 @@ class NetworkBuildConfig:
         "living_street",
         "road",
     )
+    # Junctions closer than this are merged into one (author, 2026-11-05:
+    # divided intersections become one junction; research/simulation/
+    # road-network.md, decision 4). 30 m covers 97% of the inner segments of
+    # divided intersections (median 13 m). Agent's choice, awaiting review.
+    junction_merge_distance_m: float = 30.0
     # One lane per direction unless OSM gives a count (author, 2026-11-04).
     default_lanes_per_direction: int = 1
     # 25 mph where SFMTA gives no limit: California's default in business and

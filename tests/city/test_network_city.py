@@ -47,11 +47,30 @@ def test_counts_with_freeways_match_the_2026_11_03_measurement() -> None:
 
 
 def test_counts_without_freeways(network: RoadNetwork) -> None:
+    graph = _graph(DEFAULT.drive_highway_types)
+    assert (graph.number_of_nodes(), graph.number_of_edges()) == (9_754, 27_144)
+    # After merging junctions closer than 30 m (network/consolidate.py).
     summary = network.summary()
     assert (summary["junctions_surface"], summary["segments_surface"]) == (
-        9_754,
-        27_144,
+        7_769,
+        23_679,
     )
+
+
+def test_merging_left_no_short_inner_segments(network: RoadNetwork) -> None:
+    """Divided intersections are one junction: no inner segment under 30 m.
+
+    Segments with both ends at one signal are the inner segments of a divided
+    intersection; before merging there were 1,269 (median 13 m), whose loops
+    locked (research/simulation/queue-simulator.md, gridlock diagnosis).
+    """
+    signal = network.junction_signal
+    inner = (signal[network.segment_from] >= 0) & (
+        signal[network.segment_from] == signal[network.segment_to]
+    )
+    surface = network.segment_kind == int(SegmentKind.SURFACE)
+    short = network.segment_length_m < DEFAULT.junction_merge_distance_m
+    assert int((inner & surface & short).sum()) == 0
 
 
 def test_no_segment_runs_against_a_one_way_direction() -> None:
@@ -125,7 +144,9 @@ def test_portals_and_their_control(network: RoadNetwork) -> None:
 def test_signals_and_stop_signs_are_attached(network: RoadNetwork) -> None:
     summary = network.summary()
     assert summary["signals"] >= 1_240  # of 1,305 operating SFMTA signals
-    assert summary["all_way_stop_junctions"] + summary["two_way_stop_junctions"] > 4_000
+    # 3,801 after merging junctions closer than 30 m (4,108 before): fewer
+    # junctions, and stop-controlled corners of one intersection merged.
+    assert summary["all_way_stop_junctions"] + summary["two_way_stop_junctions"] > 3_700
     # No junction is both signalled and stop-controlled.
     stopped_at = network.segment_to[network.segment_stop]
     assert not np.any(network.junction_signal[stopped_at] >= 0)

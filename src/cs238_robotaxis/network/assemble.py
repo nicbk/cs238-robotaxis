@@ -110,9 +110,13 @@ def assemble(
         oneway[i] = all(str(f) == "True" for f in _as_list(data.get("oneway")))
         osmid = _as_list(data.get("osmid"))
         osm_way[i] = int(osmid[0]) if osmid and osmid[0] is not None else -1
-        start_bearing[i], end_bearing[i] = end_bearings(
-            segment_polyline(graph, u, v, data)
-        )
+        if "start_bearing_deg" in data:  # kept from before junctions were merged
+            start_bearing[i] = float(data["start_bearing_deg"])
+            end_bearing[i] = float(data["end_bearing_deg"])
+        else:
+            start_bearing[i], end_bearing[i] = end_bearings(
+                segment_polyline(graph, u, v, data)
+            )
         names.append(" / ".join(str(n) for n in _as_list(data.get("name")) if n) or "")
 
     _give_ramps_their_tunnels_direction(

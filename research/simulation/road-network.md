@@ -110,6 +110,33 @@ vehicle traverses a one-way segment against its direction.
 3. **Tunnels** are decided in
    [../scenario-and-data/tunnel-layout.md](../scenario-and-data/tunnel-layout.md).
 
+4. **Divided intersections become one junction** (author, 2026-11-05:
+   "we do the all way stops fix and the option A fix", option A of the
+   gridlock diagnosis in [queue-simulator.md](./queue-simulator.md)).
+   Implemented in `network/consolidate.py` with OSMnx 2.1.1
+   `consolidate_intersections` (rebuild the graph, keep dead ends), called
+   from `network/build.py` before lanes, speed limits, signals and stop
+   signs are attached. Segment headings are measured before merging, so the
+   short piece added to reach the merged junction does not change turn
+   classes or stop-sign matching.
+
+## Agent's interpretations (awaiting the author)
+
+- **Merge distance 30 m** (`junction_merge_distance_m`; OSMnx tolerance
+  15 m, a buffer radius per junction, as in the OSMnx example notebook).
+  It covers 97% of the inner segments of divided intersections (median
+  13 m, 95th percentile 28 m). Measured on 2026-11-05:
+  - 9,754 junctions and 27,144 segments become 7,769 and 23,679, with
+    1,280 merged junctions. Most clusters are 16 m across (median), but
+    chains of close junctions merge too: 31 are wider than 60 m, the
+    widest 106 m (complex intersections such as Market/Octavia).
+  - Inner segments of a divided intersection fall from 1,269 to 26, all
+    longer than 30 m.
+  - Signals attached: 1,242 (1,247 before). Stop-controlled junctions:
+    1,863 all-way and 1,937 two-way (1,866 and 2,242 before; fewer
+    junctions). Stop signs matching no approach: 524 (452 before).
+  - The graph stays strongly connected.
+
 ## Open questions (nobody has decided)
 
 - None remaining from this document's original list.
@@ -118,8 +145,9 @@ vehicle traverses a one-way segment against its direction.
 
 Implemented in `src/cs238_robotaxis/network/` (feature
 [road-network-build](../../features/road-network-build/status.md)), with the
-measured results in that feature's status. In short: 9,754 junctions and
-27,144 segments without freeways (10,048 and 27,749 with them, as on
+measured results in that feature's status. Since 2026-11-05 close junctions
+are merged (decision 4), giving 7,769 junctions and 23,679 segments. Before
+that: 9,754 junctions and 27,144 segments without freeways (10,048 and 27,749 with them, as on
 2026-11-03); 1,247 signals attached; speed limits matched on 96.9% of
 segments; one-way directions checked stretch by stretch with no violation.
 Choices made while building it that nobody decided are listed in
