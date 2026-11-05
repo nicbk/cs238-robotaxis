@@ -1,6 +1,6 @@
 # Scripted policies: status
 
-**In progress (2026-11-05).**
+**Complete (2026-11-05).** Commit in the last log entry.
 
 ## Log
 
@@ -35,5 +35,13 @@
   humans driving, everyone driving without robotaxis, the depot split) and
   14 city-tier (including every segment having a legal way on, and the
   first city hour served by robotaxi with every trip finishing), all pass.
-- Still to do: record the first city hour's numbers with the final code,
-  and close the feature.
+- 2026-11-05: first city hour (3-4 a.m., evaluation day `eval/0`, final
+  code): 921 requests; 920 by robotaxi, 1 with origin = destination; none
+  denied or cancelled; 64 used the tunnel; mean pickup wait 241.5 s, mean
+  ride 486.6 s, mean door-to-door 731.9 s. 60 s of wall clock on 4 CPUs,
+  7 s of it routing. Robotaxis per depot at 3 a.m.: 721, 1,890, 752, 559,
+  995, 783 (Toland St, 14th St, Richmond, Sunset, Marina, Excelsior).
+  A script that runs a day must guard its code with
+  `if __name__ == "__main__":`, because the routing workers are spawned
+  (a scratch script without it hung, each worker re-running it).
+  All acceptance criteria are met.

@@ -39,9 +39,9 @@ current step needs.
   [project management](./project-management-conventions/index.md) (work
   directly on `main`, no timeline beyond the course deadlines).
 - **Features planned (2026-11-04)** in [../features/index.md](../features/index.md):
-  six units, built in order. **Features 1-4 are complete** (skeleton,
-  network, queue simulator, demand sampler; 2026-11-04); the scripted
-  policies are next.
+  six units, built in order. **Features 1-5 are complete** (skeleton,
+  network, queue simulator, demand sampler, scripted policies; 2026-11-05);
+  the full-day CPU run is next.
 - `other-project/` can be deleted by the author at any time. Everything
   this project took from it is restated under `research/`.
 

@@ -137,8 +137,10 @@ class RoutingTables:
         """One pool for the whole run, started with "spawn".
 
         "fork" would copy this process, whose PyTorch threads can deadlock a
-        forked child; "spawn" starts clean workers that import only this
-        module. They hold no state between calls.
+        forked child; "spawn" starts clean workers. They hold no state between
+        calls. Spawned workers import the main module, so a script that runs
+        a day must keep its code under `if __name__ == "__main__":`, or each
+        worker re-runs the script (Python's multiprocessing rule).
         """
         if self._pool is None:
             context = multiprocessing.get_context("spawn")
