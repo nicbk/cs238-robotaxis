@@ -59,6 +59,14 @@ models signals). That would make surface traffic too fast.
    **1,866 all-way and 2,243 two-way stop junctions**. Proposals 2–4 are to
    be built in the queue simulator.
 
+2. **Proposal 2 corrected** (author, 2026-11-05, "yea"): each approach of
+   an all-way stop discharges at its own headway, side by side, instead of
+   one vehicle at a time for the whole junction. The HCM headways are per
+   lane on each approach; served one at a time, a four-way stop passed at
+   most 514 vehicles per hour, against the 1,450–2,000 cited above.
+   Details: [../simulation/queue-simulator.md](../simulation/queue-simulator.md)
+   (decision 6 and the gridlock diagnosis).
+
 ## Agent's proposals (accepted 2026-11-04)
 
 1. **Attach stop signs in the network build**, as signals are: each sign
@@ -67,7 +75,8 @@ models signals). That would make surface traffic too fast.
    incoming street approach has a sign is an **all-way stop**; one where
    only some do is a **two-way stop**, and the unstopped approaches are the
    major street. A signal takes precedence if both are present.
-2. **All-way stop in the queue model:** approaches with waiting vehicles
+2. **All-way stop in the queue model** (superseded in part: see decision
+   2 above): approaches with waiting vehicles
    are served one vehicle at a time, in turn. Each departure takes 3.9,
    4.7, 5.8 or 7.0 s when 1, 2, 3 or 4 approaches are occupied. This is a
    simplification of the HCM's cases, which depend on which approaches
@@ -88,13 +97,6 @@ models signals). That would make surface traffic too fast.
    vehicle per follow-up headway).
 
 ## Open questions (nobody has decided)
-
-- **All-way stop capacity is too low as built** (found 2026-11-05, raised
-  with the author). The HCM headways are per lane on each approach, but
-  proposal 2 serves one vehicle at a time for the whole junction, giving at
-  most 514 vehicles per hour against the 1,450-2,000 cited above. Details:
-  [../simulation/queue-simulator.md](../simulation/queue-simulator.md),
-  gridlock diagnosis.
 
 - The matching radius (30 m) and angle (45 degrees): the agent's choices.
 - Rows with no `st_facing` (378) and the 16 rows with status `L`: what

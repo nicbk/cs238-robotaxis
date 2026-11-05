@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import itertools
+
 import pytest
 import torch
 
@@ -114,6 +116,36 @@ def test_lone_vehicle_waits_no_extra_and_queue_spaces_at_all_way_headway() -> No
     b = policy.add(sim, [1, 0, 2, 12])
     exits = _run(sim, policy, 200)
     assert exits[b] - exits[a] == pytest.approx(4.0)
+
+
+def test_all_way_stop_approaches_discharge_side_by_side() -> None:
+    # Every approach busy: each releases one vehicle per 7.0 s (HCM headways
+    # are per approach), so the junction passes about 4 per 7 s, about
+    # 2,000 per hour, within the 1,450-2,000 cited in stop-control.md.
+    stops = [(1, 0), (2, 0), (3, 0), (4, 0)]
+    network = crossroads(stopped=stops)
+    sim = QueueSimulator(network)
+    policy = RoutePolicy(network)
+    routes = {
+        1: [11, 1, 0, 2, 12],
+        2: [12, 2, 0, 1, 11],
+        3: [13, 3, 0, 4, 14],
+        4: [14, 4, 0, 3, 13],
+    }
+    uids = {
+        arm: [policy.add(sim, route) for _ in range(12)]
+        for arm, route in routes.items()
+    }
+    exits = _run(sim, policy, 900)
+    for arm in routes:
+        times = [exits[u] for u in uids[arm]]
+        # Middle of the queue, while all four approaches are occupied.
+        gaps = [b - a for a, b in itertools.pairwise(times[3:9])]
+        assert gaps == pytest.approx([7.0] * len(gaps))
+    first = min(exits[u] for arm in routes for u in uids[arm][3:9])
+    last = max(exits[u] for arm in routes for u in uids[arm][3:9])
+    per_hour = 4 * 6 / (last - first + 7.0) * 3600
+    assert 1_900 < per_hour < 2_200
 
 
 def test_all_way_stop_passes_the_turn_when_the_first_vehicle_is_blocked() -> None:

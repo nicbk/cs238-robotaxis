@@ -28,12 +28,19 @@ Built in feature [queue-simulator](../../features/queue-simulator/status.md).
    in the tunnel go first; ramp vehicles take what capacity is left, within
    the tunnel's 1 s headway (3,600 vehicles per hour).
 5. **1-second time step.**
-6. **All-way stops pass the turn on** (author, 2026-11-05, from the
-   gridlock diagnosis below). When the approach whose turn it is cannot
-   move because its first vehicle's next segment is full, the turn goes to
-   the next approach whose first vehicle can move. Implemented in
-   `simulation/simulator.py` (`_all_way_choice`), tested in
-   `tests/simulation/test_known_answers.py`.
+6. **All-way stops: each approach discharges at its own headway**
+   (author, 2026-11-05, in two steps from the gridlock diagnosis below).
+   First: an approach whose first vehicle cannot move (its next segment is
+   full) must not hold up the others ("we do the all way stops fix").
+   Then: HCM departure headways are per lane on each approach, so each
+   approach releases its first vehicle once its own headway (3.9, 4.7, 5.8
+   or 7.0 s for 1, 2, 3 or 4+ occupied approaches) has passed, side by
+   side with the others ("yea", replacing "one vehicle at a time" in
+   accepted proposal 2 of
+   [../scenario-and-data/stop-control.md](../scenario-and-data/stop-control.md)).
+   A four-way stop with every approach busy passes about 2,000 vehicles per
+   hour. Implemented in `simulation/simulator.py` (`_all_way_choice`),
+   tested in `tests/simulation/test_known_answers.py`.
 7. **Divided intersections become one junction** (author, 2026-11-05,
    option A of the gridlock diagnosis). The network build merges junctions
    that are close together with OSMnx `consolidate_intersections`, so the
@@ -71,11 +78,11 @@ into a mechanism. Each is a choice the code makes.
   red for every vehicle. Offsets are uniform in [0, 60) s per signal, drawn
   from the scenario seed's own `signal_offsets` generator. Left turns are
   permitted in their phase with no reduction for opposing traffic.
-- **All-way stops.** A junction serves one vehicle at a time. When it is
-  free, the occupied approach served longest ago goes next, among those
-  whose first vehicle can move (decision 6), and its earliest-arrived
-  vehicle departs. The junction is then busy for 3.9, 4.7,
-  5.8 or 7.0 s when 1, 2, 3 or 4+ approaches are occupied.
+- **All-way stops** (decision 6). "Occupied" counts the junction's
+  approaches with any waiting vehicle. The headway counts from a
+  departure; an approach that has been empty releases its first arrival at
+  once. The HCM's finer cases (which of the opposing, left and right
+  approaches are occupied) are not modelled, only how many are.
 - **Two-way stops.** Major approaches discharge as uncontrolled. A minor
   approach's movement discharges at the gap-acceptance capacity
   c = v·e^(−v·t_c/3600) / (1 − e^(−v·t_f/3600)) vehicles per hour, where
@@ -192,8 +199,8 @@ Implemented in `src/cs238_robotaxis/simulation/`; checks in
     [../scenario-and-data/stop-control.md](../scenario-and-data/stop-control.md)
     serves one vehicle at a time for the whole junction: 514 vehicles per
     hour at most, against the 1,450-2,000 per hour total for a single-lane
-    all-way stop cited in the same document. Raised with the author; not
-    changed.
+    all-way stop cited in the same document. The author decided to change
+    it the same day (decision 6).
   - Also noticed: requests rise again from 9:00 to 9:30 (37,863 then
     44,519 per half hour) after the 8:30 peak; to check against the time
     profile (demand-model.md).

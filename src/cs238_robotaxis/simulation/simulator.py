@@ -111,10 +111,8 @@ class QueueSimulator:
         net = self.net
         self._movement_credit = torch.zeros(net.num_movements, dtype=torch.float64)
         self._entry_credit = torch.zeros(net.num_segments, dtype=torch.float64)
-        self._busy_until_s = torch.full(
-            (net.num_junctions,), _NEVER, dtype=torch.float64
-        )
-        self._last_served_s = torch.full(
+        # All-way stops: when each approach may next release a vehicle.
+        self._approach_free_at_s = torch.full(
             (net.num_segments,), _NEVER, dtype=torch.float64
         )
         self._major_flow_veh_per_h = torch.zeros(net.num_junctions, dtype=torch.float64)
@@ -373,10 +371,8 @@ class QueueSimulator:
         if len(chosen_segment) > 0:
             moved_from = torch.zeros(net.num_segments, dtype=torch.bool)
             moved_from[net.movement_from[torch.nonzero(granted).flatten()]] = True
-            done = chosen_segment[moved_from[chosen_segment]]
-            junction = net.segment_to[done]
-            self._busy_until_s[junction] = t + headway[moved_from[chosen_segment]]
-            self._last_served_s[done] = t
+            released = moved_from[chosen_segment]
+            self._approach_free_at_s[chosen_segment[released]] = t + headway[released]
         self._update_major_flow(granted)
         return len(moving)
 
@@ -399,36 +395,29 @@ class QueueSimulator:
         head_slot: Int[Tensor, " S"],
         space: Int[Tensor, " S"],
     ) -> tuple[Tensor, Tensor]:
-        """Segment to serve at each free all-way stop, and the headway it costs.
+        """All-way stop approaches that release a vehicle now, and their headway.
 
-        Among a free junction's occupied approaches whose first vehicle can
-        move (its next segment has room), the one served longest ago goes
-        next (ties: lowest segment index). An approach whose first vehicle is
-        blocked passes its turn on: otherwise it would stay "served longest
-        ago" and be chosen every step, and no other approach would ever go
-        (research/simulation/queue-simulator.md, gridlock diagnosis
-        2026-11-05; fix decided by the author the same day).
+        Each approach releases its first vehicle when its own headway has
+        passed (HCM departure headways are per lane on each approach), so a
+        four-way stop with every approach busy passes four vehicles per
+        7.0 s, not one (author, 2026-11-05; research/simulation/
+        queue-simulator.md, decision 6). The headway is 3.9, 4.7, 5.8 or 7.0
+        s when 1, 2, 3 or 4+ approaches of the junction have waiting
+        vehicles. An approach whose first vehicle cannot move (its next
+        segment is full) releases nothing and holds up no other approach.
         """
         net = self.net
+        occupied_approach = self._segment_all_way & (waiting_on_segment > 0)
         head_target = net.movement_to[self.vehicle_movement[head_slot.clamp(min=0)]]
         can_move = (head_slot >= 0) & (space[head_target] > 0)
-        eligible = self._segment_all_way & (waiting_on_segment > 0) & can_move
-        junction = net.segment_to
-        free = self._busy_until_s <= t
-        eligible = eligible & free[junction]
-        candidates = torch.nonzero(eligible).flatten()
-        if len(candidates) == 0:
-            empty = torch.zeros(0, dtype=torch.int64)
-            return empty, torch.zeros(0, dtype=torch.float64)
-        cj = junction[candidates]
-        occupied = torch.bincount(cj, minlength=net.num_junctions)
-        oldest = torch.full((net.num_junctions,), float("inf"), dtype=torch.float64)
-        oldest.scatter_reduce_(0, cj, self._last_served_s[candidates], reduce="amin")
-        is_oldest = self._last_served_s[candidates] == oldest[cj]
-        first = torch.full((net.num_junctions,), _LARGE, dtype=torch.int64)
-        first.scatter_reduce_(0, cj[is_oldest], candidates[is_oldest], reduce="amin")
-        chosen = candidates[is_oldest & (candidates == first[cj])]
-        headway = all_way_headway_s(occupied[junction[chosen]], self.config)
+        ready = occupied_approach & can_move & (self._approach_free_at_s <= t)
+        chosen = torch.nonzero(ready).flatten()
+        if len(chosen) == 0:
+            return chosen, torch.zeros(0, dtype=torch.float64)
+        occupied = torch.bincount(
+            net.segment_to[occupied_approach], minlength=net.num_junctions
+        )
+        headway = all_way_headway_s(occupied[net.segment_to[chosen]], self.config)
         return chosen, headway
 
     def _update_travel_estimates(
