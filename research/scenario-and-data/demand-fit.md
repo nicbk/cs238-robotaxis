@@ -200,18 +200,40 @@ evaluation will measure, so this matters to the comparison.
    the interpretation "destinations are independent of origins"**, which
    needs the author's decision.
 
+## Built and measured (2026-11-04)
+
+Implemented in `src/cs238_robotaxis/demand/` (feature
+[demand-sampler](../../features/demand-sampler/status.md)); fitted in about
+2.5 minutes on 4 CPUs.
+
+- **Fit:** all 981 TAZs fall inside a district; 1,730,810 daily car trips.
+  Origin-dependent destination weights reproduce each period's district
+  matrix exactly; the origin mixtures' district shares are within 1.2-1.7%
+  (total variation) of their targets. 64 mixture components (see the open
+  question below).
+- **One sampled evaluation day** (seed `eval/0`, 45 s to sample):
+  1,732,576 trips; 12.10% of them at 7-9 a.m. and 13.51% at 4:30-6:30 p.m.
+  (targets 12.06% and 13.38%); district flows within 1.3-2.5% (total
+  variation) of each period's target; 25.9% of trips stay in their district,
+  against 9.2% if destinations were independent of origins. Median
+  straight-line trip 2.9 km; 3.7% of trips under 500 m.
+
 ## Open questions (nobody has decided)
+
+- **Number of mixture components.** 64, the largest candidate tried. The
+  held-out log-likelihood per point keeps rising: -18.33 (8), -18.24 (16),
+  -18.20 (32), -18.16 (64), -18.13 (128), -18.11 (256), by less each
+  doubling. The mixtures approximate a zone-by-zone density with sharp zone
+  edges, which is why the score never levels off.
 
 - The interpolation mechanism above.
 - Whether to request the CMP counters' raw hourly data from the SFCTA. It
   is collected but not published, and would replace decision 4 with a
   true 24-hour all-vehicle profile on SF streets.
-- The number of mixture components per period, and how it is chosen
-  (for example by held-out likelihood).
 - An all-traffic time-of-day profile to replace or check proposal 4.
 - The data are 2015 (trip matrix) and 2016 (ride-hail). Whether to scale
   to today's totals, and with what.
-- Very short trips: 25.8% of car trips stay within one district; a
-  minimum trip length is still open in the demand model.
+- Very short trips: 3.7% of sampled trips are under 500 m in a straight
+  line; a minimum trip length is still open in the demand model.
 - Licence terms of the SFCTA data are not stated on either page
   (`licensing/`).

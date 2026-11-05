@@ -1,6 +1,6 @@
 # Demand sampler: status
 
-**In progress (2026-11-04).**
+**Complete (2026-11-04).** Commit and model key in the last log entry.
 
 ## Log
 
@@ -21,3 +21,10 @@
 - 8 default-tier tests pass (periods, peak shares, rate integral and
   smoothness, IPF, weight recovery, day seeds, Poisson counts, same seed
   same requests).
+- 2026-11-04: a deprecated shapely call produced 993 warnings during the
+  fit; replaced. Fitted from the clean tree at commit `55b467e`: model key
+  `7d1c1f42502966af92a53be9009db5ab735586d044d7c756990e689e2ef19bce`, 153 s. City-tier checks on one sampled evaluation day pass
+  (total, peak shares, district flows per period, trips staying in their
+  district); measurements in research/scenario-and-data/demand-fit.md.
+  72 default-tier and 12 city-tier tests pass. All acceptance criteria are
+  met. The interpolation mechanism still awaits the author's confirmation.

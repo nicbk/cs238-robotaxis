@@ -35,6 +35,15 @@ uv run --group network-build python -m cs238_robotaxis.network.build
 It prints where the network, its build report and a map were written. A
 second run returns the cached network.
 
+## How to fit the demand model
+
+Fitted once from pinned SFCTA, CMP and NHTS data and cached under
+`data/demand/<cache key>/` (about 2.5 minutes on 4 CPUs):
+
+```bash
+uv run --group network-build python -m cs238_robotaxis.demand.build
+```
+
 ## How to run the checks
 
 The same checks run in CI on every push.
