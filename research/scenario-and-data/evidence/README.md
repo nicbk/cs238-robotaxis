@@ -31,6 +31,17 @@ Weekday car-trip start times for Bay Area households (2017 NHTS):
 |---|---|---|
 | 2017 NHTS public CSVs (zip, 84 MB) | https://nhts.ornl.gov/assets/2016/download/csv.zip | `4f1917d9470fbf351c325ee9fe7d4cdbf71715775d0e0c974ca57861b4d8704d` |
 
+## nhts_car_occupancy.py
+
+People per car on weekday car trips of Bay Area households (2017 NHTS),
+for demand-fit.md decision 7; reads the zip directly:
+
+    python3 -I nhts_car_occupancy.py <csv.zip>
+
+Same input as above. Output on 2026-11-05: private cars 1.337 people per
+car (driver flag; 1.412 by 1/NUMONTRP), 5,297 trips; densest tracts 1.155
+(109 trips); ride-hail 1.276 people per ride (73 trips).
+
 ## Other files
 
 The CMP report links many more CSVs (one per figure and attachment), for

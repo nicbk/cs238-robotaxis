@@ -2,9 +2,17 @@
 
 Decided (author, 2026-11-04; research/scenario-and-data/demand-fit.md,
 decision 4): the AM peak (7:00-9:00) holds 12.1% and the PM peak (4:30-6:30)
-13.4% of the day's trips, from CMP 2025 all-vehicle counts on SF streets;
-the remaining hours follow the 2017 NHTS Bay Area weekday car-trip start
-times. The total is 1.73M trips per day (decision 1).
+13.4% of the day's trips, from CMP 2025 all-vehicle counts on SF streets.
+
+The shape of the rest of the day (author, 2026-11-05, decision 4 revised:
+"Address each of the problem you brought up"; agent's choice of source,
+awaiting review): measured weekday counts of passenger cars on urban
+principal arterials, Ohio DOT 2021, 4,445 permanent and portable counters.
+No hourly all-vehicle counts on SF streets are published; this is the same
+kind of measurement as the CMP counts, and its own 7-9 a.m. share (12.4%) is
+close to SF's. It replaced the 2017 NHTS trip start times, whose peaks are
+far sharper than SF's counts (18.6% in 7-9 a.m.): rescaling only the two
+peak windows of that shape made 3-4 p.m. the busiest hour of the day.
 
 Interpolation (agent's proposal, awaiting the author): the rate is
 piecewise linear through the half-hour bins' values placed at their
@@ -14,8 +22,6 @@ midpoints, so it never jumps, then scaled so the day's total is exact.
 from __future__ import annotations
 
 import csv
-import io
-import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -26,29 +32,29 @@ from cs238_robotaxis.demand.periods import DAY_S, DAY_START_HOUR
 BINS = 48  # half-hours, from midnight
 AM_PEAK_BINS = range(14, 18)  # 7:00-9:00
 PM_PEAK_BINS = range(33, 37)  # 16:30-18:30
-SF_OAKLAND_CBSA = "41860"
-TUESDAY_TO_THURSDAY = {"03", "04", "05"}
-CAR_MODES = {"03", "04", "05", "06", "17", "18"}  # codebook v1.2, see evidence script
 
 
-def nhts_half_hour_shape(nhts_zip: Path) -> Float[np.ndarray, " 48"]:
-    """Weighted share of Bay Area weekday car trips starting in each half-hour.
+# Ohio DOT, "Hourly Percent by Vehicle Type, Urban Principal Arterial",
+# weekdays (Monday-Friday) 2021, passenger cars (P&A column), vehicles per
+# clock hour from midnight. Source PDF (via the Franklin County Engineer):
+# https://franklincountyengineer.org/wp-content/uploads/2016/04/Pages-from-HourlyPercentbyVehicleTypebyFCWeekday-ODOT-2019-2021.pdf
+# (sha256 4d5292e4b66e87ae25784fce3629dd99f1d7e03fcac4a7544f321fcbadf4a10b,
+# read 2026-11-05; research/sources.md).
+URBAN_ARTERIAL_CARS_BY_HOUR = (
+    322_657, 185_712, 170_725, 259_501, 669_469, 1_955_939,
+    4_042_879, 6_079_303, 5_708_179, 5_069_365, 5_149_770, 5_690_975,
+    6_124_931, 6_209_321, 6_913_138, 7_891_732, 8_336_165, 7_861_161,
+    5_597_635, 3_916_106, 2_883_489, 2_008_679, 1_291_567, 788_344,
+)  # fmt: skip
 
-    Same selection as research/scenario-and-data/evidence/nhts_bay_area_profile.py.
+
+def count_half_hour_shape() -> Float[np.ndarray, " 48"]:
+    """Share of the day's arterial car traffic in each half-hour from midnight.
+
+    Each hour's count is split evenly between its two half-hours.
     """
-    weights = np.zeros(BINS)
-    with zipfile.ZipFile(nhts_zip) as archive, archive.open("trippub.csv") as raw:
-        for row in csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8")):
-            if (
-                row["HH_CBSA"] != SF_OAKLAND_CBSA
-                or row["TRAVDAY"] not in TUESDAY_TO_THURSDAY
-                or row["TRPTRANS"] not in CAR_MODES
-            ):
-                continue
-            hhmm = int(row["STRTTIME"])
-            minute = (hhmm // 100) * 60 + hhmm % 100
-            weights[(minute // 30) % BINS] += float(row["WTTRDFIN"])
-    return weights / weights.sum()
+    hourly = np.asarray(URBAN_ARTERIAL_CARS_BY_HOUR, dtype=np.float64)
+    return np.repeat(hourly / hourly.sum() / 2.0, 2)
 
 
 def cmp_peak_shares(
@@ -66,10 +72,10 @@ def cmp_peak_shares(
 
 
 def corrected_shape(
-    nhts_shape: Float[np.ndarray, " 48"], am_share: float, pm_share: float
+    base_shape: Float[np.ndarray, " 48"], am_share: float, pm_share: float
 ) -> Float[np.ndarray, " 48"]:
-    """NHTS shape with the two CMP peak windows rescaled to the measured shares."""
-    shape = nhts_shape.copy()
+    """`base_shape` with the two CMP peak windows rescaled to the measured shares."""
+    shape = base_shape.copy()
     am, pm = list(AM_PEAK_BINS), list(PM_PEAK_BINS)
     rest = [b for b in range(BINS) if b not in am and b not in pm]
     shape[am] *= am_share / shape[am].sum()

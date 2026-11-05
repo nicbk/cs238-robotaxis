@@ -21,10 +21,31 @@ open questions below are not decided.
    can go with this"): the CMP all-vehicle counts set the AM peak (7–9
    a.m.) to 12.1% and the PM peak (4:30–6:30 p.m.) to 13.4% of the day's
    trips; the other 74.5% follows the NHTS Bay Area weekday car-trip shape.
-   Not built yet.
+   **Revised 2026-11-05** (author: "Address each of the problem you
+   brought up", after the open question below): the other 74.5% follows
+   Ohio DOT's weekday hourly car counts on urban principal arterials
+   (2021, data item 7), the same kind of measurement as the CMP counts,
+   instead of NHTS trip start times. Choice of this source: the agent's,
+   awaiting review. Result with 1.30M trips a day (decision 7): 79,193 at
+   7-8 a.m., 72,000-89,000 per hour from 8 a.m. to 2 p.m., 98,165 at 2-3,
+   111,339 at 3-4 (the busiest hour, 8.5%), 107,534 at 4-5 and 91,260 at
+   5-6 p.m.
 5. **Spatial densities from ride-hail pickups and drop-offs per TAZ,
    reweighted to the SF model's district totals** (proposal 5).
 6. **Destinations depend on the origin's district** (proposal 6).
+7. **One request is one party in one car** (author, 2026-11-05). The
+   ConnectSF trips are person trips; mapping them 1:1 to cars put too many
+   cars on the road. Person trips are divided by people per vehicle trip,
+   measured in the 2017 NHTS for Bay Area households on Tuesday-Thursday
+   (`evidence/nhts_car_occupancy.py`):
+   - private cars: 1.337 person trips per driver trip (5,297 trips; 1.155
+     in the densest tracts, only 109 trips);
+   - taxi and ride-hail: 1.276 people per ride (mean party size, only 73
+     trips; whether NUMONTRP counts the driver is not stated).
+   1,495,485 / 1.337 + 235,325 / 1.276 = 1,302,962 vehicle trips a day.
+   Agent's choices awaiting review: the measure (the metro area, not SF
+   alone, because SF's sample is too small), and treating a ride-hail
+   party as one request.
 
 None of this is built yet. The canonical statement is
 [../simulation/demand-model.md](../simulation/demand-model.md), items

@@ -43,8 +43,19 @@ DEMAND_DIR = REPO_ROOT / "data" / "demand"
 class DemandFitConfig:
     """Fitting choices (agent's, awaiting review) and decided totals."""
 
-    # Intra-SF car trips per typical weekday (author, 2026-11-04).
-    trips_per_day: float = 1_730_810.0
+    # Intra-SF person trips by car per typical weekday, ConnectSF Trip
+    # Patterns 2015 (author, 2026-11-04: drive plus Uber/Lyft, 1.73M).
+    drive_person_trips_per_day: float = 1_495_485.0
+    ride_hail_person_trips_per_day: float = 235_325.0
+    # People per vehicle trip, to turn person trips into vehicle trips: one
+    # request is one party, which travels in one car (author, 2026-11-05: "we
+    # mapped vehicles 1:1 to people ... too many cars"). Measured in the 2017
+    # NHTS, Bay Area households, Tuesday-Thursday (research/scenario-and-data/
+    # evidence/nhts_car_occupancy.py): private cars 1.337 (person trips per
+    # driver trip, 5,297 trips); taxi and ride-hail 1.276 (mean party size,
+    # only 73 trips). Agent's choice of measure, awaiting review.
+    people_per_car: float = 1.337
+    people_per_ride_hail: float = 1.276
     # Candidate numbers of mixture components; the one with the best held-out
     # log-likelihood on the AM-peak origins is used for every mixture. Measured
     # 2026-11-04: the score keeps rising past 64 but by less each doubling
@@ -59,6 +70,18 @@ class DemandFitConfig:
 
 DEFAULT = DemandFitConfig()
 """The demand model every decided experiment uses."""
+
+
+def trips_per_day(config: DemandFitConfig) -> float:
+    """Vehicle trips (requests) per weekday: person trips over people per car.
+
+    About 1.303M with the defaults (1.119M by private car and 0.184M by
+    ride-hail), against 1.731M person trips.
+    """
+    return (
+        config.drive_person_trips_per_day / config.people_per_car
+        + config.ride_hail_person_trips_per_day / config.people_per_ride_hail
+    )
 
 
 def demand_key(config: DemandFitConfig) -> str:
@@ -203,12 +226,13 @@ def _fit(config: DemandFitConfig, key: str, directory: Path) -> DemandModel:
         dest_mix.append(d_mix)
         dest_weights.append(weights)
 
-    nhts = time_profile.nhts_half_hour_shape(paths[sources.NHTS_2017.name])
     am_share, pm_share = time_profile.cmp_peak_shares(
         paths[sources.CMP_DAILY.name], paths[sources.CMP_PEAKS.name]
     )
-    shape = time_profile.corrected_shape(nhts, am_share, pm_share)
-    rate_times, rate = time_profile.rate_knots(shape, config.trips_per_day)
+    shape = time_profile.corrected_shape(
+        time_profile.count_half_hour_shape(), am_share, pm_share
+    )
+    rate_times, rate = time_profile.rate_knots(shape, trips_per_day(config))
     report["time_profile"] = {
         "cmp_am_share": am_share,
         "cmp_pm_share": pm_share,
@@ -227,7 +251,7 @@ def _fit(config: DemandFitConfig, key: str, directory: Path) -> DemandModel:
         raster_grid=raster.grid,
         raster_origin_m=np.array([raster.x0_m, raster.y0_m]),
         raster_cell_m=raster.cell_m,
-        trips_per_day=config.trips_per_day,
+        trips_per_day=trips_per_day(config),
         district_names=zones.DISTRICTS,
         period_names=PERIOD_NAMES,
     )

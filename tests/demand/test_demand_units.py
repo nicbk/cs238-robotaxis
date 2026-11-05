@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import torch
 
+from cs238_robotaxis.demand.build import DemandFitConfig, trips_per_day
 from cs238_robotaxis.demand.mixtures import weights_for_target_rows
 from cs238_robotaxis.demand.model import DemandModel
 from cs238_robotaxis.demand.od_matrix import iterative_proportional_fit
@@ -16,6 +17,7 @@ from cs238_robotaxis.demand.time_profile import (
     AM_PEAK_BINS,
     PM_PEAK_BINS,
     corrected_shape,
+    count_half_hour_shape,
     rate_knots,
 )
 
@@ -133,3 +135,30 @@ def test_same_day_seed_gives_identical_requests() -> None:
     assert not all(
         x.shape == y.shape and torch.equal(x, y) for x, y in zip(ra, rc, strict=True)
     )
+
+
+def test_count_shape_is_the_ohio_table_and_peaks_in_the_afternoon() -> None:
+    shape = count_half_hour_shape()
+    assert shape.sum() == pytest.approx(1.0)
+    hourly = shape.reshape(24, 2).sum(axis=1)
+    # Ohio DOT 2021 urban principal arterials, cars: 7-9 a.m. is 12.4%, the
+    # busiest hour 4-5 p.m. at 8.8%.
+    assert hourly[7] + hourly[8] == pytest.approx(0.124, abs=0.001)
+    assert int(np.argmax(hourly)) == 16
+    assert hourly[16] == pytest.approx(0.0876, abs=0.0005)
+
+
+def test_measured_shape_keeps_the_cmp_windows_among_the_busiest_hours() -> None:
+    # The defect the count shape replaced: rescaling only the windows of the
+    # NHTS shape made 3-4 p.m. 9.9% of the day, above every peak hour.
+    shape = corrected_shape(count_half_hour_shape(), am_share=0.121, pm_share=0.134)
+    hourly = shape.reshape(24, 2).sum(axis=1)
+    assert hourly.max() < 0.09
+    assert hourly[7] > hourly[9]
+    assert hourly[17] > hourly[19]
+
+
+def test_vehicle_trips_are_person_trips_over_people_per_car() -> None:
+    config = DemandFitConfig()
+    assert trips_per_day(config) == pytest.approx(1_495_485 / 1.337 + 235_325 / 1.276)
+    assert 1.29e6 < trips_per_day(config) < 1.32e6

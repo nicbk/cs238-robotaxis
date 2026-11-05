@@ -59,7 +59,23 @@ generated over the simulated day. Nothing here is built yet.
     all-vehicle counts on SF streets; the remaining 74.5% follows the 2017
     NHTS Bay Area weekday car-trip start times
     ([../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md),
-    decision 4). Not built yet.
+    decision 4). Built 2026-11-04; the rest of the day's shape replaced
+    2026-11-05 (item 13).
+12. **One request is one party in one car, not one person** (author,
+    2026-11-05: "vehicles were mapped 1:1 to people; doesn't that
+    inherently mean there are too many cars", then "Address each of the
+    problem you brought up"). The 1.73M person trips become about 1.30M
+    vehicle trips: drive person trips divided by 1.337 people per car and
+    Uber/Lyft person trips by 1.276 people per ride, both measured in the
+    2017 NHTS (agent's choice of measure, awaiting review; details in
+    [../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md),
+    decision 7). Implemented in `demand/build.py` (`trips_per_day`).
+13. **The rest of the day follows measured counts, not trip start times**
+    (author, 2026-11-05, same words). The shape outside the two CMP windows
+    is Ohio DOT's weekday hourly car counts on urban principal arterials
+    (2021), not the NHTS (agent's choice of source, awaiting review;
+    [../scenario-and-data/demand-fit.md](../scenario-and-data/demand-fit.md),
+    decision 4). Implemented in `demand/time_profile.py`.
 
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
