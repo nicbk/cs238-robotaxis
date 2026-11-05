@@ -106,6 +106,10 @@ class NetworkBuildConfig:
     # sign's direction. Agent's choices, awaiting review.
     stop_sign_attach_radius_m: float = 30.0
     stop_sign_max_angle_deg: float = 45.0
+    # False builds the city without tunnels: the network of setups H and S0
+    # (research/evaluation/comparisons.md). Portals are still snapped, for
+    # reference, but no tunnel, ramp or tunnel junction is added.
+    tunnels: bool = True
     # Tunnels: 35 mph and a 1 s minimum headway (author, 2026-11-04,
     # research/scenario-and-data/tunnel-layout.md, decisions 2 and 4).
     tunnel_speed_limit_mph: float = 35.0
@@ -124,4 +128,7 @@ class NetworkBuildConfig:
 
 
 DEFAULT = NetworkBuildConfig()
-"""The network every decided experiment runs on."""
+"""The city with tunnels (setups S1 and L1)."""
+
+NO_TUNNELS = NetworkBuildConfig(tunnels=False)
+"""The city without tunnels (setups H, S0 and L0)."""

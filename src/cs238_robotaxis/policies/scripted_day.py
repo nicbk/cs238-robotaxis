@@ -23,7 +23,8 @@ from __future__ import annotations
 # pyright: reportAttributeAccessIssue=false
 # pyright: reportUnknownArgumentType=false
 import time
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass
 from enum import IntEnum
 
 import numpy as np
@@ -78,7 +79,7 @@ class DayResult:
     routing_refreshes: int
     routing_wall_clock_s: float
     end_time_s: float
-    stats: dict[str, float] = field(default_factory=dict[str, float])
+    status: str  # "complete" or "timeout"
 
 
 class ScriptedDay:
@@ -142,41 +143,54 @@ class ScriptedDay:
 
     # --------------------------------------------------------------------- run
 
-    def run(self, progress: bool = False) -> DayResult:
-        """Simulate the day, then let trips finish; return the ledger and timings."""
+    def run(
+        self,
+        progress: bool = False,
+        on_step: Callable[[ScriptedDay], None] | None = None,
+        wall_limit_s: float | None = None,
+    ) -> DayResult:
+        """Simulate the day, then let trips finish; return the ledger and timings.
+
+        Args:
+            progress: print a progress line every minute of wall clock.
+            on_step: called after every step (for measurements).
+            wall_limit_s: hard stop. The run ends when this much wall clock
+                has passed, with status "timeout" (AGENTS.md, "Every paid job
+                has a hard stop"; applied to free runs too).
+        """
         started = time.time()
         end = self.config.day_s + self.config.finish_s
+        status = "complete"
         last_report = started
         try:
-            self._run_until(end, started, last_report, progress)
+            while self.sim.time_s < end:
+                # After the requests stop, run until every trip has ended and
+                # every robotaxi is back in a depot (at most `finish_s` more).
+                if (
+                    self.sim.time_s >= self.config.day_s
+                    and self._active_trips() == 0
+                    and bool((self.taxi_state == int(TaxiState.DEPOT)).all())
+                ):
+                    break
+                if wall_limit_s is not None and time.time() - started > wall_limit_s:
+                    status = "timeout"
+                    break
+                self.step()
+                if on_step is not None:
+                    on_step(self)
+                if progress and time.time() - last_report > 60:
+                    last_report = time.time()
+                    print(self.progress_line(started), flush=True)
         finally:
             self.routing.close()
-        trips = self.ledger.frame()
         return DayResult(
-            trips=trips,
+            trips=self.ledger.frame(),
             wall_clock_s=time.time() - started,
             routing_refreshes=self.refreshes,
             routing_wall_clock_s=self.routing_wall_s + self.routing.compute_wall_s,
             end_time_s=self.sim.time_s,
-            stats={"depot_split": float(len(self.depot_initial))},
+            status=status,
         )
-
-    def _run_until(
-        self, end: float, started: float, last_report: float, progress: bool
-    ) -> None:
-        while self.sim.time_s < end:
-            # After the requests stop, run until every trip has ended and every
-            # robotaxi is back in a depot (at most `finish_s` more).
-            if (
-                self.sim.time_s >= self.config.day_s
-                and self._active_trips() == 0
-                and bool((self.taxi_state == int(TaxiState.DEPOT)).all())
-            ):
-                break
-            self.step()
-            if progress and time.time() - last_report > 60:
-                last_report = time.time()
-                print(self.progress_line(started), flush=True)
 
     def progress_line(self, started: float) -> str:
         """One line of progress for long runs."""

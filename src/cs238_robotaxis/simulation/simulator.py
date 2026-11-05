@@ -148,6 +148,8 @@ class QueueSimulator:
         # Current travel time per segment, seconds (scripted-routing-and-trips.md):
         # read by routing policies.
         self.segment_travel_estimate_s = net.segment_travel_time_s.clone()
+        self.last_departed_segment = torch.zeros(0, dtype=torch.int64)
+        self.last_departed_duration_s = torch.zeros(0, dtype=torch.float64)
 
         self._next_order = 0
         self._next_uid = 0
@@ -434,6 +436,10 @@ class QueueSimulator:
         estimate = self.segment_travel_estimate_s
         departed_segment = self.vehicle_segment[moving]
         observed = t - self.vehicle_entered_s[moving]
+        # Kept for measurement: which segments vehicles left this step, and
+        # how long each spent on it (s), including queueing.
+        self.last_departed_segment = departed_segment
+        self.last_departed_duration_s = observed
         count = torch.bincount(departed_segment, minlength=net.num_segments)
         total = torch.zeros(net.num_segments, dtype=torch.float64)
         total.index_add_(0, departed_segment, observed)

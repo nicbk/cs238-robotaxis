@@ -181,13 +181,15 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
         }
         for s in snapped_depots
     ]
-    tunnel_nodes = tunnels.add_tunnels(
-        graph,
-        portal_nodes,
-        config.tunnel_speed_limit_mph,
-        config.ramp_length_m,
-        config.ramp_speed_limit_mph,
-    )
+    tunnel_nodes: dict[str, list[int]] = {"inbound": [], "outbound": []}
+    if config.tunnels:
+        tunnel_nodes = tunnels.add_tunnels(
+            graph,
+            portal_nodes,
+            config.tunnel_speed_limit_mph,
+            config.ramp_length_m,
+            config.ramp_speed_limit_mph,
+        )
 
     _log("assembling arrays", started)
     network = assemble(

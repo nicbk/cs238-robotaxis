@@ -10,6 +10,9 @@ requires-python = ">=3.12,<3.13"
 # A pin changes only by a deliberate commit, because uv.lock is part of every
 # result's cache key (research/experiment-tracking/index.md).
 dependencies = [
+    # Results are stored in a private Hugging Face dataset repository
+    # (research/experiment-tracking/index.md, item 9).
+    "huggingface-hub==2.4.0",
     "jaxtyping==0.3.11",
     "matplotlib==3.11.2",
     "numpy==2.5.4",
