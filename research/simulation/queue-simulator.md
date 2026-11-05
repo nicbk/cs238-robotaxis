@@ -128,6 +128,39 @@ Implemented in `src/cs238_robotaxis/simulation/`; checks in
     diagnosed.
   - The full-day H run was stopped at simulated 5:45 a.m. (not yet at the
     point where gridlock appeared in the video); nothing from it is stored.
+  - **Author, 2026-11-05: diagnose first.** A stuck-time rule is not wanted
+    as the fix, because moving stuck vehicles on regardless of room skews
+    the door-to-door time metric.
+  - **Diagnosis, 2026-11-05** (`evidence/gridlock_probe.py H 9.5`, setup H,
+    evaluation day 0, 3:00-9:30 a.m., code 685881a; outputs in
+    `data/diagnostics/gridlock/H_9.5/`). At 9:30, 140,259 vehicles were
+    queued and 4,717 travelling; 182,170 of 345,155 trips had finished.
+    Two causes, both present from early in the morning:
+    1. **Divided-intersection boxes lock.** Where two divided roads cross,
+       the intersection is several junctions joined by very short segments
+       (1,269 such segments in 521 signals, median storage 1 vehicle; 430 of
+       them form a closed loop). These inner segments are not signalled
+       (signal_plans.py: not stopped a second time), so vehicles enter
+       whenever there is room, and the loop fills: each inner segment waits
+       on the next and none can move. The first permanent locks appeared by
+       5:00 a.m. with only about 1,500 vehicles travelling citywide, and the
+       longest-stuck vehicles at 9:30 (16,300 s) were all in such loops of
+       four 9-14 m segments holding 2-3 vehicles each. At 9:30, 65 of the
+       163 rings of full segments contained an inner segment; segments in
+       rings had median storage 3, against 13 for all surface segments.
+    2. **All-way stops starve.** At 9:30, 24,749 vehicles waited at all-way
+       stops whose next segment had room, median 2,681 s. Cause, from the
+       code: an all-way stop serves the approach served longest ago; when
+       that approach's first vehicle cannot move (its next segment is
+       full), nothing departs, the approach stays "served longest ago", and
+       it is chosen again every step, so the other approaches never go.
+       1,038 of the 1,262 all-way junctions with such waiting vehicles also
+       had a blocked approach.
+    The blocking then spreads along full streets (112,178 vehicles waiting
+    behind a full segment at 9:30), including large rings around downtown
+    blocks. Whether rings remain once both causes are fixed is to be
+    measured. Routing does not appear to be the cause: the median vehicle
+    on the road had driven 22-27 segments throughout the morning.
   - MATSim's version of the rule: a vehicle stuck at the head of a queue
     longer than `stuckTime` is moved onto the next link regardless of room.
     The default is 10 s in the QSimConfigGroup source and 30 s in recent
