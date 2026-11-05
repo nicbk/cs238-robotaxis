@@ -148,6 +148,15 @@ All sources below are also listed in [../sources.md](../sources.md).
      15.3% (SF: 13.4%); the busiest hours are 3-6 p.m. at 8.2%, 8.6% and
      8.1%; midday 5.4-6.6% per hour; 0.2-0.4% per hour at night.
 
+   - **What either measured shape implies.** The Ohio shape rescaled to
+     the SF CMP windows (AM by 0.976, PM by 0.876, the rest by 1.030)
+     gives 108,041 trips at 7-8 a.m., 115,872-117,654 per hour at
+     noon-2 p.m., and 146,177 and 141,806 at 3-4 and 4-5 p.m. with 1.73M
+     trips a day. The simulated city already runs about a quarter slower
+     than measured at the AM peak's 105,000 per hour (full-day-cpu-run
+     status, AM check), so the afternoon would over-congest with any
+     measured shape.
+
 **The sources disagree on the time-of-day shape** (share of a weekday's car
 trips; half-hours of the ride-hail data split evenly):
 

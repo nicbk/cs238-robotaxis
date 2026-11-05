@@ -40,3 +40,12 @@
   the time-of-day correction makes 2-4 p.m. the busiest hours of the day
   (research/scenario-and-data/demand-fit.md, open questions). Clean stop
   confirmed: no routing workers left running. Nothing stored.
+- 2026-11-05: AM check, setup H, 3:00-9:30 a.m. (`--day-hours 6.5
+  --no-upload`, code 689dddf; stored locally under
+  `data/results/full_day/81865b2b...`): 345,118 trips by car, 890 unfinished
+  at 9:30; mean door-to-door 940 s (median 682 s), 865 s for requests at
+  7 a.m. and 1,320 s at 8 a.m.; at most 42,036 vehicles on the road
+  (8:28 a.m.). **CMP AM peak speeds: simulated 10.8 mph on 136 well-matched
+  segments, against 14.4 measured in 2015 and 15.4 in 2025 (median ratio to
+  2015: 0.73).** The simulated city is about a quarter slower than the
+  real one at the AM peak's demand.
