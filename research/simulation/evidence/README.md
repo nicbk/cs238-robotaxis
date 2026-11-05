@@ -17,6 +17,7 @@ Environment (2026-11-03): this repository's cloud session, with 4 CPUs,
 | `bench_mlp.py` | Batched small-MLP evaluations per second on CPU |
 | `check_oneway_and_exits.py GRAPHML` | One-way handling, and the number of sensible exits per junction arrival |
 | `oneway_examples.py GRAPHML` | One-way segments that also have a reverse segment on the same OSM way |
+| `gridlock_probe.py SETUP CLOCK_HOUR` | Why queued vehicles wait, rings of full streets, and hops per vehicle, every 5 simulated minutes (run with `uv run --group network-build python -u`; project environment, 2026-11-05). Findings in [../queue-simulator.md](../queue-simulator.md) |
 
 Inputs:
 
