@@ -28,6 +28,17 @@ Built in feature [queue-simulator](../../features/queue-simulator/status.md).
    in the tunnel go first; ramp vehicles take what capacity is left, within
    the tunnel's 1 s headway (3,600 vehicles per hour).
 5. **1-second time step.**
+6. **All-way stops pass the turn on** (author, 2026-11-05, from the
+   gridlock diagnosis below). When the approach whose turn it is cannot
+   move because its first vehicle's next segment is full, the turn goes to
+   the next approach whose first vehicle can move. Implemented in
+   `simulation/simulator.py` (`_all_way_choice`), tested in
+   `tests/simulation/test_known_answers.py`.
+7. **Divided intersections become one junction** (author, 2026-11-05,
+   option A of the gridlock diagnosis). The network build merges junctions
+   that are close together with OSMnx `consolidate_intersections`, so the
+   short inner segments of a divided intersection disappear. Implementation
+   and the merge distance: [road-network.md](./road-network.md).
 
 ## Agent's interpretations (awaiting the author)
 
@@ -61,8 +72,9 @@ into a mechanism. Each is a choice the code makes.
   from the scenario seed's own `signal_offsets` generator. Left turns are
   permitted in their phase with no reduction for opposing traffic.
 - **All-way stops.** A junction serves one vehicle at a time. When it is
-  free, the occupied approach served longest ago goes next, and its
-  earliest-arrived vehicle departs. The junction is then busy for 3.9, 4.7,
+  free, the occupied approach served longest ago goes next, among those
+  whose first vehicle can move (decision 6), and its earliest-arrived
+  vehicle departs. The junction is then busy for 3.9, 4.7,
   5.8 or 7.0 s when 1, 2, 3 or 4+ approaches are occupied.
 - **Two-way stops.** Major approaches discharge as uncontrolled. A minor
   approach's movement discharges at the gap-acceptance capacity

@@ -300,24 +300,22 @@ class QueueSimulator:
         credit = torch.where(accruing, grown, torch.zeros_like(rate))
         want = torch.minimum(torch.floor(credit).to(torch.int64), waiting)
 
+        on_network = (self.vehicle_state == int(VehicleState.TRAVELLING)) | (
+            self.vehicle_state == int(VehicleState.QUEUED)
+        )
+        occupancy = torch.bincount(
+            self.vehicle_segment[on_network], minlength=net.num_segments
+        )
+        space = torch.clamp(net.segment_storage - occupancy, min=0)
+
         # All-way stops: one departure per free junction, approaches in turn.
-        chosen_segment, headway = self._all_way_choice(t, queued, waiting_on_segment)
+        head_slot = self._queue_heads(queued)
+        chosen_segment, headway = self._all_way_choice(
+            t, waiting_on_segment, head_slot, space
+        )
         if len(chosen_segment) > 0:
-            head_order = torch.full((net.num_segments,), _LARGE, dtype=torch.int64)
-            head_order.scatter_reduce_(
-                0,
-                self.vehicle_segment[queued],
-                self.vehicle_order[queued],
-                reduce="amin",
-            )
-            is_head = (
-                self.vehicle_order[queued] == head_order[self.vehicle_segment[queued]]
-            )
-            chosen_mask = torch.zeros(net.num_segments, dtype=torch.bool)
-            chosen_mask[chosen_segment] = True
-            heads = queued[is_head & chosen_mask[self.vehicle_segment[queued]]]
             want = want.clone()
-            want[self.vehicle_movement[heads]] += 1
+            want[self.vehicle_movement[head_slot[chosen_segment]]] += 1
 
         # Room downstream, granted tunnel-through first, then in rotating order.
         items = torch.nonzero(want > 0).flatten()
@@ -328,13 +326,6 @@ class QueueSimulator:
             self._update_travel_estimates(t, queued, torch.zeros(0, dtype=torch.int64))
             return 0
         target = net.movement_to[items]
-        on_network = (self.vehicle_state == int(VehicleState.TRAVELLING)) | (
-            self.vehicle_state == int(VehicleState.QUEUED)
-        )
-        occupancy = torch.bincount(
-            self.vehicle_segment[on_network], minlength=net.num_segments
-        )
-        space = torch.clamp(net.segment_storage - occupancy, min=0)
         demand_on_target = torch.zeros(net.num_segments, dtype=torch.int64)
         demand_on_target.index_add_(0, target, want[items])
         # Entry capacity works like discharge credit (see above), with the
@@ -389,17 +380,39 @@ class QueueSimulator:
         self._update_major_flow(granted)
         return len(moving)
 
+    def _queue_heads(self, queued: Tensor) -> Int[Tensor, " S"]:
+        """Slot of the first-queued vehicle on each segment, -1 if none."""
+        net = self.net
+        segment = self.vehicle_segment[queued]
+        order = self.vehicle_order[queued]
+        head_order = torch.full((net.num_segments,), _LARGE, dtype=torch.int64)
+        head_order.scatter_reduce_(0, segment, order, reduce="amin")
+        is_head = order == head_order[segment]
+        head_slot = torch.full((net.num_segments,), -1, dtype=torch.int64)
+        head_slot[segment[is_head]] = queued[is_head]
+        return head_slot
+
     def _all_way_choice(
-        self, t: float, queued: Tensor, waiting_on_segment: Tensor
+        self,
+        t: float,
+        waiting_on_segment: Int[Tensor, " S"],
+        head_slot: Int[Tensor, " S"],
+        space: Int[Tensor, " S"],
     ) -> tuple[Tensor, Tensor]:
         """Segment to serve at each free all-way stop, and the headway it costs.
 
-        Among a free junction's occupied approaches, the one served longest
-        ago goes next (ties: lowest segment index).
+        Among a free junction's occupied approaches whose first vehicle can
+        move (its next segment has room), the one served longest ago goes
+        next (ties: lowest segment index). An approach whose first vehicle is
+        blocked passes its turn on: otherwise it would stay "served longest
+        ago" and be chosen every step, and no other approach would ever go
+        (research/simulation/queue-simulator.md, gridlock diagnosis
+        2026-11-05; fix decided by the author the same day).
         """
         net = self.net
-        del queued
-        eligible = self._segment_all_way & (waiting_on_segment > 0)
+        head_target = net.movement_to[self.vehicle_movement[head_slot.clamp(min=0)]]
+        can_move = (head_slot >= 0) & (space[head_target] > 0)
+        eligible = self._segment_all_way & (waiting_on_segment > 0) & can_move
         junction = net.segment_to
         free = self._busy_until_s <= t
         eligible = eligible & free[junction]

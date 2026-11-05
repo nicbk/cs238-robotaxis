@@ -116,6 +116,23 @@ def test_lone_vehicle_waits_no_extra_and_queue_spaces_at_all_way_headway() -> No
     assert exits[b] - exits[a] == pytest.approx(4.0)
 
 
+def test_all_way_stop_passes_the_turn_when_the_first_vehicle_is_blocked() -> None:
+    # The west approach's vehicle wants a segment with no room, ever. The
+    # south approach's vehicles must still take their turns (gridlock
+    # diagnosis 2026-11-05: the blocked approach used to hold the junction).
+    stops = [(1, 0), (2, 0), (3, 0), (4, 0)]
+    network = crossroads(stopped=stops)
+    sim = QueueSimulator(network)
+    policy = RoutePolicy(network)
+    full = RoutePolicy.segment(sim, *(policy._index[n] for n in (0, 2)))  # pyright: ignore[reportPrivateUsage]
+    sim.net.segment_storage[full] = 0
+    blocked = policy.add(sim, [1, 0, 2, 12])
+    free = [policy.add(sim, [3, 0, 4, 14]) for _ in range(5)]
+    exits = _run(sim, policy, 400)
+    assert blocked not in exits
+    assert all(uid in exits for uid in free)
+
+
 def test_two_way_minor_street_with_no_major_traffic_leaves_one_per_follow_up() -> None:
     # Only the south approach is stopped; nothing on the major street.
     network = crossroads(stopped=[(3, 0)])
