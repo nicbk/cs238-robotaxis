@@ -89,6 +89,13 @@ models signals). That would make surface traffic too fast.
 
 ## Open questions (nobody has decided)
 
+- **All-way stop capacity is too low as built** (found 2026-11-05, raised
+  with the author). The HCM headways are per lane on each approach, but
+  proposal 2 serves one vehicle at a time for the whole junction, giving at
+  most 514 vehicles per hour against the 1,450-2,000 cited above. Details:
+  [../simulation/queue-simulator.md](../simulation/queue-simulator.md),
+  gridlock diagnosis.
+
 - The matching radius (30 m) and angle (45 degrees): the agent's choices.
 - Rows with no `st_facing` (378) and the 16 rows with status `L`: what
   they mean, and whether they are used.

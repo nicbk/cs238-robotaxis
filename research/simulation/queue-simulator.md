@@ -173,6 +173,30 @@ Implemented in `src/cs238_robotaxis/simulation/`; checks in
     blocks. Whether rings remain once both causes are fixed is to be
     measured. Routing does not appear to be the cause: the median vehicle
     on the road had driven 22-27 segments throughout the morning.
+  - **After both fixes, 2026-11-05** (decisions 6 and 7; same probe, code
+    76d7e38; outputs in `data/diagnostics/gridlock/H_9.5/`, the earlier run
+    in `H_9.5_before_fixes/`). At 9:30: 73,396 queued (140,259 before) and
+    11,682 travelling; 258,913 of 345,118 trips finished (182,170 before).
+    No ring before 6:30 (rings from 5:00 before); at 9:30, 1,136 vehicles
+    in rings, largest 7 segments, none of storage 2 or less. Vehicles at
+    all-way stops with room ahead waited a median 129 s (2,681 s before).
+    But the network still saturates at the peak: trips finished per half
+    hour rise to 43,607 by 8:00 and then fall to 27,825 by 9:30 while
+    requests are 37,863-64,585 per half hour, and queues keep growing
+    (46,509 vehicles behind a full segment at 9:30).
+  - **Likely next cause: all-way stop capacity.** HCM departure headways
+    (3.9-7.0 s) are per lane on each approach ("for each of the lanes on
+    each of the approaches", NCHRP 08-135 guidebook, HCM AWSC chapter), so
+    a four-way stop with all four approaches busy passes about four
+    vehicles per 7 s. Accepted proposal 2 in
+    [../scenario-and-data/stop-control.md](../scenario-and-data/stop-control.md)
+    serves one vehicle at a time for the whole junction: 514 vehicles per
+    hour at most, against the 1,450-2,000 per hour total for a single-lane
+    all-way stop cited in the same document. Raised with the author; not
+    changed.
+  - Also noticed: requests rise again from 9:00 to 9:30 (37,863 then
+    44,519 per half hour) after the 8:30 peak; to check against the time
+    profile (demand-model.md).
   - MATSim's version of the rule: a vehicle stuck at the head of a queue
     longer than `stuckTime` is moved onto the next link regardless of room.
     The default is 10 s in the QSimConfigGroup source and 30 s in recent
