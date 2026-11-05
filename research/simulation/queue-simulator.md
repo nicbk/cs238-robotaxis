@@ -219,9 +219,26 @@ Implemented in `src/cs238_robotaxis/simulation/`; checks in
     queue model's known way of locking (spillback round a block), which
     real drivers avoid by not entering a junction they cannot clear. Not
     decided whether to address it, or how; vehicles inside never finish.
-  - Also noticed: requests rise again from 9:00 to 9:30 (37,863 then
-    44,519 per half hour) after the 8:30 peak; to check against the time
-    profile (demand-model.md).
+  - **The speed gap was mostly too many cars** (2026-11-05). With 1.73M
+    person trips as cars and the NHTS shape, simulated AM peak CMP speeds
+    were 10.8 mph against 15.4 measured (full-day-cpu-run status). With
+    one car per party (1.30M vehicle trips) and the measured count shape
+    (demand-model.md items 12-13), `evidence/speed_by_hour.py H 10`
+    (code 18b551a) gives, on 132-136 CMP segments against INRIX April-May
+    2025 for the same hours: 16.1 against 18.0 mph at 3 a.m. (ratio 0.95),
+    15.5 against 18.3 at 6 a.m. (0.87), 14.7 against 16.4 at 7 a.m.
+    (0.90), 14.5 against 14.7 at 8 a.m. (0.98), 14.7 against 15.4 at
+    9 a.m. (0.96).
+  - **Remaining: about 5-10% too slow even at night.** At 3 a.m. 31% of
+    the time on those segments is waiting at signals (free travel 67%,
+    stop signs under 1%). Signal offsets are random (signal-timing
+    decision), so a vehicle meets each light at a random point of its
+    cycle; real SF arterials are often timed in progression. Not decided
+    whether to change.
+  - Also noticed: requests rose again from 9:00 to 9:30 (37,863 then
+    44,519 per half hour) after the 8:30 peak. Explained: the NHTS shape
+    outside the AM window was scaled up by 1.169 and inside it down
+    (demand-fit.md); gone with the count shape.
   - MATSim's version of the rule: a vehicle stuck at the head of a queue
     longer than `stuckTime` is moved onto the next link regardless of room.
     The default is 10 s in the QSimConfigGroup source and 30 s in recent

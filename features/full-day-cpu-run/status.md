@@ -49,3 +49,13 @@
   segments, against 14.4 measured in 2015 and 15.4 in 2025 (median ratio to
   2015: 0.73).** The simulated city is about a quarter slower than the
   real one at the AM peak's demand.
+- 2026-11-05: demand corrected with the author (one car per party: 1.30M
+  vehicle trips; measured count shape for the time of day). Speeds now
+  within 2-13% of measured INRIX speeds from 3 to 10 a.m. (queue-simulator.md,
+  gridlock diagnosis). Full-day H run relaunched on the corrected demand.
+  Expected before launch: about 1.30M requests, all by car; busiest hours
+  2-5 p.m. (98,000-111,000 requests per hour); vehicles on the road
+  peaking in the afternoon; CMP speeds within about 15% of measured in
+  both peaks (AM 15.4, PM measured 2025 mean); a few hundred to a few
+  thousand trips unfinished. Stop if vehicles on the road keep growing for
+  an hour after 6 p.m. while trips stop finishing.
