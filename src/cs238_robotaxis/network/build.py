@@ -16,7 +16,6 @@ import collections
 import dataclasses
 import json
 import platform
-import shutil
 import sys
 import time
 from importlib import metadata
@@ -39,6 +38,7 @@ from cs238_robotaxis.records.cache_key import (
     code_version,
     file_sha256,
 )
+from cs238_robotaxis.records.write_once import publish, scratch_dir
 
 NETWORK_DIR = REPO_ROOT / "data" / "network"
 WORK_DIR = REPO_ROOT / "data" / "work"
@@ -243,9 +243,7 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
     }
 
     _log("saving", started)
-    tmp = directory.with_name(directory.name + ".partial")
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir(parents=True)
+    tmp = scratch_dir(directory)
     network.save(tmp)
     (tmp / "report.json").write_text(json.dumps(report, indent=1, default=str))
     from cs238_robotaxis.plotting.network_map import plot_network
@@ -272,8 +270,7 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
         "status": "complete",
     }
     (tmp / "record.json").write_text(json.dumps(record, indent=1, default=str))
-    shutil.rmtree(directory, ignore_errors=True)
-    tmp.rename(directory)
+    publish(tmp, directory)
     return network
 
 

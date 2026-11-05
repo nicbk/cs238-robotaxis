@@ -52,6 +52,7 @@ from cs238_robotaxis.records.cache_key import (
     code_version,
     file_sha256,
 )
+from cs238_robotaxis.records.write_once import publish, scratch_dir
 from cs238_robotaxis.simulation.config import SimulationConfig
 from cs238_robotaxis.simulation.simulator import VehicleState
 
@@ -136,10 +137,8 @@ def run(config: FullDayConfig, wall_limit_s: float, upload: bool) -> Path:
     if (directory / "record.json").exists():
         return directory
 
-    partial = directory.with_name(directory.name + ".partial")
+    partial = scratch_dir(directory)
     timed_out = directory.with_name(directory.name + ".timeout")
-    shutil.rmtree(partial, ignore_errors=True)
-    partial.mkdir(parents=True)
     network, _ = load_or_build(network_config)
     demand, _ = load_or_fit(DEMAND_DEFAULT)
     started = time.time()
@@ -200,8 +199,7 @@ def run(config: FullDayConfig, wall_limit_s: float, upload: bool) -> Path:
         shutil.rmtree(timed_out, ignore_errors=True)
         partial.rename(timed_out)
         return timed_out
-    shutil.rmtree(directory, ignore_errors=True)
-    partial.rename(directory)
+    publish(partial, directory)
     if upload:
         from cs238_robotaxis.records.results_store import upload_run
 

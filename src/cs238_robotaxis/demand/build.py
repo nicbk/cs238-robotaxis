@@ -15,7 +15,6 @@ import csv
 import dataclasses
 import json
 import platform
-import shutil
 import sys
 import time
 from dataclasses import dataclass
@@ -35,6 +34,7 @@ from cs238_robotaxis.records.cache_key import (
     code_version,
     file_sha256,
 )
+from cs238_robotaxis.records.write_once import publish, scratch_dir
 
 DEMAND_DIR = REPO_ROOT / "data" / "demand"
 
@@ -231,9 +231,7 @@ def _fit(config: DemandFitConfig, key: str, directory: Path) -> DemandModel:
         district_names=zones.DISTRICTS,
         period_names=PERIOD_NAMES,
     )
-    tmp = directory.with_name(directory.name + ".partial")
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir(parents=True)
+    tmp = scratch_dir(directory)
     model.save(tmp)
     (tmp / "report.json").write_text(json.dumps(report, indent=1, default=str))
     record = {
@@ -257,8 +255,7 @@ def _fit(config: DemandFitConfig, key: str, directory: Path) -> DemandModel:
         "status": "complete",
     }
     (tmp / "record.json").write_text(json.dumps(record, indent=1))
-    shutil.rmtree(directory, ignore_errors=True)
-    tmp.rename(directory)
+    publish(tmp, directory)
     return model
 
 
