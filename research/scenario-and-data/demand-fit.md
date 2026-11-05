@@ -227,6 +227,17 @@ Implemented in `src/cs238_robotaxis/demand/` (feature
   edges, which is why the score never levels off.
 
 - The interpolation mechanism above.
+- **Decision 4 as built puts the busiest hours just before the PM peak**
+  (found 2026-11-05, raised with the author). NHTS starts 18.6% of car
+  trips in 7-9 a.m. and 17.6% in 4:30-6:30 p.m.; rescaling only those
+  windows down to the CMP shares (12.1%, 13.4%) scales every other
+  half-hour up by 1.169. The day then peaks at 3-4 p.m. (9.92% of trips,
+  171,670 per hour) and 2-3 p.m. (8.62%), well above the AM peak hours
+  (6.14%, 5.97%) and the PM window itself (6.8-6.9% per hour), which
+  contradicts the counts the windows came from. The full-day H run
+  (2026-11-05) congested from midday on this profile and was stopped at
+  1 p.m. with 78,647 vehicles on the road
+  (`data/diagnostics/full_day_H_stopped/progress.log`).
 - Whether to request the CMP counters' raw hourly data from the SFCTA. It
   is collected but not published, and would replace decision 4 with a
   true 24-hour all-vehicle profile on SF streets.

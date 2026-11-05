@@ -33,3 +33,10 @@
   locked rings); mean door-to-door 10-20 min; CMP speeds the same order as
   the measured 2015 means (AM 16.7, PM 14.9 mph). Stop if on-road vehicles
   keep growing for an hour after a peak while trips stop finishing.
+- 2026-11-05: the H run was stopped at simulated 1 p.m. (wall 2,141 s):
+  vehicles on the road 31,913 at 9 a.m. (identical to the probe, same
+  seed), 25,358 at 10, then 42,518 at noon and 78,647 at 1 p.m., growing
+  faster each hour. Cause found in the demand profile, not the simulator:
+  the time-of-day correction makes 2-4 p.m. the busiest hours of the day
+  (research/scenario-and-data/demand-fit.md, open questions). Clean stop
+  confirmed: no routing workers left running. Nothing stored.
