@@ -117,3 +117,18 @@ Implemented in `src/cs238_robotaxis/simulation/`; checks in
   (agent's choice).
 - **Whether a stuck-time rule is needed.** To be decided with the author if
   realistic demand gridlocks in the full-day run.
+  - **Observed 2026-11-05 at realistic demand** (setup S1, evaluation day 0,
+    the 6-10 a.m. video from `experiments/video.py`, code 8a1d6fe): private
+    cars on the road rose to 11,172 at 6:50, 89,250 at 8:30 and 165,641 at
+    10:00, still rising after the morning peak, with almost every street
+    red. A rough expectation is about 30,000 at once (about 105,000 trips
+    per peak hour at 15-20 minutes each). Trips are not finishing: the grid
+    locks up. The surface network holds 461,803 vehicles in all. The cause
+    (spillback loops, a particular junction control, routing) is not yet
+    diagnosed.
+  - The full-day H run was stopped at simulated 5:45 a.m. (not yet at the
+    point where gridlock appeared in the video); nothing from it is stored.
+  - MATSim's version of the rule: a vehicle stuck at the head of a queue
+    longer than `stuckTime` is moved onto the next link regardless of room.
+    The default is 10 s in the QSimConfigGroup source and 30 s in recent
+    documentation (sources register). Not decided here.
