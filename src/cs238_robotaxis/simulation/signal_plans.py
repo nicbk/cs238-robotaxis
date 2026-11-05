@@ -54,7 +54,8 @@ def build_signal_plans(
     # inside one divided intersection (both ends in the same signal group),
     # which are not stopped a second time.
     approach = (sig_to >= 0) & (sig_from != sig_to)
-    bearing = _approach_bearings(network, tensors)
+    # Ramps carry their tunnel's heading (network/assemble.py).
+    bearing = tensors.segment_end_bearing_deg
 
     phase = torch.zeros(tensors.num_segments, dtype=torch.int64)
     lanes_a = torch.zeros(num_signals, dtype=torch.float64)
@@ -99,32 +100,6 @@ def build_signal_plans(
         cycle_s=cycle,
         lost_s=config.lost_time_per_phase_s,
     )
-
-
-def _approach_bearings(
-    network: RoadNetwork, tensors: NetworkTensors
-) -> Float[Tensor, " S"]:
-    """Final heading of each segment; for ramps, the heading of their tunnel.
-
-    A ramp starts or ends at a tunnel junction placed at the portal itself, so
-    its own geometry has no direction. It is given the direction of the
-    tunnel it serves, which is the corridor street's direction.
-    """
-    bearing = tensors.segment_end_bearing_deg.clone()
-    tunnel = tensors.segment_kind == int(SegmentKind.TUNNEL)
-    ramp = tensors.segment_kind == int(SegmentKind.RAMP)
-    tunnel_bearing_at: dict[int, float] = {}
-    for s in int_list(torch.nonzero(tunnel).flatten()):
-        heading = float(tensors.segment_end_bearing_deg[s])
-        tunnel_bearing_at.setdefault(int(tensors.segment_from[s]), heading)
-        tunnel_bearing_at[int(tensors.segment_to[s])] = heading
-    for s in int_list(torch.nonzero(ramp).flatten()):
-        node = int(tensors.segment_from[s])  # exit ramps start in the tunnel
-        if node not in tunnel_bearing_at:
-            node = int(tensors.segment_to[s])
-        bearing[s] = tunnel_bearing_at.get(node, float(bearing[s]))
-    del network
-    return bearing
 
 
 def _apply_portal_priority(

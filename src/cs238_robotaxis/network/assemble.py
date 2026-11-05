@@ -115,6 +115,10 @@ def assemble(
         )
         names.append(" / ".join(str(n) for n in _as_list(data.get("name")) if n) or "")
 
+    _give_ramps_their_tunnels_direction(
+        seg_from, seg_to, kind, start_bearing, end_bearing
+    )
+
     # Movements: every pair (in-segment, out-segment) meeting at a junction.
     outgoing: list[list[int]] = [[] for _ in nodes]
     for s in range(count):
@@ -186,6 +190,34 @@ def assemble(
         portal_name=portal_names,
         depot_name=depot_names,
     )
+
+
+def _give_ramps_their_tunnels_direction(
+    seg_from: np.ndarray,
+    seg_to: np.ndarray,
+    kind: np.ndarray,
+    start_bearing: np.ndarray,
+    end_bearing: np.ndarray,
+) -> None:
+    """Set each ramp's heading to that of the tunnel it serves, in place.
+
+    A ramp joins a portal junction to a tunnel junction placed at the same
+    point, so its own geometry has no direction (it would read as due
+    north). Turns onto and off ramps are classified from these headings, and
+    signal phases group approaches by them, so a ramp takes the heading of
+    its tunnel: the tunnel segment leaving its tunnel junction (entry ramps)
+    or arriving at it (exit ramps), whichever exists.
+    """
+    tunnel = np.flatnonzero(kind == SegmentKind.TUNNEL)
+    heading_at: dict[int, float] = {}
+    for s in tunnel:  # arriving first, then leaving overrides: leaving wins
+        heading_at[int(seg_to[s])] = float(end_bearing[s])
+    for s in tunnel:
+        heading_at[int(seg_from[s])] = float(start_bearing[s])
+    for s in np.flatnonzero(kind == SegmentKind.RAMP):
+        node = int(seg_to[s]) if int(seg_to[s]) in heading_at else int(seg_from[s])
+        if node in heading_at:
+            start_bearing[s] = end_bearing[s] = heading_at[node]
 
 
 def _as_list(value: Any) -> list[Any]:

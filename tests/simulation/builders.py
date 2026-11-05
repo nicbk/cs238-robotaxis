@@ -62,6 +62,7 @@ def finish(
     signals: dict[int, int] | None = None,
     stopped: list[tuple[int, int]] | None = None,
     portals: list[int] | None = None,
+    depots: list[int] | None = None,
 ) -> RoadNetwork:
     """Assemble, then apply stop signs on the (from, to) node pairs given."""
     portals = portals or []
@@ -82,8 +83,8 @@ def finish(
         portal_nodes=portals,
         portal_names=tuple(f"p{i}" for i in range(len(portals))),
         tunnel_nodes=tunnel_nodes,
-        depot_nodes=[],
-        depot_names=(),
+        depot_nodes=depots or [],
+        depot_names=tuple(f"d{i}" for i in range(len(depots or []))),
         tunnel_min_headway_s=1.0,
         straight_max_deg=30.0,
         u_turn_min_deg=150.0,
@@ -110,7 +111,9 @@ def line(segments: int, length_m: float = 100.0, lanes: int = 1) -> RoadNetwork:
 
 
 def crossroads(
-    signal: bool = False, stopped: list[tuple[int, int]] | None = None
+    signal: bool = False,
+    stopped: list[tuple[int, int]] | None = None,
+    depots: list[int] | None = None,
 ) -> RoadNetwork:
     """A four-way junction 0 with arms 1 (west), 2 (east), 3 (south), 4 (north).
 
@@ -125,7 +128,9 @@ def crossroads(
         _node(graph, 10 + arm, 400.0 * dx, 400.0 * dy)
         _road(graph, arm, 0, 200.0, two_way=True)
         _road(graph, 10 + arm, arm, 200.0, two_way=True)
-    return finish(graph, signals={0: 0} if signal else None, stopped=stopped)
+    return finish(
+        graph, signals={0: 0} if signal else None, stopped=stopped, depots=depots
+    )
 
 
 class RoutePolicy:

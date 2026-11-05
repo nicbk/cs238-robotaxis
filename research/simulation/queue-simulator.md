@@ -18,7 +18,12 @@ Built in feature [queue-simulator](../../features/queue-simulator/status.md).
    movement. The segment's discharge capacity is shared among its movements
    in proportion to how many vehicles each has waiting.
 3. **U-turns only at dead ends.** A U-turn movement is allowed only where
-   it is the junction's only exit.
+   it is the junction's only exit. *Refined by the agent (2026-11-05, awaiting the
+   author):* read as "only where there is no other way on", that is, when
+   every movement of the segment is a U-turn. The literal "only exit" left
+   four segments in the city with no legal movement at all: hairpins and
+   two-segment loops at the ends of cul-de-sacs (Fisher Loop, Portola Drive,
+   27th Street, Presidio Terrace), whose two exits both turn back sharply.
 4. **Tunnel merges:** where an entry ramp joins a tunnel, vehicles already
    in the tunnel go first; ramp vehicles take what capacity is left, within
    the tunnel's 1 s headway (3,600 vehicles per hour).

@@ -76,10 +76,13 @@ class NetworkTensors:
         m_from, m_to, key = m_from[order], m_to[order], key[order]
         turn = i64(network.movement_turn)[order]
 
-        # A U-turn is legal only if it is the segment's only movement.
-        movements_per_segment = torch.bincount(m_from, minlength=num_segments)
+        # A U-turn is legal only where there is no other way on: when every
+        # movement of the segment is a U-turn. That is a dead end, and also
+        # the hairpins and two-segment loops at the ends of some cul-de-sacs,
+        # whose exits all turn back sharply (queue-simulator.md, decision 3).
         u_turn = turn == int(Turn.U_TURN)
-        legal = ~u_turn | (movements_per_segment[m_from] == 1)
+        other_ways = torch.bincount(m_from[~u_turn], minlength=num_segments)
+        legal = ~u_turn | (other_ways[m_from] == 0)
         tunnel = kind == int(SegmentKind.TUNNEL)
 
         return NetworkTensors(

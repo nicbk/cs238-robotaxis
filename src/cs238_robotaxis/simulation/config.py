@@ -39,6 +39,9 @@ class SimulationConfig:
     two_way_right_s: tuple[float, float] = (6.2, 3.3)
     # Moving average of major-street flow at two-way stops (open question).
     major_flow_time_constant_s: float = 60.0
+    # Segment travel-time estimate for routing (scripted-routing-and-trips.md;
+    # open question).
+    travel_estimate_time_constant_s: float = 300.0
     # Scenario seed: signal offsets draw from their own generator derived
     # from it (AGENTS.md, "An order you did not choose").
     seed: int = 0

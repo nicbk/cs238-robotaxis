@@ -10,6 +10,9 @@ review.** Nothing here is built yet.
   deterministic robotaxi policy used in the first phase.
 - [scripted-human-policy.md](./scripted-human-policy.md): the fixed
   human policy used before training (accepted 2026-11-04).
+- [scripted-routing-and-trips.md](./scripted-routing-and-trips.md): how
+  the scripted policies route, assign and move trips at city scale
+  (decided 2026-11-05).
 - [training-schedule.md](./training-schedule.md): the alternating
   training phases.
 

@@ -21,6 +21,7 @@ vehicle leaves. `vehicle_uid` stays unique for the whole run.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -143,6 +144,10 @@ class QueueSimulator:
         self._segment_all_way = (
             net.junction_control[net.segment_to] == int(JunctionControl.ALL_WAY_STOP)
         ) & net.segment_stop
+
+        # Current travel time per segment, seconds (scripted-routing-and-trips.md):
+        # read by routing policies.
+        self.segment_travel_estimate_s = net.segment_travel_time_s.clone()
 
         self._next_order = 0
         self._next_uid = 0
@@ -318,6 +323,7 @@ class QueueSimulator:
             self._movement_credit = credit
             self._entry_credit.zero_()
             self._update_major_flow(torch.zeros(net.num_movements, dtype=torch.int64))
+            self._update_travel_estimates(t, queued, torch.zeros(0, dtype=torch.int64))
             return 0
         target = net.movement_to[items]
         on_network = (self.vehicle_state == int(VehicleState.TRAVELLING)) | (
@@ -355,6 +361,7 @@ class QueueSimulator:
         # Move the earliest-queued vehicles of each movement.
         rank = rank_within_groups(queued_movement, self.vehicle_order[queued])
         moving = queued[rank < granted[queued_movement]]
+        self._update_travel_estimates(t, queued, moving)
         new_segment = net.movement_to[self.vehicle_movement[moving]]
         self.vehicle_segment[moving] = new_segment
         self.vehicle_movement[moving] = -1
@@ -408,6 +415,45 @@ class QueueSimulator:
         chosen = candidates[is_oldest & (candidates == first[cj])]
         headway = all_way_headway_s(occupied[junction[chosen]], self.config)
         return chosen, headway
+
+    def _update_travel_estimates(
+        self, t: float, queued: Tensor, moving: Tensor
+    ) -> None:
+        """Move each segment's travel-time estimate towards what vehicles see.
+
+        Rules (research/learning-methods/scripted-routing-and-trips.md): with
+        departures, towards their mean time on the segment; with a queue and
+        no departures, at least the oldest queued vehicle's time so far;
+        otherwise back towards free flow. Time constant
+        `config.travel_estimate_time_constant_s`.
+        """
+        net = self.net
+        alpha = 1.0 - math.exp(
+            -self.config.step_s / self.config.travel_estimate_time_constant_s
+        )
+        estimate = self.segment_travel_estimate_s
+        departed_segment = self.vehicle_segment[moving]
+        observed = t - self.vehicle_entered_s[moving]
+        count = torch.bincount(departed_segment, minlength=net.num_segments)
+        total = torch.zeros(net.num_segments, dtype=torch.float64)
+        total.index_add_(0, departed_segment, observed)
+        mean = total / torch.clamp(count, min=1)
+        oldest = torch.zeros(net.num_segments, dtype=torch.float64)
+        oldest.scatter_reduce_(
+            0,
+            self.vehicle_segment[queued],
+            t - self.vehicle_entered_s[queued],
+            reduce="amax",
+        )
+        has_queue = torch.zeros(net.num_segments, dtype=torch.bool)
+        has_queue[self.vehicle_segment[queued]] = True
+        towards = torch.where(count > 0, mean, net.segment_travel_time_s)
+        updated = estimate + alpha * (towards - estimate)
+        stuck = has_queue & (count == 0)
+        updated = torch.where(stuck, torch.maximum(estimate, oldest), updated)
+        self.segment_travel_estimate_s = torch.maximum(
+            updated, net.segment_travel_time_s
+        )
 
     def _update_major_flow(self, granted: Tensor) -> None:
         """Moving average of major-street discharges at two-way stops (veh/h)."""

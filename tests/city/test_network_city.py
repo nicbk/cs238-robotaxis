@@ -136,3 +136,26 @@ def test_second_call_returns_the_cached_network(network: RoadNetwork) -> None:
     again, _ = build.load_or_build(DEFAULT)
     assert time.time() - started < 10.0
     assert again.summary() == network.summary()
+
+
+def test_every_segment_has_a_legal_way_on(network: RoadNetwork) -> None:
+    """No vehicle can be stranded: each segment has at least one legal movement.
+
+    Regression: ramps once read as heading due north, so the turn from an
+    entry ramp into a southbound tunnel was classed as a U-turn and forbidden,
+    leaving robotaxis with no legal move.
+    """
+    from cs238_robotaxis.simulation.config import SimulationConfig
+    from cs238_robotaxis.simulation.network_tensors import NetworkTensors
+
+    net = NetworkTensors.from_network(network, SimulationConfig())
+    legal_per_segment = np.bincount(
+        net.movement_from[net.movement_legal].numpy(), minlength=net.num_segments
+    )
+    assert int((legal_per_segment == 0).sum()) == 0
+    ramp = net.segment_kind == int(SegmentKind.RAMP)
+    tunnel = net.segment_kind == int(SegmentKind.TUNNEL)
+    # Every entry ramp's movement into its tunnel is legal.
+    ramp_into_tunnel = ramp[net.movement_from] & tunnel[net.movement_to]
+    assert int(ramp_into_tunnel.sum()) == 10
+    assert bool(net.movement_legal[ramp_into_tunnel].all())
