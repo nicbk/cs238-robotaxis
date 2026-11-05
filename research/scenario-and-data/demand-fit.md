@@ -118,6 +118,36 @@ All sources below are also listed in [../sources.md](../sources.md).
    - the DataSF catalog has no hourly traffic-count dataset;
    - Caltrans PeMS needs an account, and covers freeways only.
 
+7. **Searched again for an hourly profile, 2026-11-05** (author: "let's
+   research a measured hourly profile first"). Still no published hourly
+   all-vehicle counts on SF streets:
+   - CMP 2025 attachment A3-1 (29 mid-block locations, 2015-2025) gives
+     AM peak, PM peak and daily per location, the same data as item 3.
+     The SFCTA collects these over three days with tube counters
+     (`parse_midblock_adt_wiltec` in its public cmp_scripts repository),
+     so hourly data exist but are not published.
+   - The SF DTA calibration report used 15-minute counts on 454 SF links,
+     but only for 3:30-6:30 p.m.
+   - The SFMTA count archive (1993-2015) has 3,218 Tuesday-Thursday
+     24-hour counts with an "AM peak (7-9 a.m.)" and "PM peak (4-7 p.m.)"
+     volume. Volume-weighted, these are 6.6% and 7.1% of the day (medians
+     7.6% and 8.4%), which matches peak-hour volumes rather than two- and
+     three-hour totals; the legend says periods. Agent's reading: peak
+     hours.
+   - **Measured, SF, hourly, but speeds:** the SFCTA congestion dashboard's
+     API gives average arterial speed by hour (INRIX). April-May 2025:
+     17.0-17.8 mph at night, 16.3 at 7 a.m., 15.3 at 8 a.m., 15.6-16.1
+     from 9 a.m. to 2 p.m., 15.1, 14.9 and 14.7 at 3, 4 and 5 p.m., 15.8
+     at 6 p.m., 16.7 at 7 p.m. (2019: about 0.7 mph lower throughout).
+     Daytime speeds stay within 17% of night speeds all day: real traffic
+     never comes near gridlock, and the load is spread from 8 a.m. to
+     7 p.m. with the slowest hours at 3-6 p.m.
+   - **Measured, hourly, not SF:** Ohio DOT's weekday hourly shares on
+     urban principal arterials (2021: 4,445 permanent and portable
+     counts). 7-9 a.m. holds 12.4% (SF CMP: 12.1%); 4:30-6:30 p.m. about
+     15.3% (SF: 13.4%); the busiest hours are 3-6 p.m. at 8.2%, 8.6% and
+     8.1%; midday 5.4-6.6% per hour; 0.2-0.4% per hour at night.
+
 **The sources disagree on the time-of-day shape** (share of a weekday's car
 trips; half-hours of the ride-hail data split evenly):
 
