@@ -14,10 +14,9 @@ import shutil
 import subprocess
 import time
 
-import torch
-
 from cs238_robotaxis.demand.build import load_or_fit
 from cs238_robotaxis.demand.seeds import day_seed
+from cs238_robotaxis.experiments import process
 from cs238_robotaxis.experiments.full_day import SETUPS
 from cs238_robotaxis.network.build import load_or_build
 from cs238_robotaxis.plotting.simulation_frames import FrameRenderer
@@ -44,7 +43,7 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--routing-workers", type=int, default=2)
     args = parser.parse_args()
-    torch.set_num_threads(args.threads)
+    process.configure(args.threads)
 
     network_config, robotaxis = SETUPS[args.setup]
     network, _ = load_or_build(network_config)

@@ -7,7 +7,9 @@ Feature full-day-cpu-run. Run, for setup H, S0 or S1
 
 The result is stored in `data/results/full_day/<cache key>/`, with
 `record.json` written last, and uploaded to the results repository; asking
-for the same run again returns the stored result. Outputs: `trips.parquet`
+for the same run again returns the stored result. A run stopped by its wall
+limit is kept in `<cache key>.timeout/` instead, is not uploaded, and does not
+count as the result: asking again runs it again. Outputs: `trips.parquet`
 (one row per trip), `segment_speeds.parquet` (traversals per segment in the
 AM and PM peak windows), `cmp_comparison.csv` (simulated against measured CMP
 speeds), `summary.json`, `progress.log`, and `record.json`.
@@ -37,6 +39,7 @@ from cs238_robotaxis.demand.build import demand_key, load_or_fit
 from cs238_robotaxis.demand.seeds import day_seed
 from cs238_robotaxis.evaluation import cmp_speeds
 from cs238_robotaxis.evaluation import sources as eval_sources
+from cs238_robotaxis.experiments import process
 from cs238_robotaxis.network.build import load_or_build, network_key
 from cs238_robotaxis.network.config import DEFAULT as WITH_TUNNELS
 from cs238_robotaxis.network.config import NO_TUNNELS, NetworkBuildConfig
@@ -60,6 +63,10 @@ SETUPS: dict[str, tuple[NetworkBuildConfig, bool]] = {
     "S0": (NO_TUNNELS, True),  # scripted robotaxis, no tunnels
     "S1": (WITH_TUNNELS, True),  # scripted robotaxis, tunnels and portal priority
 }
+
+# PyTorch threads for the simulator (experiments/process.py); routing has its
+# own worker processes (DayConfig.routing_workers).
+THREADS = 2
 
 # CMP peak windows (metrics.md), in simulation seconds (0 s = 3:00 a.m.).
 WINDOWS = {"am": (4.0 * 3600, 6.0 * 3600), "pm": (13.5 * 3600, 15.5 * 3600)}
@@ -130,6 +137,7 @@ def run(config: FullDayConfig, wall_limit_s: float, upload: bool) -> Path:
         return directory
 
     partial = directory.with_name(directory.name + ".partial")
+    timed_out = directory.with_name(directory.name + ".timeout")
     shutil.rmtree(partial, ignore_errors=True)
     partial.mkdir(parents=True)
     network, _ = load_or_build(network_config)
@@ -187,6 +195,11 @@ def run(config: FullDayConfig, wall_limit_s: float, upload: bool) -> Path:
         "cost_usd": 0.0,  # this session's CPU
     }
     (partial / "record.json").write_text(json.dumps(record, indent=1))
+    if result.status != "complete":
+        # Not the result of this config: kept for inspection, never returned.
+        shutil.rmtree(timed_out, ignore_errors=True)
+        partial.rename(timed_out)
+        return timed_out
     shutil.rmtree(directory, ignore_errors=True)
     partial.rename(directory)
     if upload:
@@ -286,8 +299,10 @@ def main() -> None:
         "--day-hours", type=float, default=24.0, help="shorter for a trial"
     )
     parser.add_argument("--wall-limit-hours", type=float, default=3.0)
+    parser.add_argument("--threads", type=int, default=THREADS)
     parser.add_argument("--no-upload", action="store_true")
     args = parser.parse_args()
+    process.configure(args.threads)
     config = FullDayConfig(
         setup=args.setup, day_index=args.day_index, day_hours=args.day_hours
     )
