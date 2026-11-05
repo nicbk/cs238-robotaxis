@@ -201,6 +201,24 @@ Implemented in `src/cs238_robotaxis/simulation/`; checks in
     hour at most, against the 1,450-2,000 per hour total for a single-lane
     all-way stop cited in the same document. The author decided to change
     it the same day (decision 6).
+  - **After per-approach all-way stops, 2026-11-05** (decision 6 in full;
+    code b8fbf51; outputs in
+    `data/diagnostics/gridlock/H_9.5_per_approach_all_way/`). The network
+    now clears after the peak: queued vehicles peak at 25,391 at 8:30 and
+    fall to 18,257 at 9:00 and 16,090 at 9:30, while trips finished per
+    half hour (47,876 then 47,065) exceed requests (37,863 then 44,519).
+    At 9:30: 315,704 of 345,118 trips finished (258,913 with the previous
+    model); 5,088 vehicles behind a full segment (46,509).
+  - **Remaining: five small rings that lock and stay locked** (18 segments,
+    177 vehicles at 9:30), all ordinary streets of 40-140 m: two blocks
+    with all-way stops at every corner (Vicksburg/Elizabeth/Sanchez/24th,
+    stuck since about 8:40; Bryant/19th/York/18th), and three small
+    triangles or loops (Martin Luther King Jr Dr at Kezar Dr, stuck since
+    about 7:57; Long Bridge St at Mission Bay Blvd; Bridgeview Way and
+    Paseo). Each segment's queue waits on the next, full one. This is the
+    queue model's known way of locking (spillback round a block), which
+    real drivers avoid by not entering a junction they cannot clear. Not
+    decided whether to address it, or how; vehicles inside never finish.
   - Also noticed: requests rise again from 9:00 to 9:30 (37,863 then
     44,519 per half hour) after the 8:30 peak; to check against the time
     profile (demand-model.md).
