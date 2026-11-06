@@ -101,3 +101,7 @@
   Stopped by the agent per the criterion written before launch. Nothing
   stored; log in `data/diagnostics/full_day_S1_stopped/`. To diagnose with
   the gridlock probe (S1 to 5:30 p.m.).
+- 2026-11-06: **H rerun on the S0/S1 code** (`c601e8c`; key `344a08ab...`;
+  uploaded): its summary is identical to the first H run except for the new
+  `no_robotaxi_free` count (0), so H, S0 and the coming S1 share one code
+  version. Wall clock about 4,980 s (shared CPU with the S0 video).
