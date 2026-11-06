@@ -77,6 +77,17 @@ training updates come on top, and a GPU should be faster. How many windows
 a training phase needs is unknown. The first real measurement replaces this
 estimate.
 
+## Measured: one scripted full day on CPU (2026-11-05)
+
+Setup H (every human drives), evaluation day 0, 1.30M requests, on this
+cloud session (4 CPUs, PyTorch 2 threads, 4 routing worker processes): 67
+minutes of wall clock (4,041 s), of which 39 minutes (2,355 s) computing
+routing tables; peak 29,755 vehicles on the road. Cost $0 (session CPU).
+Record: `data/results/full_day/37413ece.../record.json`, uploaded to the
+results repository. Left at PyTorch's default thread count, the same run
+slowed about tenfold whenever a second job shared the CPUs
+(`experiments/process.py`).
+
 ## Ways to cut cost (options considered, 2026-11-03)
 
 1. ~~**Simulate a sample of trips.**~~ Rejected by the author: all traffic

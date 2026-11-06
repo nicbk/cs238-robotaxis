@@ -59,3 +59,15 @@
   both peaks (AM 15.4, PM measured 2025 mean); a few hundred to a few
   thousand trips unfinished. Stop if vehicles on the road keep growing for
   an hour after 6 p.m. while trips stop finishing.
+- **2026-11-06: setup H complete** (launched at `e3b8bb0`, package tree
+  `bb94c1ed`, clean; key `37413eceba825fec0fa6f285bb20c669dd9695d07e8e65da34ddec20bcd3e45f`;
+  uploaded to the results repository). 1,303,128 requests, 1,302,157 by
+  car, 971 with origin and destination at the same junction; 1,790 (0.14%)
+  unfinished, 1,244 of them still on the road through the last hour of
+  the finishing time (trapped in locked rings). Mean door-to-door 676 s
+  (median 560 s): 521-538 s at night, 645 s for requests at 7-8 a.m.,
+  855 and 908 s at 3-5 p.m. Peak 29,755 vehicles on the road at 4:25 p.m.
+  **CMP speeds, 136 and 135 well-matched segments: AM simulated 14.6 mph
+  against 14.4 measured in 2015 and 15.4 in 2025; PM 12.9 against 12.9
+  (2015) and 14.0 (2025); median ratio to 2015 1.02 (AM) and 1.04 (PM).**
+  Matches the expectations written before launch. Wall clock 4,041 s.
