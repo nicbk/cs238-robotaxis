@@ -87,3 +87,17 @@
   S0 and S1 relaunched on the new rule. Expectations as above, except that
   nobody waits for an assignment: humans either get a robotaxi, are
   quoted too long an ETA, or drive at once.
+- 2026-11-06: **S0 complete** (code `c601e8c`; key `ef5f881d...`; uploaded).
+  1,303,128 requests: 362,840 by robotaxi (28%), 938,856 by car (638,847
+  quoted an ETA above 10 minutes, 293,213 with no robotaxi free, 6,796
+  cancelled); 8,077 unfinished (7,321 vehicles still on the road at the
+  end); mean door-to-door 886 s (H: 676 s), mean robotaxi wait 291 s; peak
+  38,302 vehicles on the road at 4:35 p.m. CMP: AM 14.2 mph (H 14.6), PM
+  10.2 mph (H 12.9; measured 12.9 in 2015, 14.0 in 2025). Wall clock
+  7,830 s, 5,585 s of it routing.
+- 2026-11-06: **S1 stopped at simulated 6 p.m.** (wall 5,842 s): vehicles
+  on the road grew from 25,911 at 3 p.m. to 89,354 at 6 p.m., about 7,000
+  per 15 minutes, still growing as demand fell; S0 had 33,181 at 6 p.m.
+  Stopped by the agent per the criterion written before launch. Nothing
+  stored; log in `data/diagnostics/full_day_S1_stopped/`. To diagnose with
+  the gridlock probe (S1 to 5:30 p.m.).
