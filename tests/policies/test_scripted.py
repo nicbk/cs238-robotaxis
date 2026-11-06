@@ -133,6 +133,24 @@ def test_humans_drive_when_the_eta_exceeds_their_patience() -> None:
     assert (travelled["arrival_s"] >= 0).all()
 
 
+def test_humans_drive_at_once_when_no_robotaxi_is_free() -> None:
+    # One robotaxi and a request every 50 s on average: it is busy most of
+    # the time. Whoever requests while it is busy drives in the same step
+    # (author, 2026-11-05), without waiting out their patience.
+    day = _day(fleet=1, patience_s=600.0)
+    trips = day.run().trips
+    travelled = trips[trips["mode"] != int(TripMode.NO_TRAVEL)]
+    none_free = travelled["no_robotaxi_free"] == 1
+    assert none_free.sum() > 5
+    assert (travelled.loc[none_free, "mode"] == int(TripMode.CAR)).all()
+    assert (
+        travelled.loc[none_free, "car_start_s"] == travelled.loc[none_free, "request_s"]
+    ).all()
+    assert (travelled.loc[none_free, "robotaxi"] == -1).all()
+    assert (travelled["mode"] == int(TripMode.ROBOTAXI)).sum() > 0
+    assert (travelled["arrival_s"] >= 0).all()
+
+
 def test_everyone_drives_without_robotaxis() -> None:
     trips = _day(fleet=20, patience_s=600.0, robotaxis=False).run().trips
     travelled = trips[trips["mode"] != int(TripMode.NO_TRAVEL)]

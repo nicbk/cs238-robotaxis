@@ -79,3 +79,11 @@
   CMP speeds a little below H's. In S1, some robotaxi trips use the
   tunnels. Stop if vehicles on the road keep growing for an hour after
   6 p.m.
+- 2026-11-06: the first S0 run was killed at simulated noon by a
+  container restart (log in `data/diagnostics/full_day_S0_killed/`); its
+  relaunch was stopped by the agent when the author decided humans drive at
+  once if no robotaxi is free (scripted-human-policy.md, decision 4). Under
+  the old rule about 12,000 humans waited for an assignment at 9 a.m.
+  S0 and S1 relaunched on the new rule. Expectations as above, except that
+  nobody waits for an assignment: humans either get a robotaxi, are
+  quoted too long an ETA, or drive at once.

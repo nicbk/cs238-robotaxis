@@ -18,14 +18,23 @@ built yet.
    rest). Fixed-patience models of this kind appear in the ride-hailing
    literature ([../simulation/model-design.md](../simulation/model-design.md),
    interpretations).
+4. **No robotaxi free: drive at once** (author, 2026-11-05: "they should
+   decide to drive immediately if no car is free"). When a human requests
+   and no robotaxi can be assigned (none free on the road, none idle in a
+   depot), they drive in the same step, without a quote or a wait; the
+   ledger marks the trip `no_robotaxi_free`. Replaces the interpretation
+   "no robotaxi assigned after 10 minutes: give up and drive", under which
+   the first S0 run had about 12,000 humans waiting at 9 a.m., each for
+   the full 10 minutes. Implemented in `policies/scripted_day.py`
+   (`_drive_now`), tested in `tests/policies/test_scripted.py`.
 
 ## Agent's interpretations (awaiting the author)
 
 - **Cancelling while waiting:** the human cancels and drives if the
   robotaxi's updated ETA rises above the same 10-minute patience. Without
   this, a human never cancels, which the trip lifecycle allows.
-- **No robotaxi assigned:** a human with no robotaxi assigned after 10
-  minutes gives up and drives.
+- ~~**No robotaxi assigned:** a human with no robotaxi assigned after 10
+  minutes gives up and drives.~~ Replaced by decision 4.
 
 ## Open questions (nobody has decided)
 

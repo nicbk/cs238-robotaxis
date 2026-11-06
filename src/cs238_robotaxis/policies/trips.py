@@ -38,8 +38,9 @@ COLUMNS: dict[str, float | int] = {
     "pickup_s": -1.0,
     "car_start_s": -1.0,
     "arrival_s": -1.0,
-    "denied": 0,
-    "cancelled": 0,
+    "denied": 0,  # quoted ETA above the human's patience: drove instead
+    "cancelled": 0,  # robotaxi's ETA rose above the patience: drove instead
+    "no_robotaxi_free": 0,  # no robotaxi free at the request: drove at once
     "used_tunnel": 0,
 }
 

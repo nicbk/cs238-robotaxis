@@ -8,8 +8,11 @@ lists the agent's interpretations used here). Each step, in this order:
 2. sample the step's requests and snap them to junctions;
 3. assign robotaxis to waiting humans, longest waiting first; each human
    accepts if the quoted ETA is within their patience, otherwise drives;
+   a human for whom no robotaxi is free drives at once (author,
+   2026-11-05: "they should decide to drive immediately if no car is
+   free");
 4. humans whose robotaxi's ETA has risen above their patience cancel and
-   drive; humans with no robotaxi after their patience drive;
+   drive (no human is left waiting for an assignment: see 3);
 5. advance the simulator, which asks `decide` for the next turn of every
    vehicle that reached a junction (and handles pickups and drop-offs).
 """
@@ -218,7 +221,6 @@ class ScriptedDay:
         if self.config.robotaxis:
             self._assign(t)
             self._cancel_slow_pickups(t)
-        self._give_up(t)
         self.sim.step(self)
 
     def _active_trips(self) -> int:
@@ -284,6 +286,7 @@ class ScriptedDay:
         )
         idle_depots = [d for d, idle in enumerate(self._idle) if idle]
         if len(free) == 0 and not idle_depots:
+            self._drive_now(np.array(self._pending, dtype=np.int64), t)
             return
         empty = (np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0))
         free_segment, free_junction, free_left = (
@@ -344,9 +347,22 @@ class ScriptedDay:
                 self._commit(
                     taxi, trip, origin, int(dest_col[trip]), t, from_depot=None
                 )
-        if served:
-            done = set(served)
-            self._pending = [i for i in self._pending if i not in done]
+        done = set(served)
+        self._drive_now(
+            np.array([i for i in self._pending if i not in done], dtype=np.int64), t
+        )
+
+    def _drive_now(self, trips: np.ndarray, t: float) -> None:
+        """Humans for whom no robotaxi is free: they drive at once.
+
+        No assignment happens and nothing is quoted; `no_robotaxi_free` marks
+        them in the ledger. Leaves no human waiting for an assignment.
+        """
+        self._pending = []
+        if len(trips) == 0:
+            return
+        self.ledger.set("no_robotaxi_free", trips, 1)
+        self._start_cars(trips, t)
 
     def _commit(
         self,
@@ -409,19 +425,6 @@ class ScriptedDay:
         self.taxi_target[late] = self._depot_junction[
             self._nearest_depot_of_junction[junction[eta > self.config.patience_s]]
         ]
-
-    def _give_up(self, t: float) -> None:
-        request = self.ledger.column("request_s")
-        expired = 0
-        while (
-            expired < len(self._pending)
-            and t - request[self._pending[expired]] >= self.config.patience_s
-        ):
-            expired += 1
-        if expired:
-            trips = np.array(self._pending[:expired])
-            self._pending = self._pending[expired:]
-            self._start_cars(trips, t)
 
     def _start_cars(self, trips: np.ndarray, t: float) -> None:
         if len(trips) == 0:

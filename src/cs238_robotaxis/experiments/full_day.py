@@ -259,6 +259,7 @@ def _summary(
         },
         "denied": int(trips["denied"].sum()),
         "cancelled": int(trips["cancelled"].sum()),
+        "no_robotaxi_free": int(trips["no_robotaxi_free"].sum()),
         "used_tunnel": int(trips["used_tunnel"].sum()),
         "door_to_door_mean_s": float(door.mean()),
         "door_to_door_median_s": float(door.median()),
