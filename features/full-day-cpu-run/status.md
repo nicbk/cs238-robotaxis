@@ -105,3 +105,19 @@
   uploaded): its summary is identical to the first H run except for the new
   `no_robotaxi_free` count (0), so H, S0 and the coming S1 share one code
   version. Wall clock about 4,980 s (shared CPU with the S0 video).
+- 2026-11-06: **S1 gridlock diagnosed** (`gridlock_probe.py S1 17.5`, code
+  `c601e8c`; outputs in `data/diagnostics/gridlock/S1_17.5/`). The day runs
+  like S0 until about 1 p.m.; from 2:30 p.m. queues behind full segments
+  grow (1,633 at 2:30, 9,107 at 4, 40,253 at 5:30) and rings follow (largest
+  4 segments at 1 p.m., 39 at 5:30). At 5:30 p.m. 59,324 vehicles are
+  queued, 34% of them within 1 km of a portal (17% of junctions are), almost
+  all near the two downtown portals: 10,212 within 1 km of Kearny (Market),
+  7,219 of Van Ness; the four western portals have under 350 each. The
+  only blocked ramp is the inbound exit at Kearny (a two-way stop): 20
+  robotaxis on it and 78 queued in the tunnel behind it, median wait
+  2,331 s, all because the streets past the Kearny/Market junction are full.
+  Reading (agent's): the jam starts on the downtown grid, where the tunnel
+  delivers robotaxis at two points, and spreads as spillback rings; the
+  tunnel's end is trapped behind it. Routing does see a stuck segment (its
+  estimate rises to at least the oldest queued vehicle's time). Not decided
+  what to change.
