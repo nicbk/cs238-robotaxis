@@ -71,3 +71,11 @@
   against 14.4 measured in 2015 and 15.4 in 2025; PM 12.9 against 12.9
   (2015) and 14.0 (2025); median ratio to 2015 1.02 (AM) and 1.04 (PM).**
   Matches the expectations written before launch. Wall clock 4,041 s.
+- 2026-11-06: S0 then S1 launched one after the other (same code as H).
+  Expected before launch: the same 1.30M requests; 5,700 robotaxis
+  serving roughly 3-4 trips each per busy hour (about 20,000 per hour at
+  most), so most peak requests are denied (ETA above 10 minutes) and drive;
+  more vehicles on the road than in H by the empty robotaxi kilometres;
+  CMP speeds a little below H's. In S1, some robotaxi trips use the
+  tunnels. Stop if vehicles on the road keep growing for an hour after
+  6 p.m.
