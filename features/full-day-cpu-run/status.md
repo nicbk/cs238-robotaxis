@@ -130,3 +130,14 @@
   end in all three (H had 1,244, S0 7,321); some ring releases counted in
   each summary. Stop if vehicles on the road keep growing for an hour after
   6 p.m.
+- 2026-11-11: **S1 complete on the three fixes** (code `751c3f9`, package
+  tree `242e74db`; key `c6727e68...`; uploaded). 1,303,128 requests:
+  424,877 by robotaxi (33%), 55,821 of them through a tunnel; 877,280 by
+  car (435,870 quoted an ETA above 10 minutes, 435,828 with no robotaxi
+  free, 5,582 cancelled); **0 unfinished**, every robotaxi home at 3:33
+  a.m.; 57 vehicles moved by ring release all day. Mean door-to-door 764 s
+  (median 676 s), mean robotaxi wait 289 s; peak 30,294 vehicles on the
+  road at 4:20 p.m. CMP: AM 14.5 mph, PM 13.2 mph (measured 2015: 14.4 and
+  13.0; 2025: 15.4 and 14.0). Wall clock 6,258 s, 4,339 s of it routing.
+  S0 was then killed by a container restart one simulated hour in and
+  relaunched, followed by H.
