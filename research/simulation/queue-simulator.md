@@ -46,6 +46,28 @@ Built in feature [queue-simulator](../../features/queue-simulator/status.md).
    that are close together with OSMnx `consolidate_intersections`, so the
    short inner segments of a divided intersection disappear. Implementation
    and the merge distance: [road-network.md](./road-network.md).
+8. **Locked rings are released** (author, 2026-11-06: "Yes fix these
+   three", after the S1 gridlock diagnosis; the mechanism and threshold are
+   the agent's proposal, awaiting review). A stuck-time rule was rejected
+   (2026-11-05) because moving stuck vehicles on regardless skews trip
+   times. Instead, only a true ring qualifies: segments that are all full,
+   each with its first vehicle waiting for the next segment of the ring, and
+   no departure from any of them for 60 s (one signal cycle). Each such
+   segment then passes its first vehicle to the next segment of the ring,
+   ignoring room, so the ring turns by one place; vehicles still drive each
+   segment for its full travel time, and none is removed or teleported.
+   Long queues that end at a moving bottleneck are never touched. Basis:
+   MATSim and SUMO remove or move stuck vehicles after a set time; SUMO
+   alternatively lets a vehicle ignore a blocked junction after waiting,
+   and advises a wait no shorter than the longest signal cycle; Saprykin,
+   Chokani and Abhari (2020) compare three resolution strategies for
+   spatial queue models (full text not read); Çolak et al. (2015) define
+   gridlock as every link of a cycle being full (sources register).
+   Implemented in `simulation/rings.py` (`ring_release`) and the discharge
+   step of `simulation/simulator.py`; tested in
+   `tests/simulation/test_known_answers.py` (a block loop locks for good
+   without it and clears with it; a plain queue never triggers it). The
+   full-day summary counts released vehicles (`ring_releases`).
 
 ## Agent's interpretations (awaiting the author)
 

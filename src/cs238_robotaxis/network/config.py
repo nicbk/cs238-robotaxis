@@ -105,6 +105,12 @@ class NetworkBuildConfig:
     # Junctions within this radius of an SFMTA signal belong to it (proposal
     # in research/simulation/road-network.md).
     signal_attach_radius_m: float = 30.0
+    # A portal junction with no signal joins the nearest attached signal within
+    # this distance (author, 2026-11-06: "fix these three"; research/simulation/
+    # road-network.md, decision 6). 50 m is the agent's choice: it reaches the
+    # Kearny portal's signal, 36 m away, and no farther than the largest
+    # merged intersections. Awaiting review.
+    portal_signal_attach_radius_m: float = 50.0
     # Stop signs (author, 2026-11-04, research/scenario-and-data/
     # stop-control.md): a sign belongs to an incoming segment of a junction
     # within this radius whose final heading is within this angle of the

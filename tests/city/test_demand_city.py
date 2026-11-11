@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import torch
 
-from cs238_robotaxis.demand.build import load_or_fit
+from cs238_robotaxis.demand.build import DEFAULT, load_or_fit, trips_per_day
 from cs238_robotaxis.demand.sampler import DemandSampler
 from cs238_robotaxis.demand.seeds import day_seed
 
@@ -44,7 +44,10 @@ def sampled_day() -> dict[str, np.ndarray]:
 
 
 def test_daily_total(sampled_day: dict[str, np.ndarray]) -> None:
-    assert sampled_day["half_hour"].sum() == pytest.approx(1_730_810, rel=0.005)
+    # Vehicle trips: 1.73M person trips over people per car (demand-model.md,
+    # item 12), about 1.30M.
+    expected = trips_per_day(DEFAULT)
+    assert sampled_day["half_hour"].sum() == pytest.approx(expected, rel=0.005)
 
 
 def test_peak_shares_match_the_cmp_counts(sampled_day: dict[str, np.ndarray]) -> None:

@@ -119,6 +119,28 @@ vehicle traverses a one-way segment against its direction.
    signs are attached. Segment headings are measured before merging, so the
    short piece added to reach the merged junction does not change turn
    classes or stop-sign matching.
+5. **An untagged stretch takes the lane count of its street** (author,
+   2026-11-06: "Yes fix these three"; replaces decision 1's "one lane
+   unless OSM gives a count" for stretches of a street that is tagged
+   elsewhere). The S1 diagnosis found downtown streets switching between 1
+   and 3 or more lanes. A segment without lane tags takes the count of the
+   nearest tagged segment of the same street: segments that share a
+   junction, share a name, and are both one-way or both two-way; nearest
+   in such steps, ties to the smaller count. A street with no tag anywhere
+   keeps one lane. Implemented in `network/lanes.py` (`assign_lanes`),
+   tested in `tests/network/test_lanes.py`. Measured on the rebuilt
+   network (2026-11-11): 9,453 segments from their own tags, 2,762 from
+   their street, 11,464 with the default. Most remaining one-lane stretches
+   downtown are tagged so: Folsom Street's, for example, are two-way parts
+   tagged one lane each way.
+6. **Every portal is signalled** (author, same words). A portal junction
+   with no signal of its own joins the nearest already attached SFMTA
+   signal within 50 m (agent's distance, awaiting review); the city-wide
+   30 m rule is unchanged. Only Geary at Kearny needed it: its junction is
+   36.2 m from the "03RD ST & GEARY" signal, which sits on the
+   neighbouring junction of the same five-way Market Street intersection.
+   It was a two-way stop with stopped exit ramps before. Implemented in
+   `network/build.py`, checked by the city test of portal control.
 
 ## Agent's interpretations (awaiting the author)
 

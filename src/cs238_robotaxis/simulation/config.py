@@ -42,6 +42,11 @@ class SimulationConfig:
     # Segment travel-time estimate for routing (scripted-routing-and-trips.md;
     # open question).
     travel_estimate_time_constant_s: float = 300.0
+    # A locked ring of full segments turns by one place once its segments have
+    # had no departure for this long (simulation/rings.py; author, 2026-11-06,
+    # queue-simulator.md decision 8). One signal cycle: the agent's choice,
+    # after SUMO's advice not to break a block sooner. Awaiting review.
+    ring_release_after_s: float = 60.0
     # Scenario seed: signal offsets draw from their own generator derived
     # from it (AGENTS.md, "An order you did not choose").
     seed: int = 0

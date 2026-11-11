@@ -37,6 +37,7 @@ from cs238_robotaxis.simulation.grouping import (
 )
 from cs238_robotaxis.simulation.network_tensors import NetworkTensors
 from cs238_robotaxis.simulation.policy import EXIT, TurnPolicy
+from cs238_robotaxis.simulation.rings import ring_release
 from cs238_robotaxis.simulation.signal_plans import SignalPlans, build_signal_plans
 from cs238_robotaxis.simulation.stops import (
     all_way_headway_s,
@@ -153,6 +154,7 @@ class QueueSimulator:
         self._next_uid = 0
         self.total_added = 0
         self.total_exited = 0
+        self.ring_releases = 0  # vehicles moved by ring release (rings.py)
 
     # ----------------------------------------------------------------- vehicles
 
@@ -317,12 +319,6 @@ class QueueSimulator:
 
         # Room downstream, granted tunnel-through first, then in rotating order.
         items = torch.nonzero(want > 0).flatten()
-        if len(items) == 0:
-            self._movement_credit = credit
-            self._entry_credit.zero_()
-            self._update_major_flow(torch.zeros(net.num_movements, dtype=torch.int64))
-            self._update_travel_estimates(t, queued, torch.zeros(0, dtype=torch.int64))
-            return 0
         target = net.movement_to[items]
         demand_on_target = torch.zeros(net.num_segments, dtype=torch.int64)
         demand_on_target.index_add_(0, target, want[items])
@@ -349,8 +345,26 @@ class QueueSimulator:
         granted = torch.zeros(net.num_movements, dtype=torch.int64)
         granted[items] = granted_items
 
-        # Move the earliest-queued vehicles of each movement.
+        # Locked rings turn by one place once idle for a signal cycle
+        # (simulation/rings.py).
         rank = rank_within_groups(queued_movement, self.vehicle_order[queued])
+        heads = queued[rank == 0]
+        head_movement = self.vehicle_movement[heads]
+        released = ring_release(
+            net.num_segments,
+            head_movement,
+            net.movement_from,
+            net.movement_to,
+            blocked=(granted[head_movement] == 0)
+            & (space[net.movement_to[head_movement]] == 0)
+            & ~(self._movement_signalled[head_movement] & ~green[head_movement]),
+            idle_s=t - self._last_departure_s[net.movement_from[head_movement]],
+            release_after_s=self.config.ring_release_after_s,
+        )
+        granted[released] += 1
+        self.ring_releases += len(released)
+
+        # Move the earliest-queued vehicles of each movement.
         moving = queued[rank < granted[queued_movement]]
         self._update_travel_estimates(t, queued, moving)
         new_segment = net.movement_to[self.vehicle_movement[moving]]

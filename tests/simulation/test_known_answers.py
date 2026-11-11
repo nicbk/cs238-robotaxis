@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import math
 
 import pytest
 import torch
@@ -17,7 +18,7 @@ from cs238_robotaxis.simulation.simulator import (
 )
 from cs238_robotaxis.tensors import int_list
 
-from .builders import RoutePolicy, crossroads, line
+from .builders import RoutePolicy, block_loop, crossroads, line
 
 
 def _run(sim: QueueSimulator, policy: TurnPolicy, steps: int) -> dict[int, float]:
@@ -84,9 +85,47 @@ def test_discharge_never_exceeds_capacity_and_storage_is_respected() -> None:
         )
         assert bool((occupancy <= storage).all())
     assert len(exit_times) == 100
+    # A plain queue is never a locked ring: nothing is released.
+    assert sim.ring_releases == 0
     # Steady state: 2 s between exits (1,800 per hour), measured over 80.
     spacing = (exit_times[90] - exit_times[10]) / 80
     assert spacing == pytest.approx(2.0, abs=0.05)
+
+
+def _fill_block_loop(
+    config: SimulationConfig,
+) -> tuple[QueueSimulator, RoutePolicy, list[int]]:
+    """Three vehicles per side of a 2-vehicle block loop, each going 3 sides on."""
+    network = block_loop()
+    sim = QueueSimulator(network, config)
+    policy = RoutePolicy(network)
+    uids: list[int] = []
+    for c in range(4):
+        route = [(c + k) % 4 for k in range(5)] + [10 + (c + 4) % 4]
+        uids += [policy.add(sim, route) for _ in range(3)]
+    return sim, policy, uids
+
+
+def test_block_loop_locks_without_ring_release() -> None:
+    # Every side full, every first vehicle waiting for the next side: the
+    # queue model's gridlock. Nothing ever moves again.
+    sim, policy, uids = _fill_block_loop(
+        SimulationConfig(ring_release_after_s=math.inf)
+    )
+    exits = _run(sim, policy, 3_000)
+    assert len(exits) < len(uids)
+    assert sim.ring_releases == 0
+
+
+def test_ring_release_unlocks_the_block_loop_without_skipping_time() -> None:
+    config = SimulationConfig()
+    sim, policy, uids = _fill_block_loop(config)
+    exits = _run(sim, policy, 3_000)
+    assert set(uids) <= set(exits)
+    assert sim.ring_releases > 0
+    # Releases wait for a signal cycle of no movement: the ring turns at most
+    # once per 60 s, so 12 vehicles need several minutes, not seconds.
+    assert max(exits.values()) > 3 * config.ring_release_after_s
 
 
 def test_red_discharges_nothing() -> None:

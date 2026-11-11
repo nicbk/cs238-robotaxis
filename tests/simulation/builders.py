@@ -133,6 +133,24 @@ def crossroads(
     )
 
 
+def block_loop(side_m: float = 15.0) -> RoadNetwork:
+    """A one-way loop round a block, 0 -> 1 -> 2 -> 3 -> 0, with an exit at each corner.
+
+    Corners are `side_m` apart (15 m: two vehicles fit on each side). Each
+    corner c also has a one-way road out to node 10 + c, 200 m long.
+    """
+    graph: nx.MultiDiGraph[Any] = nx.MultiDiGraph()
+    corners = [(0.0, 0.0), (side_m, 0.0), (side_m, side_m), (0.0, side_m)]
+    for c, (x, y) in enumerate(corners):
+        _node(graph, c, x, y)
+        dx, dy = x - side_m / 2, y - side_m / 2
+        _node(graph, 10 + c, x + dx / abs(dx) * 141.0, y + dy / abs(dy) * 141.0)
+    for c in range(4):
+        _road(graph, c, (c + 1) % 4, side_m)
+        _road(graph, c, 10 + c, 200.0)
+    return finish(graph)
+
+
 class RoutePolicy:
     """Follows a fixed list of junctions per vehicle, then exits."""
 

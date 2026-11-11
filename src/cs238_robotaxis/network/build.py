@@ -109,13 +109,13 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
         config.sfmta_no_limit_values,
         config.default_speed_limit_mph,
     )
+    report["lane_sources"] = lanes.assign_lanes(
+        graph, config.default_lanes_per_direction
+    )
     source_counts: collections.Counter[str] = collections.Counter()
     lane_counts: collections.Counter[int] = collections.Counter()
     for u, v, data in graph.edges(data=True):
         data["kind"] = "surface"
-        data["lanes_per_direction"] = lanes.lanes_per_direction(
-            data, config.default_lanes_per_direction
-        )
         match = matcher.match(segment_polyline(graph, u, v, data))
         data["speed_mph"] = match.limit_mph
         data["speed_source"] = match.source
@@ -168,6 +168,34 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
     snapped_portals = [sites.snap_site(graph, site) for site in config.portals]
     snapped_depots = [sites.snap_site(graph, site) for site in config.depots]
     portal_nodes = [s.node for s in snapped_portals]
+    # A portal junction with no signal of its own joins the nearest attached
+    # SFMTA signal within `portal_signal_attach_radius_m` (decision 6 in
+    # research/simulation/road-network.md): every portal is at a major
+    # signalled intersection, but at Geary/Kearny/Market the signal record
+    # sits on the neighbouring junction of the same five-way intersection,
+    # 36 m away.
+    signal_xy_attached = signals.signal_xy([operating[i] for i in used])
+    joined: list[dict[str, Any]] = []
+    for node in portal_nodes:
+        if node in junction_signal_by_node:
+            continue
+        px, py = lonlat_to_xy(
+            np.array([graph.nodes[node]["x"]]), np.array([graph.nodes[node]["y"]])
+        )
+        distance = np.hypot(
+            signal_xy_attached[:, 0] - px[0], signal_xy_attached[:, 1] - py[0]
+        )
+        nearest = int(np.argmin(distance))
+        if distance[nearest] <= config.portal_signal_attach_radius_m:
+            junction_signal_by_node[node] = nearest
+            joined.append(
+                {
+                    "osm_node": node,
+                    "signal": operating[used[nearest]].name,
+                    "distance_m": round(float(distance[nearest]), 1),
+                }
+            )
+    report["portal_signals_joined"] = joined
     report["portals"] = [
         {
             "name": s.site.name,

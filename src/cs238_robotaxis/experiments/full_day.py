@@ -167,6 +167,8 @@ def run(config: FullDayConfig, wall_limit_s: float, upload: bool) -> Path:
     comparison = _cmp_comparison(network, meter)
     comparison.to_csv(partial / "cmp_comparison.csv")
     summary = _summary(trips, comparison, meter, result.end_time_s)
+    # Vehicles moved by releasing locked rings (simulation/rings.py).
+    summary["ring_releases"] = day.sim.ring_releases
     (partial / "summary.json").write_text(
         json.dumps(_no_nan(summary), indent=1, allow_nan=False)
     )

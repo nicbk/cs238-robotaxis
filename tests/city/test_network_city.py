@@ -134,11 +134,9 @@ def test_tunnels_are_robotaxi_only_at_the_decided_speed(network: RoadNetwork) ->
 def test_portals_and_their_control(network: RoadNetwork) -> None:
     assert network.portal_name[0].startswith("19th Ave at Holloway")
     control = network.junction_control[network.portal_junction]
-    # Five portals are signalled; Geary at Kearny is a two-way stop, its exit
-    # ramps stopping (research/scenario-and-data/stop-control.md, proposal 4).
-    assert control.tolist() == [JunctionControl.SIGNAL] * 5 + [
-        JunctionControl.TWO_WAY_STOP
-    ]
+    # Every portal is signalled. Geary at Kearny joins the signal of its
+    # five-way intersection, recorded 36 m away (road-network.md, decision 6).
+    assert control.tolist() == [JunctionControl.SIGNAL] * 6
 
 
 def test_signals_and_stop_signs_are_attached(network: RoadNetwork) -> None:
