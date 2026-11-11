@@ -121,3 +121,12 @@
   tunnel's end is trapped behind it. Routing does see a stuck segment (its
   estimate rises to at least the oldest queued vehicle's time). Not decided
   what to change.
+- 2026-11-11: three fixes from the S1 diagnosis (author: "fix these
+  three"): lane counts filled along streets, every portal signalled,
+  locked rings released (road-network.md decisions 5-6, queue-simulator.md
+  decision 8). S1, S0 and H relaunched in that order on the same code.
+  Expected before launch: S1 builds queues in the 3-5 p.m. peak and drains
+  after 6 p.m. instead of growing; fewer vehicles left on the road at the
+  end in all three (H had 1,244, S0 7,321); some ring releases counted in
+  each summary. Stop if vehicles on the road keep growing for an hour after
+  6 p.m.
