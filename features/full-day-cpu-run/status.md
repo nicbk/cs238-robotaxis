@@ -141,3 +141,17 @@
   13.0; 2025: 15.4 and 14.0). Wall clock 6,258 s, 4,339 s of it routing.
   S0 was then killed by a container restart one simulated hour in and
   relaunched, followed by H.
+- 2026-11-12: **H, S0 and S1 complete on one code version** (package tree
+  `242e74db`, after the three fixes; all uploaded to the results
+  repository; no trip unfinished in any of them):
+
+  | Setup | By robotaxi | Mean / median door-to-door | Robotaxi wait | Tunnel trips | CMP AM / PM mph | Peak on road | Ring releases | Wall clock |
+  |---|---|---|---|---|---|---|---|---|
+  | H (`2cb85846`) | 0 | 658 / 552 s | - | 0 | 14.6 / 13.4 | 27,105 | 32 | 3,257 s |
+  | S0 (`c1a6d73c`) | 405,674 (31%) | 791 / 686 s | 290 s | 0 | 14.2 / 12.8 | 31,356 | 37 | 6,099 s |
+  | S1 (`c6727e68`) | 424,877 (33%) | 764 / 676 s | 289 s | 55,821 | 14.5 / 13.2 | 30,294 | 57 | 6,258 s |
+
+  Measured CMP speeds: AM 14.4 (2015) and 15.4 (2025), PM 13.0 and 14.0.
+  One evaluation day each (day 0): preliminary, no spread yet.
+  **Acceptance:** met except "peak memory measured": the run record does
+  not capture peak memory. Status stays In progress until it does.

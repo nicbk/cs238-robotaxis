@@ -88,6 +88,11 @@ results repository. Left at PyTorch's default thread count, the same run
 slowed about tenfold whenever a second job shared the CPUs
 (`experiments/process.py`).
 
+Updated 2026-11-12, same machine, after the network and simulator fixes
+(package tree `242e74db`): H 3,257 s, S0 6,099 s, S1 6,258 s of wall clock
+per simulated day; routing tables take most of the robotaxi runs (4,272 s
+and 4,339 s). Cost $0. Peak memory not yet measured.
+
 ## Ways to cut cost (options considered, 2026-11-03)
 
 1. ~~**Simulate a sample of trips.**~~ Rejected by the author: all traffic
