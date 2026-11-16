@@ -21,9 +21,11 @@ vehicle leaves. `vehicle_uid` stays unique for the whole run.
 
 from __future__ import annotations
 
+import heapq
 import math
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import cast
 
 import torch
 from jaxtyping import Int
@@ -108,6 +110,9 @@ class QueueSimulator:
         self.vehicle_ready_s = torch.zeros(n, dtype=torch.float64)
         self.vehicle_entered_s = torch.zeros(n, dtype=torch.float64)
         self.vehicle_uid = torch.full((n,), -1, dtype=torch.int64)
+        # Free slot indices as a min-heap: new vehicles take the lowest free
+        # slots, as a scan for FREE states would, without scanning every slot.
+        self._free_slots: list[int] = list(range(n))
 
         net = self.net
         self._movement_credit = torch.zeros(net.num_movements, dtype=torch.float64)
@@ -515,16 +520,19 @@ class QueueSimulator:
     # -------------------------------------------------------------------- slots
 
     def _allocate_slots(self, count: int) -> Tensor:
-        free = torch.nonzero(self.vehicle_state == int(VehicleState.FREE)).flatten()
-        if len(free) < count:
+        """The `count` lowest free slots, in increasing order."""
+        if len(self._free_slots) < count:
             self._grow(
                 max(2 * len(self.vehicle_state), len(self.vehicle_state) + count)
             )
-            free = torch.nonzero(self.vehicle_state == int(VehicleState.FREE)).flatten()
-        return free[:count]
+        slots = [heapq.heappop(self._free_slots) for _ in range(count)]
+        return torch.tensor(slots, dtype=torch.int64)
 
     def _grow(self, capacity: int) -> None:
         extra = capacity - len(self.vehicle_state)
+        # Every new index is larger than any in the heap, so appending them
+        # keeps it a valid min-heap.
+        self._free_slots.extend(range(len(self.vehicle_state), capacity))
 
         def extend(tensor: Tensor, fill: float) -> Tensor:
             return torch.cat([tensor, torch.full((extra,), fill, dtype=tensor.dtype)])
@@ -539,6 +547,9 @@ class QueueSimulator:
         self.vehicle_uid = extend(self.vehicle_uid, -1)
 
     def _free(self, slots: Tensor) -> None:
+        freed = cast(list[int], slots.tolist())  # pyright: ignore[reportUnknownMemberType]
+        for slot in freed:
+            heapq.heappush(self._free_slots, slot)
         self.vehicle_state[slots] = int(VehicleState.FREE)
         self.vehicle_segment[slots] = -1
         self.vehicle_movement[slots] = -1

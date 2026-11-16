@@ -15,11 +15,17 @@ junction is a sink node reached at zero cost from every segment ending there.
 
 Tables are float32 arrays indexed [destination junction, segment]: the time
 (s) from the end of the segment to the destination, +inf if unreachable. A
-refresh snapshots the estimates; each destination's row is computed the
-first time it is needed in that period, always from the snapshot, so the
-answers are the same as computing every row at the refresh. Large batches are
-split across worker processes by destination; each gets the graph and its
-destinations and returns distances, so no state is shared.
+refresh snapshots the estimates; each destination's row is computed from
+that snapshot, so the answers are the same as computing every row at the
+refresh, whenever and wherever a row is computed.
+
+With worker processes (route_workers.py), the tables and each refresh's
+graph sit in shared memory. At a refresh the workers start computing, ahead
+of need, the rows of every vehicle on the road (the caller lists them); the
+main process keeps simulating and waits only for a row it needs that is not
+ready. Rows needed but not prefetched go to the workers ahead of queued
+prefetches, or are computed in the main process when only one or two are
+missing.
 """
 
 from __future__ import annotations
@@ -30,9 +36,13 @@ from __future__ import annotations
 # pyright: reportUnknownVariableType=false
 # pyright: reportUnknownArgumentType=false
 # pyright: reportAttributeAccessIssue=false
+import contextlib
 import multiprocessing
 import time
-from concurrent.futures import ProcessPoolExecutor
+from collections import deque
+from concurrent.futures import Future, ProcessPoolExecutor
+from concurrent.futures import wait as wait_for
+from multiprocessing.shared_memory import SharedMemory
 from typing import Any
 
 import numpy as np
@@ -40,18 +50,19 @@ import torch
 from jaxtyping import Bool, Float, Int
 from torch import Tensor
 
+from cs238_robotaxis.policies.route_workers import (
+    RowTask,
+    SharedArray,
+    SharedGraph,
+    compute_rows,
+    distance_rows,
+)
 from cs238_robotaxis.simulation.network_tensors import NetworkTensors
 
-
-def _distances_to(args: tuple[Any, np.ndarray, int]) -> np.ndarray:
-    """Worker: time from each segment's end to each destination in a chunk."""
-    from scipy.sparse.csgraph import dijkstra
-
-    reversed_graph, destinations, num_segments = args
-    sinks = num_segments + destinations
-    return dijkstra(reversed_graph, directed=True, indices=sinks)[
-        :, :num_segments
-    ].astype(np.float32)
+NAMES = ("car", "robotaxi")
+CHUNK = 32  # rows per worker task
+IN_MAIN_MAX = 2  # missing rows computed in the main process instead of a worker
+IN_FLIGHT_PER_WORKER = 2  # prefetch tasks queued per worker at a time
 
 
 class RoutingTables:
@@ -67,8 +78,24 @@ class RoutingTables:
         self.robotaxi_table = np.zeros((0, 0), dtype=np.float32)
         self.refreshed_at_s = -np.inf
         self.rows_computed = 0
-        self.compute_wall_s = 0.0  # wall clock spent computing rows
+        # Wall clock the main process spends computing rows or waiting for
+        # them (with workers, rows computed ahead in parallel are not counted).
+        self.compute_wall_s = 0.0
         self._pool: ProcessPoolExecutor | None = None
+        n = net.num_junctions
+        self._ready = {name: np.zeros(n, dtype=bool) for name in NAMES}
+        # Shared memory (workers > 1): tables, current graphs, pending tasks.
+        self._blocks: list[SharedMemory] = []
+        self._table_specs: dict[str, SharedArray] = {}
+        self._graph_specs: dict[str, SharedGraph] = {}
+        self._graph_blocks: list[SharedMemory] = []
+        # Worker tasks in flight (future -> table, destinations), the task
+        # computing each destination's row, and destinations queued to prefetch.
+        self._tasks: dict[Future[int], tuple[str, np.ndarray]] = {}
+        self._in_flight_rows: dict[str, dict[int, Future[int]]] = {
+            name: {} for name in NAMES
+        }
+        self._queue: dict[str, deque[int]] = {name: deque() for name in NAMES}
 
         legal = net.movement_legal
         car_moves = (
@@ -92,54 +119,168 @@ class RoutingTables:
 
     # ----------------------------------------------------------------- refresh
 
-    def refresh(self, estimate_s: Float[Tensor, " S"], time_s: float) -> None:
-        """Snapshot the travel-time estimates; rows are recomputed on demand."""
-        shape = (self.net.num_junctions, self.net.num_segments)
-        if self.car_table.shape != shape:
-            self.car_table = np.full(shape, np.inf, dtype=np.float32)
-            self.robotaxi_table = np.full(shape, np.inf, dtype=np.float32)
+    def refresh(
+        self,
+        estimate_s: Float[Tensor, " S"],
+        time_s: float,
+        prefetch: dict[str, np.ndarray] | None = None,
+    ) -> None:
+        """Snapshot the travel-time estimates; rows are recomputed from it.
+
+        Args:
+            estimate_s: (S,) float64 travel time per segment, seconds.
+            time_s: simulation time of the refresh.
+            prefetch: per table ("car", "robotaxi"), destination junctions
+                certain to be needed this period (those of vehicles on the
+                road). With workers, they start computing at once, in the
+                background, while the main process simulates.
+        """
+        began = time.time()
+        self._finish_pending()  # no task may still write rows of the old snapshot
+        if self.car_table.shape[0] == 0:
+            self._allocate_tables()
         self._graphs = {
-            name: self._reversed_turn_graph(estimate_s, name)
-            for name in ("car", "robotaxi")
+            name: self._reversed_turn_graph(estimate_s, name) for name in NAMES
         }
-        n = self.net.num_junctions
-        self._ready = {
-            "car": np.zeros(n, dtype=bool),
-            "robotaxi": np.zeros(n, dtype=bool),
-        }
+        for ready in self._ready.values():
+            ready[:] = False
+        if self.workers > 1:
+            self._share_graphs()
+            for name in NAMES:
+                wanted = (prefetch or {}).get(name, np.zeros(0, dtype=np.int64))
+                self._queue[name] = deque(np.unique(wanted).tolist())
+            self._pump()
         self.refreshed_at_s = time_s
+        self.compute_wall_s += time.time() - began
 
     def ensure(self, destinations: np.ndarray, robotaxi: bool) -> None:
-        """Compute the rows of these destinations if not yet done this period."""
+        """Make sure the rows of these destinations are computed this period."""
         name = "robotaxi" if robotaxi else "car"
+        if self.workers > 1:
+            self._pump()
         unique = np.unique(destinations)
         missing = unique[~self._ready[name][unique]]
         if len(missing) == 0:
             return
         began = time.time()
-        graph = self._graphs[name]
-        segments = self.net.num_segments
-        if self.workers <= 1 or len(missing) < 128:
-            rows = _distances_to((graph, missing, segments))
+        in_flight = self._in_flight_rows[name]
+        needed = {in_flight[d] for d in missing.tolist() if d in in_flight}
+        new = np.array(
+            [d for d in missing.tolist() if d not in in_flight], dtype=np.int64
+        )
+        if self.workers <= 1 or len(new) <= IN_MAIN_MAX:
+            if len(new):
+                table = self.robotaxi_table if robotaxi else self.car_table
+                table[new] = distance_rows(
+                    self._graphs[name], new, self.net.num_segments
+                )
+                self._ready[name][new] = True
+                self.rows_computed += len(new)
         else:
-            chunks = np.array_split(missing, self.workers * 2)
-            parts = self._worker_pool().map(
-                _distances_to, [(graph, c, segments) for c in chunks]
-            )
-            rows = np.concatenate(list(parts))
-        table = self.robotaxi_table if robotaxi else self.car_table
-        table[missing] = rows
-        self._ready[name][missing] = True
-        self.rows_computed += len(missing)
+            # Needed now: straight to the workers, ahead of queued prefetches.
+            needed |= set(self._submit(name, new))
+        if needed:
+            wait_for(needed)
+            self._pump()
         self.compute_wall_s += time.time() - began
+
+    # ----------------------------------------------------- shared memory (workers)
+
+    def _allocate_tables(self) -> None:
+        shape = (self.net.num_junctions, self.net.num_segments)
+        full = np.full(shape, np.inf, dtype=np.float32)
+        if self.workers <= 1:
+            self.car_table, self.robotaxi_table = full, full.copy()
+            return
+        for name in NAMES:
+            spec, block, view = SharedArray.create(full)
+            self._blocks.append(block)
+            self._table_specs[name] = spec
+            if name == "car":
+                self.car_table = view
+            else:
+                self.robotaxi_table = view
+
+    def _share_graphs(self) -> None:
+        old = self._graph_blocks
+        self._graph_blocks = []
+        for name, graph in self._graphs.items():
+            parts = []
+            for array in (graph.indptr, graph.indices, graph.data):
+                spec, block, _ = SharedArray.create(np.ascontiguousarray(array))
+                self._graph_blocks.append(block)
+                parts.append(spec)
+            self._graph_specs[name] = SharedGraph(*parts, size=graph.shape[0])
+        for block in old:  # every task on them has finished (_finish_pending)
+            block.close()
+            block.unlink()
+
+    def _submit(self, name: str, destinations: np.ndarray) -> list[Future[int]]:
+        """Send rows to the workers in chunks; return the tasks."""
+        pool = self._worker_pool()
+        futures: list[Future[int]] = []
+        for start in range(0, len(destinations), CHUNK):
+            chunk = destinations[start : start + CHUNK]
+            task = RowTask(
+                self._graph_specs[name],
+                self._table_specs[name],
+                chunk,
+                self.net.num_segments,
+            )
+            future = pool.submit(compute_rows, task)
+            self._tasks[future] = (name, chunk)
+            for d in chunk.tolist():
+                self._in_flight_rows[name][d] = future
+            self.rows_computed += len(chunk)
+            futures.append(future)
+        return futures
+
+    def _pump(self) -> None:
+        """Record finished tasks; keep the workers busy with queued prefetches.
+
+        At most `IN_FLIGHT_PER_WORKER` tasks per worker are in flight, so a row
+        needed now never waits behind a long prefetch backlog.
+        """
+        for future in [f for f in self._tasks if f.done()]:
+            name, chunk = self._tasks.pop(future)
+            future.result()  # re-raise a worker's error here
+            self._ready[name][chunk] = True
+            for d in chunk.tolist():
+                del self._in_flight_rows[name][d]
+        limit = self.workers * IN_FLIGHT_PER_WORKER
+        while len(self._tasks) < limit and any(self._queue.values()):
+            for name in NAMES:
+                queue, chunk = self._queue[name], []
+                while queue and len(chunk) < CHUNK:
+                    d = queue.popleft()
+                    if not self._ready[name][d] and d not in self._in_flight_rows[name]:
+                        chunk.append(d)
+                if chunk:
+                    self._submit(name, np.array(chunk, dtype=np.int64))
+
+    def _finish_pending(self) -> None:
+        """Drop queued prefetches; cancel tasks not started; wait for the rest."""
+        for queue in self._queue.values():
+            queue.clear()
+        futures = set(self._tasks)
+        for future in futures:
+            future.cancel()
+        wait_for(futures)
+        for future in futures:
+            if not future.cancelled():
+                future.result()
+        self._tasks.clear()
+        for rows in self._in_flight_rows.values():
+            rows.clear()
 
     def _worker_pool(self) -> ProcessPoolExecutor:
         """One pool for the whole run, started with "spawn".
 
         "fork" would copy this process, whose PyTorch threads can deadlock a
-        forked child; "spawn" starts clean workers. They hold no state between
-        calls. Spawned workers import the main module, so a script that runs
-        a day must keep its code under `if __name__ == "__main__":`, or each
+        forked child; "spawn" starts clean workers. They keep only open
+        shared-memory blocks between calls (route_workers.py). Spawned workers
+        import the main module, so a script that runs a day must keep its code
+        under `if __name__ == "__main__":`, or each
         worker re-runs the script (Python's multiprocessing rule).
         """
         if self._pool is None:
@@ -148,10 +289,19 @@ class RoutingTables:
         return self._pool
 
     def close(self) -> None:
-        """Stop the worker processes, if any were started."""
+        """Stop the worker processes and free the shared memory."""
         if self._pool is not None:
+            self._finish_pending()
             self._pool.shutdown()
             self._pool = None
+        self.car_table = np.zeros((0, 0), dtype=np.float32)
+        self.robotaxi_table = np.zeros((0, 0), dtype=np.float32)
+        for block in self._blocks + self._graph_blocks:
+            # A table view still referenced elsewhere keeps the block mapped.
+            with contextlib.suppress(BufferError):
+                block.close()
+            block.unlink()
+        self._blocks, self._graph_blocks = [], []
 
     def _reversed_turn_graph(self, estimate_s: Tensor, name: str) -> Any:
         """Turn graph with edges reversed, plus one sink node per junction.

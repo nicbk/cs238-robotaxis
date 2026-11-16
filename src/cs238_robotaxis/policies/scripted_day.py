@@ -213,7 +213,9 @@ class ScriptedDay:
         t = self.sim.time_s
         if t - self.routing.refreshed_at_s >= self.config.refresh_s:
             began = time.time()
-            self.routing.refresh(self.sim.segment_travel_estimate_s, t)
+            self.routing.refresh(
+                self.sim.segment_travel_estimate_s, t, self._destinations_on_road()
+            )
             self.routing_wall_s += time.time() - began
             self.refreshes += 1
         if t < self.config.day_s:
@@ -222,6 +224,19 @@ class ScriptedDay:
             self._assign(t)
             self._cancel_slow_pickups(t)
         self.sim.step(self)
+
+    def _destinations_on_road(self) -> dict[str, np.ndarray]:
+        """Destination junctions of every vehicle on the road, per route table.
+
+        Each will need its route row at its next junction, so the routing
+        tables compute these rows ahead (routing.py, refresh).
+        """
+        car_trips = self._slot_trip[self._slot_trip >= 0]
+        on_road = self.taxi_slot >= 0
+        return {
+            "car": self.ledger.column("destination_junction")[car_trips],
+            "robotaxi": self.taxi_target[on_road & (self.taxi_target >= 0)],
+        }
 
     def _active_trips(self) -> int:
         mode = self.ledger.column("mode")
