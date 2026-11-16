@@ -121,6 +121,11 @@ the changes: identical, trip for trip.
   themselves (many small array operations per second), and the rest is the
   burst of route rows needed right after each 5-minute refresh, which
   cannot be computed earlier without changing the routes.
+- **Full day, end to end** (2026-11-16, code `5670861`): S1 took 3,431 s
+  (57 minutes) against 6,258 s before, with the main process waiting on
+  routes 1,696 s against 4,339 s. Its trip ledger (1,303,128 trips) and
+  summary are identical to the stored S1 result (`c6727e68...`); the new
+  run is stored as `55ddf0cf...` and uploaded.
 - Running several days at once does not help on this machine: three days
   in parallel slowed each about threefold (load average 8 on 4 CPUs). More
   days at once needs more CPUs.
