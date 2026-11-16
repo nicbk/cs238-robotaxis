@@ -32,6 +32,64 @@ decision 5. Status: **decided by the author (2026-11-16); nothing built.**
    them, so learned routing is not at an information disadvantage to the
    scripted routing by construction.
 
+7. **Static map feature per turn** (author, 2026-11-16: "Ok then we can
+   include A"). Without tree search the policy had no access to the road
+   map's connectivity, only a straight-line direction to its destination.
+   Each available turn therefore carries the shortest free-flow time
+   (speed limits, no live traffic) from the junction it leads to, to the
+   destination: one step of lookahead over the static road map the tree
+   search was to expand over. Live congestion still comes only from local
+   sensing and the communicable states (item 6).
+
+## Design review before building (agent, 2026-11-16)
+
+Raised with the author before any code, after the missing map knowledge
+(item 7) was found late. Each item awaits the author's answer; the
+recommendation is the agent's.
+
+Would fail or give wrong results:
+- **Free robotaxis have no destination** for the item 7 feature, and the
+  scripted demonstrations never roam (a free scripted robotaxi always heads
+  to its nearest depot). Recommendation: the feature uses the nearest
+  depot for a free robotaxi; add the time of day to the observation so
+  demand by place and hour can be learned.
+- **Unaccepted requests.** Undefined when a human gives up if no learned
+  robotaxi accepts. Recommendation: acceptance rounds every step; a request
+  no robotaxi accepts in its first step drives at once, as in the scripted
+  rule (scripted-human-policy.md, decision 4).
+- **The quoted ETA.** Undefined for a learned robotaxi. Recommendation:
+  quote the same live shortest-path estimate as the scripted runs, so the
+  fixed human policy sees the same kind of number in S and L.
+- **Window evaluation censors slow trips.** Trips requested in the window
+  run to completion, or a slower policy looks better.
+- **Reward numbers.** The fare-to-cost ratio and component scaling are
+  open (rewards.md); DQfD's margin 0.8 is meaningless without a Q scale.
+- **Messages do not carry city-wide information as built.** A message that
+  is a function of the sender's own observation travels one hop: the 32
+  attended robotaxis' local view. Recommendation: attend to 16 robotaxis
+  nearest to self and 16 nearest to the static route ahead.
+- **Harness check.** The scripted decisions, fed through the learned
+  interface, must reproduce S0 and S1's trip ledgers exactly before any
+  learned result is compared with them.
+- **Candidates and matching.** Nearest 32 free robotaxis per request can
+  all be idle in one depot; one candidate per depot with idle robotaxis
+  instead. Several requests per step need a deterministic matching
+  (highest advantage pair first, ties by id).
+
+Would work poorly:
+- 3-4 DQN windows: the result is mostly imitation; roaming is never
+  demonstrated.
+- Sparse rewards (fare and passenger time at drop-off): accrue the
+  passenger-time and on-road costs per second instead (same totals).
+- The reward (per-robotaxi profit) is not the evaluation metric
+  (door-to-door time of all trips): report both; watch for cherry-picking.
+- L1-b: free-flow times favour the tunnel; the portal queues seen in S1
+  are visible to a robotaxi only within sensing range.
+- Undecided observation details: sensing radius and sample points; route
+  memory left out for the midpoint.
+- Snapshots are not built: a resumed window must equal the continuous run.
+- One window, one seed: preliminary.
+
 ## Agent's interpretations (proposals, awaiting the author's confirmation)
 
 - **UCB1 for a neural Q function: a Q-ensemble.** UCB1 needs visit counts
