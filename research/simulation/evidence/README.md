@@ -19,6 +19,7 @@ Environment (2026-11-03): this repository's cloud session, with 4 CPUs,
 | `oneway_examples.py GRAPHML` | One-way segments that also have a reverse segment on the same OSM way |
 | `gridlock_probe.py SETUP CLOCK_HOUR` | Why queued vehicles wait, rings of full streets, and hops per vehicle, every 5 simulated minutes (run with `uv run --group network-build python -u`; project environment, 2026-11-05). Findings in [../queue-simulator.md](../queue-simulator.md) |
 | `speed_by_hour.py SETUP CLOCK_HOUR` | Simulated against measured (INRIX, SFCTA API) CMP arterial speeds for every clock hour, and the delay split by junction control (project environment, 2026-11-05). Findings in [../queue-simulator.md](../queue-simulator.md) |
+| `bench_day.py SETUP HOURS OUT_DIR [--profile]` | Wall clock, routing time and (optionally) a cProfile of a scripted day from 3:00 a.m., plus its full trip ledger and final vehicle arrays, so a speed-up can be checked to change nothing (project environment, 2026-11-16) |
 
 Inputs:
 
