@@ -58,10 +58,53 @@ the tunnel efficiently.
 - Windows: 7:00-8:00 a.m. from the saved 7:00 states, every trip run to
   completion, 2 routing workers per run.
 
-## Results
+## Results (2026-11-16; evaluation day 0, 7-8 a.m. window, one seed: preliminary)
 
-Not yet in: see `data/results/dispatch_a/` and the log below.
+Stored under `data/results/dispatch_a/<setup>_eval0_<policy>/`
+(`summary.json` holds the record: code version, snapshot, belief). Every run
+has 78,966 requests and 0 unfinished trips. Code: commits `e115b01` to
+`748ddbb`.
+
+| Policy | S0 mean / median | S1 mean / median | Robotaxi trips S0 / S1 | Wait S0 / S1 | Tunnel trips |
+|---|---|---|---|---|---|
+| scripted | 759.3 / 675 s | 739.3 / 667 s | 20,417 / 21,337 | 335.6 / 335.3 s | 2,907 |
+| mean (belief) | 800.4 / 725 s | 771.0 / 716 s | 25,905 / 27,784 | 427.0 / 420.3 s | 3,650 |
+| plugin (raw estimates) | 807.6 / 730 s | 773.0 / 715 s | 25,742 / 27,676 | 427.3 / 421.9 s | 3,680 |
+
+Tunnel effect S1 − S0: scripted −20.0 s, predictive (mean) −29.4 s; with
+P = 5 / 8 min of parking added to car trips: scripted −23.5 / −25.6 s,
+predictive −36.6 / −40.9 s.
+
+Belief fitted on training day 0 (S0: 20,519 legs; S1: 21,365):
+β = (0.217, 0.951, −0.0006), σ = 0.245 (S0); (0.319, 0.933, 0.0066),
+σ = 0.244 (S1). Actual ≈ 0.95 × quote at the median; staleness has no
+effect.
+
+Paired by trip (S0; S1 in brackets):
+- 16,146 [16,986] newly served passengers would have driven (669 [650] s)
+  and now ride (1,090 [1,023] s, wait about 7 min): +86 [+80] s on the
+  all-trip mean.
+- Passengers served in both runs wait longer: 321 → 423 [324 → 418] s.
+- 10,658 [10,539] no longer served drive instead: −49 [−46] s.
+- Drivers gain from lighter traffic: −6.5 [−12.5] s.
+
+Reading (agent's):
+- The dispatcher's objective (shortest pickup, serve anyone quoted 10
+  minutes or less) is not the evaluation's (door-to-door time). In this
+  model a robotaxi trip with a 7-minute wait is slower than driving unless
+  parking costs more than about 7 minutes, so serving more people raises
+  the mean.
+- The tunnel is worth about 47% more under chained dispatch.
+- The learned belief beats raw estimates by 7.2 s (S0) and 2.0 s (S1).
+
+Next (not decided): offer a robotaxi only when the passenger's expected
+door-to-door time under the belief beats the estimated drive plus P (the
+expected-utility rule on the evaluation's objective); the RL version
+(option B).
 
 ## Log
 
-- 2026-11-16: built; scripted training and evaluation windows launched.
+- 2026-11-16: built. Scripted training and evaluation windows, then
+  `mean` and `plugin` on both networks. The H window was skipped for time;
+  the full-day H run is the reference. A pre-push test suite running
+  alongside slowed the training windows about 4x and was stopped.
