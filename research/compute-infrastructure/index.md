@@ -126,6 +126,10 @@ the changes: identical, trip for trip.
   routes 1,696 s against 4,339 s. Its trip ledger (1,303,128 trips) and
   summary are identical to the stored S1 result (`c6727e68...`); the new
   run is stored as `55ddf0cf...` and uploaded.
+- S0 and H were checked the same way: S0 3,164 s against 6,099 s
+  (`4c147853...`), H 1,980 s against 3,257 s (`8c1d06ae...`); both trip
+  ledgers and summaries identical to the stored results (`c1a6d73c...`,
+  `2cb85846...`).
 - Running several days at once does not help on this machine: three days
   in parallel slowed each about threefold (load average 8 on 4 CPUs). More
   days at once needs more CPUs.
