@@ -17,7 +17,9 @@ from ..simulation.builders import crossroads
 from .test_scripted import _toy_demand  # pyright: ignore[reportPrivateUsage]
 
 
-def _day(policy: str, belief: TravelTimeBelief | None) -> PredictiveDay:
+def _day(
+    policy: str, belief: TravelTimeBelief | None, parking_s: float = 3_600.0
+) -> PredictiveDay:
     config = DayConfig(
         fleet_size=3,
         patience_s=600.0,
@@ -29,8 +31,24 @@ def _day(policy: str, belief: TravelTimeBelief | None) -> PredictiveDay:
     day = PredictiveDay(
         crossroads(depots=[0, 12]), _toy_demand(0.02), day_seed=3, config=config
     )
-    day.configure(policy, belief, seed=0)
+    # A large parking time makes every robotaxi worth offering ("aligned").
+    day.configure(policy, belief, seed=0, parking_s=parking_s)
     return day
+
+
+def _belief(ratio: float) -> TravelTimeBelief:
+    """A well-determined belief: actual = ratio x estimate, log-noise 0.05.
+
+    Fitted on 2,000 legs, like the real belief (about 20,000), so its
+    predictive tails are near-normal; a belief from a handful of legs keeps
+    the prior's heavy tails and its sampled means are unstable.
+    """
+    rng = np.random.default_rng(1)
+    estimate = rng.uniform(30, 900, 2_000)
+    x = TravelTimeBelief.features(estimate, 0.0)
+    return TravelTimeBelief.fit(
+        x, np.log(ratio * estimate) + rng.normal(0, 0.05, 2_000)
+    )
 
 
 def test_belief_recovers_a_known_bias() -> None:
@@ -52,9 +70,7 @@ def test_belief_recovers_a_known_bias() -> None:
 
 @pytest.mark.parametrize("policy", POLICIES)
 def test_every_policy_finishes_every_trip(policy: str) -> None:
-    x = TravelTimeBelief.features(np.array([60.0, 120.0, 300.0]), 0.0)
-    belief = TravelTimeBelief.fit(x, np.log([66.0, 130.0, 320.0]))
-    day = _day(policy, belief)
+    day = _day(policy, _belief(1.1))
     trips = day.run().trips
     travelled = trips[trips["mode"] != int(TripMode.NO_TRAVEL)]
     assert len(travelled) > 20
@@ -64,8 +80,19 @@ def test_every_policy_finishes_every_trip(policy: str) -> None:
     assert (taxi["arrival_s"] >= taxi["pickup_s"]).all()
     assert (day.taxi_next_trip == -1).all()  # no passenger left queued
     assert (day.taxi_state == int(TaxiState.DEPOT)).all()
-    if policy != "routed":
+    if policy in ("plugin", "mean", "risk", "aligned"):
         # Three robotaxis for a request every 50 s: some are chained.
         assert day.counts["busy"] > 0
     else:
         assert day.counts["busy"] == 0
+
+
+def test_aligned_offers_no_robotaxi_that_loses_to_driving() -> None:
+    # With no parking time, a robotaxi trip (wait + ride) can never beat
+    # driving the same route: nothing is offered and everyone drives.
+    day = _day("aligned", _belief(1.0), parking_s=0.0)
+    trips = day.run().trips
+    travelled = trips[trips["mode"] != int(TripMode.NO_TRAVEL)]
+    assert len(travelled) > 20
+    assert (travelled["mode"] == int(TripMode.CAR)).all()
+    assert day.counts["declined"] == len(travelled)

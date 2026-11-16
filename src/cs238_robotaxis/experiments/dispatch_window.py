@@ -101,13 +101,24 @@ def main() -> None:
     parser.add_argument("--namespace", default="eval", choices=("eval", "train"))
     parser.add_argument("--day", type=int, default=0)
     parser.add_argument(
-        "--policy", default="scripted", choices=("scripted", "plugin", "mean", "risk")
+        "--policy",
+        default="scripted",
+        choices=("scripted", "plugin", "mean", "risk", "routed", "aligned"),
     )
     parser.add_argument("--belief", type=Path, default=None, help="training trips")
+    parser.add_argument(
+        "--parking-min",
+        type=float,
+        default=0.0,
+        help='parking-and-walk time of a car trip, used by "aligned"',
+    )
     args = parser.parse_args()
 
     source = snapshot_path(args.setup, args.namespace, args.day, START_HOUR)
-    out = result_dir(args.setup, args.namespace, args.day, args.policy)
+    name = args.policy
+    if args.policy == "aligned":
+        name = f"aligned_p{args.parking_min:g}"
+    out = result_dir(args.setup, args.namespace, args.day, name)
     record: dict[str, Any] = {
         "setup": args.setup,
         "namespace": args.namespace,
@@ -117,6 +128,7 @@ def main() -> None:
         "snapshot": str(source.relative_to(REPO_ROOT)),
         "snapshot_record": json.loads(Path(str(source) + ".json").read_text()),
         "belief_trips": str(args.belief) if args.belief else None,
+        "parking_min": args.parking_min if args.policy == "aligned" else None,
         "code": code_version(),
         "routing_workers": ROUTING_WORKERS,
     }
@@ -152,7 +164,9 @@ def main() -> None:
         belief = predictive_dispatch.TravelTimeBelief.fit_from_trips(
             pd.read_parquet(args.belief), start_s, end_s
         )
-        day.configure(args.policy, belief, seed=args.day)
+        day.configure(
+            args.policy, belief, seed=args.day, parking_s=60.0 * args.parking_min
+        )
         record["belief"] = belief.describe()
     began = time.time()
     result = day.run(progress=True, wall_limit_s=WALL_LIMIT_S)

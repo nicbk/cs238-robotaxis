@@ -31,7 +31,10 @@ Two parts:
    - choice by policy: "plugin" (raw estimates, no belief), "mean"
      (expected pickup time), "risk" (80th percentile), or "routed" (raw
      estimates, free robotaxis and depots only: separates choosing by route
-     time from chaining).
+     time from chaining), or "aligned" ("mean", and a robotaxi is offered
+     only if the passenger's expected door-to-door time by robotaxi beats
+     their expected drive plus a parking-and-walk time: the evaluation's own
+     objective; author, 2026-11-16, "why not fix that").
 
    The quote shown to the human is always the raw estimate of the chosen
    candidate, as in the scripted runs, so the human sees the same kind of
@@ -55,7 +58,7 @@ BUSY_HORIZON_S = 300.0  # busy robotaxis this close to finishing are candidates
 SAMPLES = 64  # Monte Carlo samples of each candidate's pickup time
 RISK_QUANTILE = 0.8
 MIN_ESTIMATE_S = 10.0  # log of estimates below this is clamped
-POLICIES = ("plugin", "mean", "risk", "routed")
+POLICIES = ("plugin", "mean", "risk", "routed", "aligned")
 
 
 @dataclass(frozen=True)
@@ -138,6 +141,17 @@ class TravelTimeBelief:
         draws = rng.standard_t(2 * self.shape, size=(len(x), n))
         return np.exp(centre[:, None] + scale[:, None] * draws)
 
+    def expected(self, x: np.ndarray) -> np.ndarray:
+        """Expected actual time (s), log-normal approximation: (N,).
+
+        exp(mean + variance / 2), with the predictive variance. Deterministic,
+        so two estimates compared with each other carry no sampling noise.
+        """
+        centre = x @ self.mean
+        spread = np.einsum("ni,ij,nj->n", x, np.linalg.inv(self.precision), x)
+        variance = self.scale / (self.shape - 1) * (1.0 + spread)
+        return np.exp(centre + variance / 2)
+
     def describe(self) -> dict[str, Any]:
         """The fitted values, for the run record."""
         return {
@@ -169,17 +183,27 @@ class PredictiveDay(ScriptedDay):
             "busy": 0,
             "denied": 0,
             "queued_cancelled": 0,
+            "declined": 0,
         }
+        self.parking_s = 0.0
 
     def configure(
-        self, policy: str, belief: TravelTimeBelief | None, seed: int
+        self,
+        policy: str,
+        belief: TravelTimeBelief | None,
+        seed: int,
+        parking_s: float = 0.0,
     ) -> None:
-        """Choose the policy; the belief is needed by "mean" and "risk"."""
+        """Choose the policy; "mean", "risk" and "aligned" need a belief.
+
+        `parking_s` is the parking-and-walk time a car trip carries, used by
+        "aligned" to decide whether a robotaxi is worth offering.
+        """
         if policy not in POLICIES:
             raise ValueError(f"policy {policy!r} not in {POLICIES}")
-        if policy in ("mean", "risk") and belief is None:
+        if policy in ("mean", "risk", "aligned") and belief is None:
             raise ValueError(f"policy {policy!r} needs a belief")
-        self.policy, self.belief = policy, belief
+        self.policy, self.belief, self.parking_s = policy, belief, parking_s
         # Its own generator, so sampling never shifts any other random stream.
         self._rng = np.random.default_rng([seed, 238])
 
@@ -211,7 +235,7 @@ class PredictiveDay(ScriptedDay):
             total += np.where(
                 used[:, None], self.belief.sample(x, SAMPLES, self._rng), 0.0
             )
-        if self.policy == "mean":
+        if self.policy in ("mean", "aligned"):
             return total.mean(axis=1)
         return np.quantile(total, RISK_QUANTILE, axis=1)
 
@@ -312,9 +336,18 @@ class PredictiveDay(ScriptedDay):
                 second.append(0.0)
 
             legs = [np.array(first), np.array(second)]
-            best = int(np.argmin(self._score(legs, staleness)))
+            scores = self._score(legs, staleness)
+            best = int(np.argmin(scores))
             quote = float(legs[0][best] + legs[1][best])
             decided.add(trip)
+            if self.policy == "aligned" and not self._worth_offering(
+                float(scores[best]), origin, int(dest_col[trip]), staleness
+            ):
+                # Not offered: the passenger drives at once, as when no
+                # robotaxi is free (no quote, no assignment recorded).
+                self._start_cars(np.array([trip]), t)
+                self.counts["declined"] += 1
+                continue
             self.ledger.set("assigned_s", np.array([trip]), t)
             self.ledger.set("quoted_eta_s", np.array([trip]), quote)
             if quote > self.config.patience_s:
@@ -340,6 +373,30 @@ class PredictiveDay(ScriptedDay):
         self._drive_now(
             np.array([i for i in self._pending if i not in decided], dtype=np.int64), t
         )
+
+    def _worth_offering(
+        self, pickup_s: float, origin: int, dest: int, staleness: float
+    ) -> bool:
+        """Is E[pickup + ride] < E[drive] + parking, under the belief?
+
+        Args:
+            pickup_s: the chosen candidate's expected pickup time (s).
+            origin: the trip's origin junction.
+            dest: the trip's destination junction.
+            staleness: time since the last route refresh / refresh period.
+
+        The belief was fitted on pickup legs; applying it to the ride and the
+        drive assumes their estimates err the same way (recorded in
+        dispatch-experiment-a.md).
+        """
+        assert self.belief is not None
+        estimate = self.sim.segment_travel_estimate_s
+        start, end = torch.tensor([origin]), torch.tensor([dest])
+        ride = float(self.routing.time_from_junction(start, end, True, estimate)[0])
+        drive = float(self.routing.time_from_junction(start, end, False, estimate)[0])
+        x = TravelTimeBelief.features(np.array([ride, drive]), staleness)
+        ride_e, drive_e = self.belief.expected(x)
+        return pickup_s + float(ride_e) < float(drive_e) + self.parking_s
 
     def _after_dropoff(self, taxis: np.ndarray, at: np.ndarray, t: float) -> None:
         """Robotaxis with a queued passenger go straight to them; others as scripted."""
