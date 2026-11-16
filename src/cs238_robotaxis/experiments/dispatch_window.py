@@ -28,7 +28,7 @@ import argparse
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -135,7 +135,9 @@ def main() -> None:
         from cs238_robotaxis.policies import predictive_dispatch
 
         day_class = predictive_dispatch.PredictiveDay
-    saved_config = json.loads(Path(str(source) + ".json").read_text())["day_config"]
+    saved_config: dict[str, Any] = json.loads(Path(str(source) + ".json").read_text())[
+        "day_config"
+    ]
     from cs238_robotaxis.policies.scripted_day import DayConfig
 
     config = snapshot.window_config(
@@ -175,7 +177,7 @@ def main() -> None:
 
 def _json_default(value: Any) -> Any:
     if isinstance(value, np.generic):
-        return value.item()
+        return cast(Any, value).item()
     raise TypeError(type(value))
 
 
