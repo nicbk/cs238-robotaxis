@@ -93,6 +93,38 @@ Updated 2026-11-12, same machine, after the network and simulator fixes
 per simulated day; routing tables take most of the robotaxi runs (4,272 s
 and 4,339 s). Cost $0. Peak memory not yet measured.
 
+## Speed-ups that change no result (2026-11-16)
+
+Author, 2026-11-16: "I want the same resolution of routes ... Implement the
+fastest speedups that we can without decreasing the quality of the
+simulations." Each change below was checked by rerunning S1 from 3:00 to
+7:30 a.m. (`research/simulation/evidence/bench_day.py`) and comparing the
+whole trip ledger and the simulator's vehicle arrays with the run before
+the changes: identical, trip for trip.
+
+| Change | S1, 3:00-7:30 a.m. | Main process waiting on routes |
+|---|---|---|
+| Before (profiled) | 976 s | 688 s |
+| Route tables in shared memory, rows of vehicles on the road prefetched | 684 s | 424 s |
+| Requests drawn 60 s ahead, their rows prefetched | 484 s | 223 s |
+
+- Route rows are the same scipy Dijkstra on the same graph arrays; only
+  which process computes them, and when, changed
+  (`policies/route_workers.py`, `policies/routing.py`). A test checks
+  worker rows against in-process rows bit for bit, with and without a
+  tunnel.
+- New vehicles take the lowest free slots from a min-heap instead of a scan.
+- Without tunnels (H, S0, L0) the robotaxi table is the car table, computed
+  once: an S0 morning computes 102,041 rows instead of 138,003, with the
+  same ledger.
+- What remains: about half of the time is the simulator and policies
+  themselves (many small array operations per second), and the rest is the
+  burst of route rows needed right after each 5-minute refresh, which
+  cannot be computed earlier without changing the routes.
+- Running several days at once does not help on this machine: three days
+  in parallel slowed each about threefold (load average 8 on 4 CPUs). More
+  days at once needs more CPUs.
+
 ## Ways to cut cost (options considered, 2026-11-03)
 
 1. ~~**Simulate a sample of trips.**~~ Rejected by the author: all traffic
