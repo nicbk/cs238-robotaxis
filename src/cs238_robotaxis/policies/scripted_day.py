@@ -76,6 +76,10 @@ class DayConfig:
     depot_split_samples: int = 100_000
     seed: int = 0  # scenario seed: the depot split
     robotaxis: bool = True  # False: setup H, every human drives
+    # True: after the requests stop, the run also waits for every robotaxi
+    # to be back in a depot (whole days). False: it ends when every trip
+    # has finished (training and evaluation windows, snapshot.py).
+    wait_for_depots: bool = True
 
 
 @dataclass
@@ -153,6 +157,9 @@ class ScriptedDay:
         self._upcoming: deque[tuple[float, Requests, np.ndarray, np.ndarray]] = deque()
         self._next_sample_s = 0.0
         self._prefetched_until = -np.inf
+        # The estimates the routing tables were last refreshed from, so that
+        # a snapshot can rebuild identical tables on resume (snapshot.py).
+        self.refresh_estimate_s = self.sim.segment_travel_estimate_s.clone()
 
     # --------------------------------------------------------------------- run
 
@@ -182,7 +189,10 @@ class ScriptedDay:
                 if (
                     self.sim.time_s >= self.config.day_s
                     and self._active_trips() == 0
-                    and bool((self.taxi_state == int(TaxiState.DEPOT)).all())
+                    and (
+                        not self.config.wait_for_depots
+                        or bool((self.taxi_state == int(TaxiState.DEPOT)).all())
+                    )
                 ):
                     break
                 if wall_limit_s is not None and time.time() - started > wall_limit_s:
@@ -223,8 +233,9 @@ class ScriptedDay:
         t = self.sim.time_s
         if t - self.routing.refreshed_at_s >= self.config.refresh_s:
             began = time.time()
+            self.refresh_estimate_s = self.sim.segment_travel_estimate_s.clone()
             self.routing.refresh(
-                self.sim.segment_travel_estimate_s, t, self._destinations_on_road()
+                self.refresh_estimate_s, t, self._destinations_on_road()
             )
             self.routing_wall_s += time.time() - began
             self.refreshes += 1
