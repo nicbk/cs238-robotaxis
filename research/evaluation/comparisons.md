@@ -18,6 +18,17 @@ Status: **decided by the author (2026-11-04).**
    the human policy a second time after first training the robotaxi
    policy, and so the human policies may differ." Not built yet.
 
+5. **Two simpler learned setups first: L0-b and L1-b** (author,
+   2026-11-16: "Let's say we start with simpler experiments: L0-b and L1-b
+   where the human policy is fixed with the same deterministic strategy and
+   we only train the robotaxi policy"). Humans use the scripted human
+   policy, as in H, S0 and S1; only the robotaxi policy is learned, without
+   tunnels (L0-b) and with them (L1-b). So L0-b against S0 and L1-b
+   against S1 differ only in the robotaxi policy, and L1-b against L0-b
+   only in the tunnels (and what the robotaxis learned with them). How
+   they are trained: [../learning-methods/l-b-experiments.md](../learning-methods/l-b-experiments.md).
+   L0 and L1, with retrained humans, stay planned for later. Not built yet.
+
 Note on decision 3 (agent): only S0 against H changes a single thing.
 S1, L0 and L1 against H each bundle several changes (robotaxis, tunnels,
 learning), so they answer "is this setup better than everyone driving",

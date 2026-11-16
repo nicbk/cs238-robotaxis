@@ -15,6 +15,16 @@ review.** Nothing here is built yet.
   (decided 2026-11-05).
 - [training-schedule.md](./training-schedule.md): the alternating
   training phases.
+- [l-b-experiments.md](./l-b-experiments.md): the first learned setups,
+  L0-b and L1-b: robotaxi policy only, seeded from demonstrations, then
+  DQN (decided 2026-11-16), and the plan to build them.
+
+**2026-11-16: for L0-b and L1-b, no tree search** (see
+[l-b-experiments.md](./l-b-experiments.md)). The author asked whether MCTS
+makes sense in an environment this stochastic, and chose a Q network seeded
+from demonstrations and trained by DQN instead. The MCTS decisions below
+stay recorded for the setups L0 and L1, and are reconsidered when those are
+planned.
 
 ## Monte Carlo tree search (stated by the author, 2026-11-03)
 
