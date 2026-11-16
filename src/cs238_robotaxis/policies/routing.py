@@ -153,6 +153,18 @@ class RoutingTables:
         self.refreshed_at_s = time_s
         self.compute_wall_s += time.time() - began
 
+    def prefetch(self, destinations: np.ndarray, robotaxi: bool) -> None:
+        """Queue rows to compute in the background, if there are workers.
+
+        A hint only: rows are still computed on demand by `ensure`, and the
+        values are the same either way.
+        """
+        if self.workers <= 1:
+            return
+        name = "robotaxi" if robotaxi else "car"
+        self._queue[name].extend(np.unique(destinations).tolist())
+        self._pump()
+
     def ensure(self, destinations: np.ndarray, robotaxi: bool) -> None:
         """Make sure the rows of these destinations are computed this period."""
         name = "robotaxi" if robotaxi else "car"
@@ -245,18 +257,20 @@ class RoutingTables:
             name, chunk = self._tasks.pop(future)
             future.result()  # re-raise a worker's error here
             self._ready[name][chunk] = True
+            rows = self._in_flight_rows[name]
             for d in chunk.tolist():
-                del self._in_flight_rows[name][d]
+                if rows.get(d) is future:
+                    del rows[d]
         limit = self.workers * IN_FLIGHT_PER_WORKER
         while len(self._tasks) < limit and any(self._queue.values()):
             for name in NAMES:
-                queue, chunk = self._queue[name], []
+                queue, chunk = self._queue[name], dict[int, None]()
                 while queue and len(chunk) < CHUNK:
-                    d = queue.popleft()
+                    d = queue.popleft()  # queued more than once: taken once
                     if not self._ready[name][d] and d not in self._in_flight_rows[name]:
-                        chunk.append(d)
+                        chunk[d] = None
                 if chunk:
-                    self._submit(name, np.array(chunk, dtype=np.int64))
+                    self._submit(name, np.array(list(chunk), dtype=np.int64))
 
     def _finish_pending(self) -> None:
         """Drop queued prefetches; cancel tasks not started; wait for the rest."""

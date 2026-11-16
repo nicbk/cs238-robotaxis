@@ -26,6 +26,7 @@ from __future__ import annotations
 # pyright: reportAttributeAccessIssue=false
 # pyright: reportUnknownArgumentType=false
 import time
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
@@ -36,7 +37,7 @@ import torch
 from torch import Tensor
 
 from cs238_robotaxis.demand.model import DemandModel
-from cs238_robotaxis.demand.sampler import DemandSampler
+from cs238_robotaxis.demand.sampler import DemandSampler, Requests
 from cs238_robotaxis.network.road_network import JunctionKind, RoadNetwork, SegmentKind
 from cs238_robotaxis.policies.routing import RoutingTables
 from cs238_robotaxis.policies.trips import TripLedger, TripMode
@@ -47,6 +48,10 @@ from cs238_robotaxis.simulation.simulator import (
     VehicleKind,
     VehicleState,
 )
+
+# Requests are drawn this far ahead so their route rows can be computed
+# early, on the worker processes (routing.py).
+LOOKAHEAD_S = 60.0
 
 
 class TaxiState(IntEnum):
@@ -143,6 +148,11 @@ class ScriptedDay:
         ] = []  # trips waiting for an assignment, in request order
         self.refreshes = 0
         self.routing_wall_s = 0.0
+        # Requests drawn ahead (time, requests, origin and destination
+        # junctions), the next time to draw, and how far rows are prefetched.
+        self._upcoming: deque[tuple[float, Requests, np.ndarray, np.ndarray]] = deque()
+        self._next_sample_s = 0.0
+        self._prefetched_until = -np.inf
 
     # --------------------------------------------------------------------- run
 
@@ -218,6 +228,8 @@ class ScriptedDay:
             )
             self.routing_wall_s += time.time() - began
             self.refreshes += 1
+            self._prefetched_until = t  # upcoming rows again, from the new snapshot
+        self._sample_ahead(t)
         if t < self.config.day_s:
             self._new_requests(t)
         if self.config.robotaxis:
@@ -245,13 +257,46 @@ class ScriptedDay:
 
     # ---------------------------------------------------------------- requests
 
+    def _sample_ahead(self, t: float) -> None:
+        """Draw requests up to `LOOKAHEAD_S` ahead; prefetch their route rows.
+
+        The sampler depends only on the clock and its own generator, so
+        drawing a step's requests early gives the same requests: steps are
+        drawn once each, in order, at the same times the simulator reaches
+        (each time is the previous plus the step, as in the simulator). Rows
+        are prefetched only up to the next refresh, so every row comes from
+        the snapshot it will be read under.
+        """
+        step_s = self.sim.config.step_s
+        horizon = min(t + LOOKAHEAD_S, self.config.day_s)
+        while self._next_sample_s < horizon:
+            at = self._next_sample_s
+            requests = self.sampler.step(at, step_s)
+            if len(requests.period):
+                origin = self._snap(requests.origin_xy_m.numpy())
+                destination = self._snap(requests.destination_xy_m.numpy())
+            else:
+                origin = destination = np.zeros(0, dtype=np.int64)
+            self._upcoming.append((at, requests, origin, destination))
+            self._next_sample_s = at + step_s
+        until = self.routing.refreshed_at_s + self.config.refresh_s
+        for at, _, origin, destination in self._upcoming:
+            if at < self._prefetched_until or len(origin) == 0:
+                continue
+            if at >= until:
+                break
+            self.routing.prefetch(destination, robotaxi=False)
+            if self.config.robotaxis:
+                self.routing.prefetch(np.concatenate([origin, destination]), True)
+        self._prefetched_until = max(self._prefetched_until, min(horizon, until))
+
     def _new_requests(self, t: float) -> None:
-        requests = self.sampler.step(t, self.sim.config.step_s)
+        at, requests, origin, destination = self._upcoming.popleft()
+        if at != t:  # the lookahead must replay the simulator's clock exactly
+            raise RuntimeError(f"requests drawn for {at} s used at {t} s")
         n = len(requests.period)
         if n == 0:
             return
-        origin = self._snap(requests.origin_xy_m.numpy())
-        destination = self._snap(requests.destination_xy_m.numpy())
         ids = self.ledger.add(
             {
                 "request_s": np.full(n, t),

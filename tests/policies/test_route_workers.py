@@ -23,6 +23,10 @@ def _tables(workers: int, estimates: list[torch.Tensor]) -> list[np.ndarray]:
             # Some rows prefetched in the background (ignored in-process).
             prefetch = {"car": every[2:5], "robotaxi": every[::2]}
             routing.refresh(estimate, 0.0, prefetch)
+            # The same rows prefetched twice are computed once (regression:
+            # a duplicate in one worker task broke the bookkeeping).
+            routing.prefetch(np.concatenate([every[:3], every[:3]]), robotaxi=False)
+            routing.prefetch(every[:3], robotaxi=False)
             # Some rows asked one at a time (main process), some in bulk.
             routing.ensure(every[:2], robotaxi=False)
             routing.ensure(every, robotaxi=False)
