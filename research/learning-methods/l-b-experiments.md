@@ -139,6 +139,8 @@ Would work poorly:
 
 ## Plan to build (agent's proposal, awaiting the author)
 
+Built (2026-11-16): window snapshots and window runs, `src/cs238_robotaxis/policies/snapshot.py` (made by `python -m cs238_robotaxis.experiments.make_snapshot`; resume checked bit for bit, see the record beside each snapshot in `data/snapshots/`).
+
 Costs on this session's 4 CPUs, from measured scripted runs (a full
 robotaxi day 53-57 minutes, so a 2-hour window about 5 minutes); the
 learned policy's own cost is an estimate until measured.
