@@ -29,3 +29,6 @@ Binding context:
 - [days-seeds-and-statistics.md](./days-seeds-and-statistics.md):
   training and evaluation days kept apart, the number of days and
   training runs, and how a difference is judged.
+- [midpoint-facts.md](./midpoint-facts.md): fact sheet for the midpoint
+  report (2026-11-16): setup and every setting with its source, and the
+  baseline results of H, S0 and S1 on evaluation day 0.
