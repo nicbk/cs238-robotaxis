@@ -140,9 +140,8 @@ def main() -> None:
     ]
     from cs238_robotaxis.policies.scripted_day import DayConfig
 
-    config = snapshot.window_config(
-        DayConfig(**{**saved_config, "routing_workers": ROUTING_WORKERS}), end_s
-    )
+    fields: dict[str, Any] = {**saved_config, "routing_workers": ROUTING_WORKERS}
+    config = snapshot.window_config(DayConfig(**fields), end_s)
     day = snapshot.load(source, config, day_class)
     if args.policy != "scripted":
         from cs238_robotaxis.policies import predictive_dispatch
@@ -178,7 +177,7 @@ def main() -> None:
 def _json_default(value: Any) -> Any:
     if isinstance(value, np.generic):
         return cast(Any, value).item()
-    raise TypeError(type(value))
+    raise TypeError(f"not JSON serialisable: {value!r}")
 
 
 if __name__ == "__main__":
