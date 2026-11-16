@@ -151,6 +151,16 @@ def block_loop(side_m: float = 15.0) -> RoadNetwork:
     return finish(graph)
 
 
+def line_with_tunnel() -> RoadNetwork:
+    """A two-way street 0-1-2-3-4, 100 m per block, with a tunnel from 0 to 4."""
+    graph: nx.MultiDiGraph[Any] = nx.MultiDiGraph()
+    for i in range(5):
+        _node(graph, i, i * 100.0, 0.0)
+    for i in range(4):
+        _road(graph, i, i + 1, 100.0, two_way=True)
+    return finish(graph, portals=[0, 4])
+
+
 class RoutePolicy:
     """Follows a fixed list of junctions per vehicle, then exits."""
 

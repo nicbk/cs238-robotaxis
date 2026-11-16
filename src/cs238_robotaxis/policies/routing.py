@@ -102,6 +102,11 @@ class RoutingTables:
             legal & ~robotaxi_only[net.movement_to] & ~robotaxi_only[net.movement_from]
         )
         self._movement_mask = {"car": car_moves, "robotaxi": legal}
+        # Without robotaxi-only segments (no tunnels: setups H, S0, L0) the
+        # robotaxi graph is the car graph, so its table is the car table: one
+        # table is computed and both names read it.
+        same = bool(torch.equal(car_moves, legal)) and bool(self._car_segments.all())
+        self._names: tuple[str, ...] = ("car",) if same else NAMES
         self._moves_car = _padded_by_key(
             net.movement_from[car_moves],
             torch.nonzero(car_moves).flatten(),
@@ -140,15 +145,18 @@ class RoutingTables:
         if self.car_table.shape[0] == 0:
             self._allocate_tables()
         self._graphs = {
-            name: self._reversed_turn_graph(estimate_s, name) for name in NAMES
+            name: self._reversed_turn_graph(estimate_s, name) for name in self._names
         }
         for ready in self._ready.values():
             ready[:] = False
         if self.workers > 1:
             self._share_graphs()
-            for name in NAMES:
-                wanted = (prefetch or {}).get(name, np.zeros(0, dtype=np.int64))
-                self._queue[name] = deque(np.unique(wanted).tolist())
+            for name in self._names:
+                self._queue[name] = deque()
+            for key, wanted in (prefetch or {}).items():
+                self._queue[self._table_name(key == "robotaxi")].extend(
+                    np.unique(wanted).tolist()
+                )
             self._pump()
         self.refreshed_at_s = time_s
         self.compute_wall_s += time.time() - began
@@ -161,13 +169,13 @@ class RoutingTables:
         """
         if self.workers <= 1:
             return
-        name = "robotaxi" if robotaxi else "car"
+        name = self._table_name(robotaxi)
         self._queue[name].extend(np.unique(destinations).tolist())
         self._pump()
 
     def ensure(self, destinations: np.ndarray, robotaxi: bool) -> None:
         """Make sure the rows of these destinations are computed this period."""
-        name = "robotaxi" if robotaxi else "car"
+        name = self._table_name(robotaxi)
         if self.workers > 1:
             self._pump()
         unique = np.unique(destinations)
@@ -182,7 +190,7 @@ class RoutingTables:
         )
         if self.workers <= 1 or len(new) <= IN_MAIN_MAX:
             if len(new):
-                table = self.robotaxi_table if robotaxi else self.car_table
+                table = self.car_table if name == "car" else self.robotaxi_table
                 table[new] = distance_rows(
                     self._graphs[name], new, self.net.num_segments
                 )
@@ -202,9 +210,10 @@ class RoutingTables:
         shape = (self.net.num_junctions, self.net.num_segments)
         full = np.full(shape, np.inf, dtype=np.float32)
         if self.workers <= 1:
-            self.car_table, self.robotaxi_table = full, full.copy()
+            self.car_table = full
+            self.robotaxi_table = full.copy() if len(self._names) == 2 else full
             return
-        for name in NAMES:
+        for name in self._names:
             spec, block, view = SharedArray.create(full)
             self._blocks.append(block)
             self._table_specs[name] = spec
@@ -212,6 +221,8 @@ class RoutingTables:
                 self.car_table = view
             else:
                 self.robotaxi_table = view
+        if len(self._names) == 1:
+            self.robotaxi_table = self.car_table
 
     def _share_graphs(self) -> None:
         old = self._graph_blocks
@@ -263,7 +274,7 @@ class RoutingTables:
                     del rows[d]
         limit = self.workers * IN_FLIGHT_PER_WORKER
         while len(self._tasks) < limit and any(self._queue.values()):
-            for name in NAMES:
+            for name in self._names:
                 queue, chunk = self._queue[name], dict[int, None]()
                 while queue and len(chunk) < CHUNK:
                     d = queue.popleft()  # queued more than once: taken once
@@ -286,6 +297,10 @@ class RoutingTables:
         self._tasks.clear()
         for rows in self._in_flight_rows.values():
             rows.clear()
+
+    def _table_name(self, robotaxi: bool) -> str:
+        """The table a vehicle reads: "car" for robotaxis too without tunnels."""
+        return "robotaxi" if robotaxi and len(self._names) == 2 else "car"
 
     def _worker_pool(self) -> ProcessPoolExecutor:
         """One pool for the whole run, started with "spawn".
