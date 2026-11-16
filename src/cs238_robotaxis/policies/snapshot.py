@@ -96,11 +96,18 @@ def save(day: ScriptedDay, path: Path, record: dict[str, Any] | None = None) -> 
     Path(str(path) + ".json").write_text(json.dumps(info, indent=1))
 
 
-def load(path: Path, config: DayConfig | None = None) -> ScriptedDay:
+def load(
+    path: Path,
+    config: DayConfig | None = None,
+    day_class: type[ScriptedDay] = ScriptedDay,
+) -> ScriptedDay:
     """Resume a saved day, optionally with a new `DayConfig`.
 
     Args:
         path: a file written by `save`.
+        day_class: the class of the resumed day: `ScriptedDay`, or a
+            subclass that changes a decision (e.g. predictive dispatch). A
+            subclass with state of its own adds it in `resumed()`.
         config: replaces the saved settings (for example a window's end,
             `window_config`); its `routing_workers` sets the new tables'
             workers. Settings that shaped the saved state (fleet size,
@@ -117,7 +124,7 @@ def load(path: Path, config: DayConfig | None = None) -> ScriptedDay:
     generator.set_state(payload["generator_state"])
     sampler._generator = generator  # pyright: ignore[reportPrivateUsage]
 
-    day = ScriptedDay.__new__(ScriptedDay)
+    day = day_class.__new__(day_class)
     day.__dict__.update(payload["day"])
     day.sampler = sampler
     if config is not None:
@@ -131,6 +138,7 @@ def load(path: Path, config: DayConfig | None = None) -> ScriptedDay:
             refreshed_at,
             day._destinations_on_road(),  # pyright: ignore[reportPrivateUsage]
         )
+    day.resumed()
     return day
 
 

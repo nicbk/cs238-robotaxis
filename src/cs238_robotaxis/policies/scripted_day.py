@@ -161,6 +161,13 @@ class ScriptedDay:
         # a snapshot can rebuild identical tables on resume (snapshot.py).
         self.refresh_estimate_s = self.sim.segment_travel_estimate_s.clone()
 
+    def resumed(self) -> None:
+        """Called after a snapshot is loaded into this class (snapshot.load).
+
+        The scripted day has nothing to add; subclasses set up their own
+        state here, since a snapshot holds only the scripted day's.
+        """
+
     # --------------------------------------------------------------------- run
 
     def run(
@@ -464,6 +471,20 @@ class ScriptedDay:
         self.taxi_slot[taxi] = int(slot[0])
         self._slot_taxi[slot] = taxi
 
+    def _after_dropoff(self, taxis: np.ndarray, at: np.ndarray, t: float) -> None:
+        """Robotaxis that just dropped off at junctions `at`: head for a depot.
+
+        Free again, they can be assigned on the way (TO_DEPOT). A subclass
+        may instead send some straight to a passenger queued on them
+        (predictive_dispatch.py).
+        """
+        del t  # used by subclasses
+        self.taxi_trip[taxis] = -1
+        self.taxi_state[taxis] = int(TaxiState.TO_DEPOT)
+        self.taxi_target[taxis] = self._depot_junction[
+            self._nearest_depot_of_junction[at]
+        ]
+
     def _board(self, taxis: np.ndarray, t: float) -> None:
         trips = self.taxi_trip[taxis]
         self.ledger.set("pickup_s", trips, t)
@@ -560,11 +581,7 @@ class ScriptedDay:
         )
         dropped = taxi[drop]
         self.ledger.set("arrival_s", self.taxi_trip[dropped], t)
-        self.taxi_trip[dropped] = -1
-        self.taxi_state[dropped] = int(TaxiState.TO_DEPOT)
-        self.taxi_target[dropped] = self._depot_junction[
-            self._nearest_depot_of_junction[at[drop]]
-        ]
+        self._after_dropoff(dropped, at[drop], t)
         home = (self.taxi_state[taxi] == int(TaxiState.TO_DEPOT)) & (
             at == self.taxi_target[taxi]
         )
