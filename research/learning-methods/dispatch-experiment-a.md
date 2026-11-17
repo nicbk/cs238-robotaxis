@@ -35,6 +35,11 @@ the tunnel efficiently.
    the scripted tunnel effect, on held-out 7-8 a.m. windows of evaluation
    day 0.
 
+5. **Names for the report** (author, 2026-11-17): the `aligned` runs at a
+   3-minute parking time are **E0** (no tunnel) and **E1** (tunnel), and
+   their dispatch is called **"Learned"**, so the scripted baselines keep
+   the names S0 and S1.
+
 ## Agent's choices as built (awaiting review)
 
 - Features: x = [1, log(estimate s, at least 10), time since the last
