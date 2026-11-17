@@ -97,13 +97,44 @@ Reading (agent's):
 - The tunnel is worth about 47% more under chained dispatch.
 - The learned belief beats raw estimates by 7.2 s (S0) and 2.0 s (S1).
 
-Next (not decided): offer a robotaxi only when the passenger's expected
-door-to-door time under the belief beats the estimated drive plus P (the
-expected-utility rule on the evaluation's objective); the RL version
-(option B).
+Next: the aligned rule was built and run (below). Option B (RL value
+function) is not decided.
+
+## Results: aligned dispatch (2026-11-17)
+
+The author asked for the objective to be fixed ("why not fix that",
+2026-11-16). Policy `aligned`: as `mean`, but a robotaxi is offered only if
+expected pickup + ride under the belief beats the expected drive plus P,
+the parking-and-walk time in the rule (3, 5 or 8 minutes; the 5-minute
+value is unsourced in its walking part). Code `5a95125`. Same held-out
+window; 0 unfinished trips in every run. Columns score every run at each
+P (seconds, S0 / S1):
+
+| Policy | Mean, P = 0 (S0 / S1) | P = 3 | P = 5 | P = 8 | Robotaxi trips | Wait (s) | Tunnel trips |
+|---|---|---|---|---|---|---|---|
+| scripted | 759.3 / 739.3 | 892.7 / 870.7 | 981.7 / 958.2 | 1115.1 / 1089.5 | 20,417 / 21,337 | 336 / 335 | 2,907 |
+| mean | 800.4 / 771.0 | 921.3 / 887.6 | 1001.9 / 965.3 | 1122.9 / 1082.0 | 25,905 / 27,784 | 427 / 420 | 3,650 |
+| plugin | 807.6 / 773.0 | 928.9 / 889.9 | 1009.7 / 967.8 | 1131.0 / 1084.6 | 25,742 / 27,676 | 427 / 422 | 3,680 |
+| aligned_p3 | 709.3 / 665.3 | 821.4 / 777.3 | 896.1 / 852.0 | 1008.1 / 964.1 | 29,789 / 29,780 | 146 / 152 | 6,840 |
+| aligned_p5 | 747.9 / 703.7 | 858.4 / 814.4 | 932.0 / 888.3 | 1042.4 / 999.0 | 30,496 / 30,364 | 261 / 266 | 6,809 |
+| aligned_p8 | 790.3 / 749.6 | 907.4 / 863.9 | 985.4 / 940.1 | 1102.5 / 1054.4 | 27,580 / 28,803 | 375 / 376 | 5,073 |
+
+- Scored at the P in its own rule, aligned beats scripted on both
+  networks: P = 3: −71.3 / −93.4 s; P = 5: −49.7 / −69.9 s;
+  P = 8: −12.6 / −35.1 s.
+- Tunnel effect (S1 − S0) at the rule's P: aligned −44.1 / −43.7 / −48.1 s
+  (P = 3 / 5 / 8), against scripted −22.0 / −23.5 / −25.6 s.
+- A stricter rule scores better even at a larger P (e.g. the P = 3 rule
+  scored at P = 8: 1,008.1 / 964.1 s, against the P = 8 rule's 1,102.5 /
+  1,054.4 s). Reading (agent's): the per-request rule ignores the
+  opportunity cost of committing a robotaxi, which a value function over
+  the fleet's future state (option B, RL) would include.
+- The car door-to-door means are over different sets of trips in each run
+  (not paired); the all-trip means are paired.
 
 ## Log
 
+- 2026-11-17: aligned dispatch at P = 3, 5 and 8 on both networks.
 - 2026-11-16: built. Scripted training and evaluation windows, then
   `mean` and `plugin` on both networks. The H window was skipped for time;
   the full-day H run is the reference. A pre-push test suite running
