@@ -133,6 +133,26 @@ class TravelTimeBelief:
         )
         return cls.fit(x, np.log(actual))
 
+    @classmethod
+    def from_recorded(
+        cls, beta: tuple[float, ...], sigma: float, legs: int
+    ) -> TravelTimeBelief:
+        """A belief rebuilt from a recorded fit's coefficients, noise and size.
+
+        Used on 2026-12-04, when the fitted trip files had been lost: with
+        about 20,000 legs the posterior's parameter spread is negligible, so
+        the precision is set to legs x identity and the noise to the recorded
+        sigma. The predictive spread is then the recorded noise.
+        """
+        shape = 1.0 + legs / 2.0
+        return cls(
+            np.asarray(beta, dtype=np.float64),
+            legs * np.eye(len(beta)),
+            shape,
+            sigma**2 * (shape - 1.0),
+            legs,
+        )
+
     def sample(self, x: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray:
         """Predictive samples of the actual time (s): (N, n)."""
         centre = x @ self.mean

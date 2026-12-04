@@ -148,3 +148,30 @@ def test_save_and_load_round_trip(tmp_path: Path) -> None:
     np.testing.assert_array_equal(loaded.movement_turn, network.movement_turn)
     assert loaded.segment_name == network.segment_name
     assert loaded.tunnel_min_headway_s == network.tunnel_min_headway_s
+
+
+@pytest.mark.parametrize("loop", [False, True])
+def test_tunnel_line_has_end_portals_and_loop_has_none(loop: bool) -> None:
+    # Line: each direction has one segment fewer than portals, no entry ramp
+    # at its last portal and no exit ramp at its first (vehicles must leave
+    # at the end). Loop: the last tunnel junction joins the first, and every
+    # portal has an entry and an exit ramp in each direction.
+    graph = toy_graph()
+    portals = [4, 6, 1]
+    nodes = add_tunnels(
+        graph, portals, 35.0, ramp_length_m=50.0, ramp_speed_mph=25.0, loop=loop
+    )
+    for ids in nodes.values():
+        tunnel = [
+            (u, v) for u, v, k in graph.edges(data="kind") if k == "tunnel" and u in ids
+        ]
+        assert len(tunnel) == (3 if loop else 2)
+        assert ((ids[-1], ids[0]) in tunnel) == loop
+        entries = [
+            v for u, v, k in graph.edges(data="kind") if k == "ramp" and v in ids
+        ]
+        exits = [u for u, v, k in graph.edges(data="kind") if k == "ramp" and u in ids]
+        assert len(entries) == (3 if loop else 2)
+        assert len(exits) == (3 if loop else 2)
+        assert (ids[-1] in entries) == loop
+        assert (ids[0] in exits) == loop

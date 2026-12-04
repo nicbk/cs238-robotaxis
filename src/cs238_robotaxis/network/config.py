@@ -38,6 +38,20 @@ PORTALS: tuple[Site, ...] = (
     Site("Geary at Kearny (Market)", streets=(GEARY, ("Kearny Street",))),
 )
 
+# The loop experiment (author, 2026-12-04): the corridor closed into a loop by
+# a return leg from 19th Ave at Holloway east under Ocean Ave, then north
+# under Mission St back to Geary at Kearny, with side portals on the return
+# leg at a spacing like the corridor's (about 1.5-3 km). In loop order the
+# return portals follow Kearny: north end first, ending near Holloway.
+# Places are the agent's choice, checked for spacing on the built network.
+RETURN_PORTALS: tuple[Site, ...] = (
+    Site("Mission at 16th St", streets=(("Mission Street",), ("16th Street",))),
+    Site("Mission at 24th St", streets=(("Mission Street",), ("24th Street",))),
+    Site("Mission at Ocean", streets=(("Mission Street",), ("Ocean Avenue",))),
+    Site("Ocean at Geneva", streets=(("Ocean Avenue",), ("Geneva Avenue",))),
+)
+LOOP_PORTALS: tuple[Site, ...] = (*PORTALS, *RETURN_PORTALS)
+
 # Six depots: two real Waymo sites and four hypothetical ones (author,
 # 2026-11-04, research/scenario-and-data/depots.md, option B). The four
 # hypothetical locations are the agent's choice, awaiting review.
@@ -121,6 +135,9 @@ class NetworkBuildConfig:
     # (research/evaluation/comparisons.md). Portals are still snapped, for
     # reference, but no tunnel, ramp or tunnel junction is added.
     tunnels: bool = True
+    # Close the tunnel into a loop (with `portals=LOOP_PORTALS`): the loop
+    # experiment, author 2026-12-04 (network/tunnels.py).
+    tunnel_loop: bool = False
     # Tunnels: 35 mph and a 1 s minimum headway (author, 2026-11-04,
     # research/scenario-and-data/tunnel-layout.md, decisions 2 and 4).
     tunnel_speed_limit_mph: float = 35.0

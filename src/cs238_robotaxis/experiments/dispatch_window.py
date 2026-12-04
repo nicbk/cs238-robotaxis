@@ -46,6 +46,13 @@ START_HOUR, END_HOUR = 7.0, 8.0
 WALL_LIMIT_S = 3600.0  # hard stop for one window
 ROUTING_WORKERS = 2  # two windows run side by side on 4 CPUs
 PARKING_MIN = (0, 3, 5, 8)  # parking-and-walk times added to car trips
+# Beliefs fitted on training day 0's scripted 7-8 a.m. window (2026-11-16,
+# research/learning-methods/dispatch-experiment-a.md): coefficients, noise
+# and number of legs. The trip files they came from were lost on 2026-12-04.
+RECORDED_BELIEFS: dict[str, tuple[tuple[float, float, float], float, int]] = {
+    "S0": ((0.2168, 0.9506, -0.0006), 0.2447, 20_519),
+    "S1": ((0.3191, 0.9326, 0.0066), 0.2435, 21_365),
+}
 
 
 def result_dir(setup: str, namespace: str, day: int, policy: str) -> Path:
@@ -97,7 +104,7 @@ def window_stats(trips: pd.DataFrame, start_s: float, end_s: float) -> dict[str,
 def main() -> None:
     """Command line: see the module docstring."""
     parser = argparse.ArgumentParser(description="Run one 7-8 a.m. window.")
-    parser.add_argument("setup", choices=("H", "S0", "S1"))
+    parser.add_argument("setup", choices=("H", "S0", "S1", "L"))
     parser.add_argument("--namespace", default="eval", choices=("eval", "train"))
     parser.add_argument("--day", type=int, default=0)
     parser.add_argument(
@@ -106,6 +113,12 @@ def main() -> None:
         choices=("scripted", "plugin", "mean", "risk", "routed", "aligned"),
     )
     parser.add_argument("--belief", type=Path, default=None, help="training trips")
+    parser.add_argument(
+        "--belief-recorded",
+        choices=sorted(RECORDED_BELIEFS),
+        default=None,
+        help="use a belief recorded in dispatch-experiment-a.md instead of --belief",
+    )
     parser.add_argument(
         "--parking-min",
         type=float,
@@ -128,6 +141,7 @@ def main() -> None:
         "snapshot": str(source.relative_to(REPO_ROOT)),
         "snapshot_record": json.loads(Path(str(source) + ".json").read_text()),
         "belief_trips": str(args.belief) if args.belief else None,
+        "belief_recorded": args.belief_recorded,
         "parking_min": args.parking_min if args.policy == "aligned" else None,
         "code": code_version(),
         "routing_workers": ROUTING_WORKERS,
@@ -159,11 +173,17 @@ def main() -> None:
         from cs238_robotaxis.policies import predictive_dispatch
 
         assert isinstance(day, predictive_dispatch.PredictiveDay)
-        if args.belief is None:
-            raise SystemExit("--belief is needed for predictive policies")
-        belief = predictive_dispatch.TravelTimeBelief.fit_from_trips(
-            pd.read_parquet(args.belief), start_s, end_s
-        )
+        if args.belief_recorded is not None:
+            beta, sigma, legs = RECORDED_BELIEFS[args.belief_recorded]
+            belief = predictive_dispatch.TravelTimeBelief.from_recorded(
+                beta, sigma, legs
+            )
+        elif args.belief is not None:
+            belief = predictive_dispatch.TravelTimeBelief.fit_from_trips(
+                pd.read_parquet(args.belief), start_s, end_s
+            )
+        else:
+            raise SystemExit("--belief or --belief-recorded is needed")
         day.configure(
             args.policy, belief, seed=args.day, parking_s=60.0 * args.parking_min
         )

@@ -42,7 +42,11 @@ from cs238_robotaxis.evaluation import sources as eval_sources
 from cs238_robotaxis.experiments import process
 from cs238_robotaxis.network.build import load_or_build, network_key
 from cs238_robotaxis.network.config import DEFAULT as WITH_TUNNELS
-from cs238_robotaxis.network.config import NO_TUNNELS, NetworkBuildConfig
+from cs238_robotaxis.network.config import (
+    LOOP_PORTALS,
+    NO_TUNNELS,
+    NetworkBuildConfig,
+)
 from cs238_robotaxis.network.sources import fetch
 from cs238_robotaxis.policies.scripted_day import DayConfig, ScriptedDay
 from cs238_robotaxis.policies.trips import TripMode
@@ -63,6 +67,11 @@ SETUPS: dict[str, tuple[NetworkBuildConfig, bool]] = {
     "H": (NO_TUNNELS, False),  # every human drives
     "S0": (NO_TUNNELS, True),  # scripted robotaxis, no tunnels
     "S1": (WITH_TUNNELS, True),  # scripted robotaxis, tunnels and portal priority
+    # The tunnel closed into a loop with side portals (author, 2026-12-04).
+    "L": (
+        dataclasses.replace(WITH_TUNNELS, tunnel_loop=True, portals=LOOP_PORTALS),
+        True,
+    ),
 }
 
 # PyTorch threads for the simulator (experiments/process.py); routing has its

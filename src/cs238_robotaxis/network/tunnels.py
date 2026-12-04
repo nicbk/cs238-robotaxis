@@ -17,6 +17,11 @@ Holloway, P5 = Geary at Kearny):
   first, an exit ramp runs back up. Ramp length and speed are placeholders
   (open question in tunnel-layout.md).
 
+With `loop=True` (the loop experiment, author 2026-12-04) the portals are
+in loop order, the last tunnel junction of each direction joins the first,
+and every portal has both an entry and an exit ramp: no portal is an end
+that every vehicle must leave by (tunnel-layout.md, possible follow-up).
+
 Tunnel junctions get new negative node ids, so they can never collide with
 OSM node ids.
 """
@@ -39,6 +44,7 @@ def add_tunnels(
     tunnel_speed_mph: float,
     ramp_length_m: float,
     ramp_speed_mph: float,
+    loop: bool = False,
 ) -> dict[str, list[int]]:
     """Add tunnel junctions, tunnel segments and ramps to `graph` in place.
 
@@ -48,6 +54,7 @@ def add_tunnels(
         tunnel_speed_mph: tunnel speed limit.
         ramp_length_m: length of every ramp.
         ramp_speed_mph: ramp speed limit.
+        loop: close each direction into a loop, with ramps at every portal.
 
     Returns:
         Tunnel junction ids per direction, in that direction's travel order.
@@ -72,12 +79,14 @@ def add_tunnels(
 
         for i, node in enumerate(ids):
             portal = order[i]
-            if i + 1 < len(ids):
+            last = i + 1 == len(ids)
+            if not last or loop:
+                following = (i + 1) % len(ids)
                 graph.add_edge(
                     node,
-                    ids[i + 1],
+                    ids[following],
                     kind="tunnel",
-                    length=_distance_m(graph, portal, order[i + 1]),
+                    length=_distance_m(graph, portal, order[following]),
                     speed_mph=tunnel_speed_mph,
                     lanes_per_direction=1,
                     name=f"tunnel {direction}",
@@ -93,7 +102,7 @@ def add_tunnels(
                     name=f"entry ramp {direction}",
                     oneway=True,
                 )
-            if i > 0:
+            if i > 0 or loop:
                 graph.add_edge(
                     node,
                     portal,

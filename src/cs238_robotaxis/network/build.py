@@ -222,6 +222,7 @@ def _build(config: NetworkBuildConfig, key: str, directory: Path) -> RoadNetwork
             config.tunnel_speed_limit_mph,
             config.ramp_length_m,
             config.ramp_speed_limit_mph,
+            loop=config.tunnel_loop,
         )
 
     _log("assembling arrays", started)
