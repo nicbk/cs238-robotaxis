@@ -64,8 +64,8 @@ line-length = 88
 target-version = "py312"
 # Evidence scripts under research/ are frozen records of how a measurement
 # was made; reformatting them would make them differ from the code that
-# produced the recorded numbers. other-project/ is to be deleted.
-extend-exclude = ["research", "other-project"]
+# produced the recorded numbers.
+extend-exclude = ["research"]
 # pre-commit passes file names explicitly; apply the excludes to them too.
 force-exclude = true
 

@@ -50,7 +50,7 @@ Built in [../../features/project-skeleton/](../../features/project-skeleton/stat
 
 Choices made while building it, **awaiting the author's review** (nobody
 decided them):
-- Ruff skips `research/` and `other-project/`. Evidence scripts are frozen
+- Ruff skips `research/`. Evidence scripts are frozen
   records of how a measurement was made, so they are not reformatted.
 - Gitleaks scans staged changes on commit, and the whole history in CI.
 - Ruff runs at commit time only; basedpyright and the default test tier

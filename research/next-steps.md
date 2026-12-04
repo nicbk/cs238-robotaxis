@@ -42,8 +42,8 @@ current step needs.
   six units, built in order. **Features 1-5 are complete** (skeleton,
   network, queue simulator, demand sampler, scripted policies; 2026-11-05);
   the full-day CPU run is next.
-- `other-project/` can be deleted by the author at any time. Everything
-  this project took from it is restated under `research/`.
+- `other-project/` was removed at the author's request (2026-12-04).
+  Everything this project took from it is restated under `research/`.
 
 ## Done at the start of the second session (2026-11-04)
 
