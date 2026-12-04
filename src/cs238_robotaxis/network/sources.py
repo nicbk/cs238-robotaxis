@@ -35,8 +35,8 @@ class PinnedFile:
 OSM_EXTRACT = PinnedFile(
     name="SanFrancisco.osm.gz",
     url="https://download.bbbike.org/osm/bbbike/SanFrancisco/SanFrancisco.osm.gz",
-    sha256="d7bee3e87f292f056e753416f40577404228d1b6d0e1673fa2adf80d714b48c5",
-    pinned_on="2026-11-04",
+    sha256="adf13b0a70df1c2d0134bf305a52d7589f0e8cd2d9ef3a06646102e60346c7ef",
+    pinned_on="2026-12-04",
     note="BBBike extract of 2026-11-01, md5 758f95471996d3a67f8f5d7c9751f8ed.",
 )
 
@@ -46,8 +46,8 @@ CITY_BOUNDARY = PinnedFile(
         "https://nominatim.openstreetmap.org/search?q=San+Francisco,+California,+USA"
         "&format=geojson&polygon_geojson=1&limit=1"
     ),
-    sha256="0c2c2d7baab9e3025bb62a496b8cf5ae5937c9e196489a9eaaa4877c632fbf8c",
-    pinned_on="2026-11-04",
+    sha256="f9acf31825143a2250e1829719b4250181b0e8465283a9ebf7d03f98a80685d8",
+    pinned_on="2026-12-04",
     note="OSM relation 111968 (City and County of San Francisco), via Nominatim.",
 )
 
@@ -62,16 +62,16 @@ SFMTA_SIGNALS = PinnedFile(
 SFMTA_SPEED_LIMITS = PinnedFile(
     name="sfmta_speed_limits_3t7b-gebn.json",
     url="https://data.sf.gov/resource/3t7b-gebn.json?$limit=50000",
-    sha256="d807ba2c592dd11edfb515b969588892da8561d14d2cddca512bc2f8cffaf37c",
-    pinned_on="2026-11-04",
+    sha256="b3fce8ef0d476c07727337c4ed522b17a2a870a92f905a411e90f4ef52571e9f",
+    pinned_on="2026-12-04",
     note="SFMTA speed limits per street segment, 16,083 rows. PDDL.",
 )
 
 SFMTA_STOP_SIGNS = PinnedFile(
     name="sfmta_stop_signs_4542-gpa3.json",
     url="https://data.sf.gov/resource/4542-gpa3.json?$limit=50000",
-    sha256="edbe7159149cb2cc59d5d045606938947c50f3ef92444e0d05a6c738f85fef32",
-    pinned_on="2026-11-04",
+    sha256="6b4a2faa3e77d7baba116900b5e37c1397bf4f1fa295716bce44bffae45b7155",
+    pinned_on="2026-12-04",
     note="SFMTA stop signs, 11,179 rows. PDDL.",
 )
 
@@ -88,6 +88,10 @@ class ChecksumMismatchError(RuntimeError):
     """A downloaded or cached input does not match its pinned SHA-256."""
 
 
+# Re-pinned 2026-12-04: the container holding the 2026-11-04 copies was
+# replaced, and BBBike (republished 2026-11-29), Nominatim and two SFMTA
+# datasets now serve different files. Every setup compared on 2026-12-04 is
+# rebuilt from these copies (research/learning-methods/dispatch-experiment-a.md).
 def fetch(pinned: PinnedFile, directory: Path = RAW_DATA_DIR) -> Path:
     """Return the local path of a pinned input, downloading it if absent.
 
