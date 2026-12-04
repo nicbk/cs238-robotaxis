@@ -152,8 +152,26 @@ limit. To fit it:
   evaluation day 0, 7-8 a.m., same protocol as above; H skipped unless time
   allows.
 
-Results: below when in. These replace the window table above as the
-comparison on one network.
+Results (evaluation day 0, 7-8 a.m., 78,907 travelled trips in every run,
+0 unfinished; 3 min parking time added to car trips; one window, one seed):
+
+| Setup | Dispatch | Robotaxi trips | Mean | Median | Wait | Tunnel trips |
+|---|---|---|---|---|---|---|
+| S0 (no tunnel) | scripted | 20,096 | 904.6 s | 811 s | 338.0 s | 0 |
+| E0 (no tunnel) | learned | 29,698 | 821.7 s | 731 s | 146.0 s | 0 |
+| S1 (tunnel line) | scripted | 21,419 | 868.2 s | 790 s | 333.9 s | 3,012 |
+| E1 (tunnel line) | learned | 29,956 | 772.9 s | 707 s | 151.6 s | 6,873 |
+| L (tunnel loop) | scripted | 22,204 | 850.3 s | 784 s | 334.8 s | 5,650 |
+| EL (tunnel loop) | learned | 28,881 | 756.9 s | 702 s | 161.5 s | 11,362 |
+
+- Tunnel line (S1 − S0 / E1 − E0): −36.4 / −48.8 s.
+- Closing the loop (L − S1 / EL − E1): −17.9 / −15.9 s; tunnel trips
+  +2,638 / +4,489.
+- Learned against scripted: −82.9 s (no tunnel), −95.3 s (line),
+  −93.4 s (loop).
+- The S1 warm-up hit its 40-minute hard stop once (three warm-ups at once)
+  and was rerun alone; S1's learned window ran beside its scripted one.
+- These replace the window table above as the comparison on one network.
 
 ## Log
 
