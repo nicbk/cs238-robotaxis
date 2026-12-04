@@ -137,6 +137,24 @@ P (seconds, S0 / S1):
 - The car door-to-door means are over different sets of trips in each run
   (not paired); the all-trip means are paired.
 
+## Rerun on today's inputs, with the loop (2026-12-04)
+
+The old container's `data/` was lost, and the pinned network inputs could
+not be fetched again unchanged (BBBike republished on 2026-11-29; Nominatim
+and two SFMTA datasets changed too). The author chose to rerun the window
+comparison on today's inputs, re-pinned in `network/sources.py`, adding the
+loop setup L (tunnel-layout.md, "Loop experiment, built"), with a one-hour
+limit. To fit it:
+- no training-day runs: learned dispatch uses the beliefs recorded on
+  2026-11-16 (`RECORDED_BELIEFS` in `experiments/dispatch_window.py`; S0's
+  for E0, S1's for E1 and for the loop), fitted on the old network;
+- runs: S0, S1, L scripted and learned (3 min parking time in the rule),
+  evaluation day 0, 7-8 a.m., same protocol as above; H skipped unless time
+  allows.
+
+Results: below when in. These replace the window table above as the
+comparison on one network.
+
 ## Log
 
 - 2026-11-17: aligned dispatch at P = 3, 5 and 8 on both networks.

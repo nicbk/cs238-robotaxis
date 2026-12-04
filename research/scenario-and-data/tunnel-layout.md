@@ -79,6 +79,34 @@ corridor as decided above. Recorded so it is not lost:
   milestone's corridor as the baseline (AGENTS.md, "Change one thing per
   comparison").
 
+## Loop experiment, built (author, 2026-12-04)
+
+The follow-up above is taken up for the final report: "add another tunnel
+experiment with the same setup and scheduling optimization as with the
+partial tunnel segment, but here with the whole tunnel loop completed".
+
+1. **Return route** (author: "we can do the ocean ave + mission st
+   direction"): from 19th Ave at Holloway east under Ocean Ave, then north
+   under Mission St, back to Geary at Kearny.
+2. **Portal density like the corridor's** (author: "make sure similar
+   entrance density as there is in the existing segment"). Agent's choice
+   of places: Mission at 16th St, Mission at 24th St, Mission at Ocean,
+   Ocean at Geneva. Measured on the built network: corridor 12.7 km, 5 gaps
+   of 1.60-3.67 km (mean 2.54); return leg 11.3 km, 5 gaps of 1.42-3.47 km
+   (mean 2.26). The loop is 24.0 km per direction with 10 portals.
+3. **Side ramps everywhere:** every portal has an entry and an exit ramp in
+   each direction, so no portal is an end. Merging is the existing rule
+   (tunnel traffic first, ramp vehicles take the remaining capacity). The
+   return leg is modelled like the corridor: tunnel segments are straight
+   lines between portals.
+4. **Same everything else:** setup `L` is S1's network with the loop;
+   compared with S1 (scripted) and E1 (learned dispatch) on the same window.
+
+Code: `network/tunnels.py` (`loop=True`), `network/config.py`
+(`RETURN_PORTALS`, `LOOP_PORTALS`, `tunnel_loop`), setup `L` in
+`experiments/full_day.py`. Results:
+[../learning-methods/dispatch-experiment-a.md](../learning-methods/dispatch-experiment-a.md).
+
 ## Evidence
 
 ### A sourced San Francisco corridor: Geary Blvd / 19th Ave
