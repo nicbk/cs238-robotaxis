@@ -90,20 +90,9 @@ class FrameRenderer:
             )
             ax.add_collection(tunnel)
 
-        slots = np.flatnonzero(on_road)
-        segment = segment_of[slots]
-        travel = sim.net.segment_travel_time_s.numpy()[segment]
-        entered = sim.vehicle_entered_s.numpy()[slots]
-        fraction = np.clip((sim.time_s - entered) / travel, 0.0, 1.0)
-        fraction = np.where(state[slots] == int(VehicleState.QUEUED), 0.97, fraction)
-        position = self.start[segment] + fraction[:, None] * (
-            self.end[segment] - self.start[segment]
+        position, cars, empty, carrying, _ = vehicle_positions(
+            day, self.start, self.end
         )
-        taxi = day._slot_taxi[slots]  # pyright: ignore[reportPrivateUsage]
-        is_taxi = taxi >= 0
-        carrying = np.zeros(len(slots), dtype=bool)
-        carrying[is_taxi] = day.taxi_state[taxi[is_taxi]] == int(TaxiState.CARRYING)
-        cars, empty = ~is_taxi, is_taxi & ~carrying
         ax.scatter(
             *position[cars].T, s=1.0, c="#cbd5e1", alpha=0.7, linewidths=0, zorder=3
         )
@@ -165,3 +154,40 @@ class FrameRenderer:
         )
         plt.close(fig)
         self.frames += 1
+
+
+def vehicle_positions(
+    day: ScriptedDay, start: np.ndarray, end: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Where every vehicle on the road is, and what it is.
+
+    Args:
+        day: the running day.
+        start: (S, 2) km coordinates of each segment's start.
+        end: (S, 2) km coordinates of each segment's end.
+
+    Returns:
+        positions (N, 2) km, interpolated along each vehicle's segment
+        (queued vehicles near its end), and three (N,) masks: private cars,
+        empty robotaxis, robotaxis carrying a passenger; and each vehicle's
+        segment (N,).
+    """
+    sim = day.sim
+    state = sim.vehicle_state.numpy()
+    on_road = (state == int(VehicleState.TRAVELLING)) | (
+        state == int(VehicleState.QUEUED)
+    )
+    segment_of = sim.vehicle_segment.numpy()
+    slots = np.flatnonzero(on_road)
+    segment = segment_of[slots]
+    travel = sim.net.segment_travel_time_s.numpy()[segment]
+    entered = sim.vehicle_entered_s.numpy()[slots]
+    fraction = np.clip((sim.time_s - entered) / travel, 0.0, 1.0)
+    fraction = np.where(state[slots] == int(VehicleState.QUEUED), 0.97, fraction)
+    position = start[segment] + fraction[:, None] * (end[segment] - start[segment])
+    taxi = day._slot_taxi[slots]  # pyright: ignore[reportPrivateUsage]
+    is_taxi = taxi >= 0
+    carrying = np.zeros(len(slots), dtype=bool)
+    carrying[is_taxi] = day.taxi_state[taxi[is_taxi]] == int(TaxiState.CARRYING)
+    cars, empty = ~is_taxi, is_taxi & ~carrying
+    return position, cars, empty, carrying, segment

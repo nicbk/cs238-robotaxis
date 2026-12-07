@@ -6,7 +6,8 @@ r"""Map frames of a 7-8 a.m. window at chosen clock times, for figures.
 Starts from the same saved 7:00 a.m. state as `dispatch_window.py`, with the
 same window settings and dispatcher (scripted, or learned with the recorded
 belief and a 3 min parking time), steps to each requested clock time and
-draws a frame there with `plotting/simulation_frames.py`. Frames go to
+draws a frame there with `plotting/simulation_frames.py`, and saves the
+vehicles' positions and kinds (`vehicles_<hour>h.npz`) for redrawing. Frames go to
 `data/results/report/frames/<setup>_<policy>/`. Only pictures: the
 reported numbers come from `dispatch_window.py`.
 """
@@ -28,7 +29,10 @@ from cs238_robotaxis.experiments.dispatch_window import (
 from cs238_robotaxis.experiments.full_day import SETUPS, THREADS
 from cs238_robotaxis.experiments.make_snapshot import clock_s, snapshot_path
 from cs238_robotaxis.network.build import load_or_build
-from cs238_robotaxis.plotting.simulation_frames import FrameRenderer
+import numpy as np
+
+from cs238_robotaxis.network.road_network import SegmentKind
+from cs238_robotaxis.plotting.simulation_frames import FrameRenderer, vehicle_positions
 from cs238_robotaxis.policies import predictive_dispatch, snapshot
 from cs238_robotaxis.policies.scripted_day import DayConfig, ScriptedDay
 from cs238_robotaxis.records.cache_key import REPO_ROOT
@@ -67,6 +71,19 @@ def main() -> None:
         for hour in sorted(args.at):
             snapshot.advance(day, clock_s(hour), WALL_LIMIT_S)
             renderer.render(day)
+            # The positions as data too, for redrawing at other sizes.
+            xy, cars, empty, carrying, segment = vehicle_positions(
+                day, renderer.start, renderer.end
+            )
+            in_tunnel = network.segment_kind[segment] == int(SegmentKind.TUNNEL)
+            np.savez_compressed(
+                out / f"vehicles_{hour:.2f}h.npz",
+                xy_km=xy,
+                car=cars,
+                empty=empty,
+                carrying=carrying,
+                in_tunnel=in_tunnel,
+            )
             print(f"frame at {hour:.2f} h", flush=True)
     finally:
         day.routing.close()
