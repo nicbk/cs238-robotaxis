@@ -19,6 +19,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from cs238_robotaxis.experiments import process
 from cs238_robotaxis.experiments.dispatch_window import (
     END_HOUR,
@@ -29,8 +31,6 @@ from cs238_robotaxis.experiments.dispatch_window import (
 from cs238_robotaxis.experiments.full_day import SETUPS, THREADS
 from cs238_robotaxis.experiments.make_snapshot import clock_s, snapshot_path
 from cs238_robotaxis.network.build import load_or_build
-import numpy as np
-
 from cs238_robotaxis.network.road_network import SegmentKind
 from cs238_robotaxis.plotting.simulation_frames import FrameRenderer, vehicle_positions
 from cs238_robotaxis.policies import predictive_dispatch, snapshot
