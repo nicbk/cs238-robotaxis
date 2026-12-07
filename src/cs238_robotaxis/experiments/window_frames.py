@@ -47,6 +47,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Frames of a dispatch window.")
     parser.add_argument("setup", choices=("S0", "S1", "L"))
     parser.add_argument("--policy", choices=("scripted", "aligned"), required=True)
+    parser.add_argument(
+        "--print-width",
+        type=float,
+        default=None,
+        help="draw each frame at this printed width (inches), for reports",
+    )
     parser.add_argument("--at", type=float, nargs="+", required=True, help="hours")
     args = parser.parse_args()
 
@@ -66,7 +72,9 @@ def main() -> None:
         day.configure("aligned", belief, seed=0, parking_s=PARKING_S)
     network, _ = load_or_build(SETUPS[args.setup][0])
     out = FRAMES / f"{args.setup}_{args.policy}"
-    renderer = FrameRenderer(network, out)
+    if args.print_width is not None:
+        out = out.with_name(out.name + "_print")
+    renderer = FrameRenderer(network, out, print_width_in=args.print_width)
     try:
         for hour in sorted(args.at):
             snapshot.advance(day, clock_s(hour), WALL_LIMIT_S)

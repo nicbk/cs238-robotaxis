@@ -6,6 +6,7 @@ from __future__ import annotations
 # pyright: reportUnknownMemberType=false
 # pyright: reportUnknownArgumentType=false
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -42,9 +43,22 @@ LEGEND = (
 class FrameRenderer:
     """Draws one PNG per call; the street geometry is prepared once."""
 
-    def __init__(self, network: RoadNetwork, directory: Path) -> None:
-        """Prepare segment endpoints in kilometres."""
+    def __init__(
+        self,
+        network: RoadNetwork,
+        directory: Path,
+        print_width_in: float | None = None,
+    ) -> None:
+        """Prepare segment endpoints in kilometres.
+
+        `print_width_in` draws each frame at that printed width instead of
+        the 10.8 in video size: streets and dots shrink with the frame, so it
+        looks the same as the video frame scaled down, while the clock and
+        counters stay at legible print sizes and the in-frame title and
+        legend are left out (a figure gives its own legend).
+        """
         self.network = network
+        self.print_width_in = print_width_in
         self.directory = directory
         directory.mkdir(parents=True, exist_ok=True)
         x, y = network.junction_x_m / 1000.0, network.junction_y_m / 1000.0
@@ -68,13 +82,18 @@ class FrameRenderer:
         storage = sim.net.segment_storage.numpy()
         fullness = np.clip(occupancy / storage / FULL_AT, 0.0, 1.0)
 
-        fig, ax = plt.subplots(figsize=(10.8, 10.8), dpi=100)
+        printing = self.print_width_in is not None
+        size_in = self.print_width_in if self.print_width_in is not None else 10.8
+        k = size_in / 10.8  # line widths scale with k, marker areas with k**2
+        fig, ax = plt.subplots(figsize=(size_in, size_in), dpi=600 if printing else 100)
         fig.patch.set_facecolor(BACKGROUND)
         ax.set_facecolor(BACKGROUND)
         lines = np.stack([self.start, self.end], axis=1)
         s = self.surface
-        width = (0.35 + 0.35 * np.minimum(net.segment_lanes[s], 3)) * (
-            1 + 1.5 * fullness[s]
+        width = (
+            k
+            * (0.35 + 0.35 * np.minimum(net.segment_lanes[s], 3))
+            * (1 + 1.5 * fullness[s])
         )
         streets = LineCollection(
             list(lines[s]), colors=FULLNESS(fullness[s]), linewidths=width, zorder=1
@@ -84,7 +103,7 @@ class FrameRenderer:
             tunnel = LineCollection(
                 list(lines[self.tunnel]),
                 colors="#3b82f6",
-                linewidths=4,
+                linewidths=4 * k,
                 alpha=0.6,
                 zorder=2,
             )
@@ -94,10 +113,17 @@ class FrameRenderer:
             day, self.start, self.end
         )
         ax.scatter(
-            *position[cars].T, s=1.0, c="#cbd5e1", alpha=0.7, linewidths=0, zorder=3
+            *position[cars].T,
+            s=1.0 * k * k,
+            c="#cbd5e1",
+            alpha=0.7,
+            linewidths=0,
+            zorder=3,
         )
-        ax.scatter(*position[empty].T, s=7, c="#22d3ee", linewidths=0, zorder=4)
-        ax.scatter(*position[carrying].T, s=7, c="#f472b6", linewidths=0, zorder=5)
+        ax.scatter(*position[empty].T, s=7 * k * k, c="#22d3ee", linewidths=0, zorder=4)
+        ax.scatter(
+            *position[carrying].T, s=7 * k * k, c="#f472b6", linewidths=0, zorder=5
+        )
 
         clock = (sim.time_s / 3600.0 + 3.0) % 24.0
         hours, minutes = int(clock), round((clock % 1) * 60) % 60
@@ -109,8 +135,8 @@ class FrameRenderer:
             f"humans waiting for a robotaxi {waiting:5,d}"
         )
         for y, words, color, size in (
-            (0.97, f"{hours:02d}:{minutes:02d}", "white", 26),
-            (0.885, info, "#d0d6de", 10),
+            (0.97, f"{hours:02d}:{minutes:02d}", "white", 9 if printing else 26),
+            (0.87 if printing else 0.885, info, "#d0d6de", 6 if printing else 10),
         ):
             ax.text(
                 0.02,
@@ -124,6 +150,9 @@ class FrameRenderer:
                 fontsize=size,
                 bbox=PANEL,
             )
+        if printing:
+            self._finish(fig, ax)
+            return
         ax.text(
             0.98,
             0.97,
@@ -144,6 +173,9 @@ class FrameRenderer:
             ha="center",
             zorder=10,
         )
+        self._finish(fig, ax)
+
+    def _finish(self, fig: Any, ax: Any) -> None:
         ax.set_xlim(self.start[:, 0].min() - 0.3, self.start[:, 0].max() + 0.3)
         ax.set_ylim(self.start[:, 1].min() - 0.3, self.start[:, 1].max() + 0.3)
         ax.set_aspect("equal")
