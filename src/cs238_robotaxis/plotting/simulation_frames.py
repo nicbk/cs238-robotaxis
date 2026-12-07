@@ -53,9 +53,9 @@ class FrameRenderer:
 
         `print_width_in` draws each frame at that printed width instead of
         the 10.8 in video size: streets and dots shrink with the frame, so it
-        looks the same as the video frame scaled down, while the clock and
-        counters stay at legible print sizes and the in-frame title and
-        legend are left out (a figure gives its own legend).
+        looks the same as the video frame scaled down. The clock, counters,
+        title and legend are left out, so nothing covers the map; a figure
+        prints them at legible sizes (the counts are in the saved vehicles).
         """
         self.network = network
         self.print_width_in = print_width_in
@@ -134,9 +134,12 @@ class FrameRenderer:
             f"robotaxis, with passenger   {int(carrying.sum()):7,d}\n"
             f"humans waiting for a robotaxi {waiting:5,d}"
         )
+        if printing:  # the map only: the figure prints clock and counts
+            self._finish(fig, ax)
+            return
         for y, words, color, size in (
-            (0.97, f"{hours:02d}:{minutes:02d}", "white", 9 if printing else 26),
-            (0.87 if printing else 0.885, info, "#d0d6de", 6 if printing else 10),
+            (0.97, f"{hours:02d}:{minutes:02d}", "white", 26),
+            (0.885, info, "#d0d6de", 10),
         ):
             ax.text(
                 0.02,
@@ -150,9 +153,6 @@ class FrameRenderer:
                 fontsize=size,
                 bbox=PANEL,
             )
-        if printing:
-            self._finish(fig, ax)
-            return
         ax.text(
             0.98,
             0.97,
